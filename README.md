@@ -39,7 +39,7 @@
 4. **Chords** — Collapsible theory workspace (collapsed by default) below Neighbors, covering:
    - **Chords & Progressions**: Treble **Key Signature** staff, Relative/Parallel jumps, enharmonic flips (`B/C♭`, `F♯/G♭`, `D♭/C♯`), 7-note scale, Diatonic Major/Minor/Diminished chords (Triads or 7ths, block or Arpeggio), and curated progressions.
    - **Passing & Substitutions**: Interactive chromatic passing slides, symmetric `dim7` families, secondary dominants, and tritone substitutions.
-5. **Music Teacher → Learn with Real Songs** — Collapsible section (collapsed by default) below the Chords section. Load **MusicXML** (`.musicxml`, `.xml`, `.mxl`) scores via CLI ingestion or instant browser drag-and-drop preview with bar-by-bar harmony, study guides, practice speeds (`0.5x–2x`), expressive articulations, and scrubbable transport synced live to the active instrument and Circle of Fifths.
+5. **Music Teacher → Learn with Real Songs** — Collapsible section (collapsed by default) below the Chords section. Load **MusicXML** (`.musicxml`, `.xml`, `.mxl`) scores via CLI ingestion or instant browser drag-and-drop preview with bar-by-bar harmony, study guides, practice speeds (`0.5x–2x`), expressive articulations, and scrubbable transport synced live to the active instrument and Circle of Fifths. For adding real songs to this section, [`transcribe-music`](https://github.com/NewGuy012/transcribe-music) is the recommended tool.
 
 ---
 
@@ -52,7 +52,8 @@
 | **Violin** | 4-string fretless neck (`G3–D4–A4–E5`, up to 24 semitones) with left-hand frames, finger numbers &amp; `Bow Roll`            | Automatic position/finger solving (`0..24` semitones), harmonics, portamento, pizzicato &amp; slurs |
 | **Cello**  | 4-string fretless neck (`C2–G2–D3–A3`, up to 24 semitones / thumb position) with left-hand frames &amp; `Bow Roll`           | Automatic thumb-position &amp; closed-frame fingering, double stops, pizzicato &amp; slurs          |
 
-- Drop MusicXML files into [`songs/musicxml/`](./songs/musicxml/) (or set `SONGS_SOURCE_DIR` in `.env` per [`.env.example`](./.env.example)), edit curated metadata in [`songs/overrides.json`](./songs/overrides.json), and run `bun run ingest-songs` (or `bun dev` for live watch + HMR) to compile lazy-loaded chunks — or drop `.musicxml`/`.xml`/`.mxl` files directly into the **Learn with Real Songs** panel for instant local preview.
+- **Recommended song source:** Use [`transcribe-music`](https://github.com/NewGuy012/transcribe-music) to add real songs to **Music Teacher → Learn with Real Songs** — set `SONGS_SOURCE_DIR` in `.env` per [`.env.example`](./.env.example) to mirror its converted `*.musicxml` scores automatically.
+- **Ingesting & previewing:** Drop MusicXML files into [`songs/musicxml/`](./songs/musicxml/) (or mirror via `SONGS_SOURCE_DIR`), edit curated metadata in [`songs/overrides.json`](./songs/overrides.json), and run `bun run ingest-songs` (or `bun dev` for live watch + HMR) to compile lazy-loaded chunks — or drop `.musicxml`/`.xml`/`.mxl` files directly into the **Learn with Real Songs** panel for instant local preview.
 
 ---
 
