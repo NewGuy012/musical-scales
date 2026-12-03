@@ -4,6 +4,28 @@ import workerApp from "../src/worker/index";
 
 const DIST_CLIENT_DIR = resolve(import.meta.dir, "..", "dist", "client");
 const INDEX_HTML_PATH = join(DIST_CLIENT_DIR, "index.html");
+const HEADERS_FILE_PATH = join(DIST_CLIENT_DIR, "_headers");
+
+async function loadStaticHeaders(): Promise<Record<string, string>> {
+	const file = Bun.file(HEADERS_FILE_PATH);
+	if (!(await file.exists())) return {};
+	const headers: Record<string, string> = {};
+	let active = false;
+	for (const rawLine of (await file.text()).split(/\r?\n/)) {
+		const trimmed = rawLine.trim();
+		if (!trimmed || trimmed.startsWith("#")) continue;
+		if (!/^\s/.test(rawLine)) {
+			active = trimmed === "/*";
+			continue;
+		}
+		if (!active) continue;
+		const colon = trimmed.indexOf(":");
+		if (colon > 0) {
+			headers[trimmed.slice(0, colon).trim()] = trimmed.slice(colon + 1).trim();
+		}
+	}
+	return headers;
+}
 
 function parsePort(raw: string | undefined): number {
 	if (raw === undefined || raw === "") return 4173;
@@ -71,17 +93,21 @@ async function resolveStaticFile(
 	}
 }
 
-function serveBunFile(req: Request, filePath: string): Response {
+function serveBunFile(
+	req: Request,
+	filePath: string,
+	staticHeaders: Readonly<Record<string, string>>,
+): Response {
 	const file = Bun.file(filePath);
+	const headers: Record<string, string> = {
+		...staticHeaders,
+		...(file.type ? { "Content-Type": file.type } : {}),
+	};
 	if (req.method === "HEAD") {
-		return new Response(null, {
-			headers: {
-				"Content-Type": file.type,
-				"Content-Length": String(file.size),
-			},
-		});
+		headers["Content-Length"] = String(file.size);
+		return new Response(null, { headers });
 	}
-	return new Response(file);
+	return new Response(file, { headers });
 }
 
 async function main(): Promise<void> {
@@ -92,6 +118,7 @@ async function main(): Promise<void> {
 	}
 
 	const realDistDir = await realpath(DIST_CLIENT_DIR);
+	const staticHeaders = await loadStaticHeaders();
 	const port = parsePort(Bun.env.PORT);
 	const server = Bun.serve({
 		hostname: "127.0.0.1",
@@ -108,22 +135,28 @@ async function main(): Promise<void> {
 
 			const normalizedRel = resolveCandidateRel(url.pathname);
 			if (normalizedRel === null) {
-				return new Response("Bad Request", { status: 400 });
+				return new Response("Bad Request", {
+					status: 400,
+					headers: staticHeaders,
+				});
 			}
 
 			const staticPath = await resolveStaticFile(normalizedRel, realDistDir);
 			if (staticPath) {
-				return serveBunFile(req, staticPath);
+				return serveBunFile(req, staticPath, staticHeaders);
 			}
 
 			if (
 				isBlockedAssetPath(normalizedRel) ||
 				normalizedRel.startsWith(`assets${sep}`)
 			) {
-				return new Response("Not found", { status: 404 });
+				return new Response("Not found", {
+					status: 404,
+					headers: staticHeaders,
+				});
 			}
 
-			return serveBunFile(req, INDEX_HTML_PATH);
+			return serveBunFile(req, INDEX_HTML_PATH, staticHeaders);
 		},
 	});
 

@@ -112,8 +112,10 @@ function indexZipEntries(bytes: Uint8Array): Map<string, ZipEntryMeta> {
 			`Invalid .mxl archive: entry count (${entryCount}) exceeds ${MAX_MXL_ENTRIES}.`,
 		);
 	}
+	const cdSize = view.getUint32(eocdOffset + 12, true);
 	const cdOffset = view.getUint32(eocdOffset + 16, true);
-	if (cdOffset > bytes.byteLength) {
+	const cdEnd = cdOffset + cdSize;
+	if (cdOffset > eocdOffset || cdEnd > eocdOffset) {
 		throw new Error("Invalid .mxl archive: central directory out of bounds.");
 	}
 
@@ -122,10 +124,7 @@ function indexZipEntries(bytes: Uint8Array): Map<string, ZipEntryMeta> {
 	let cursor = cdOffset;
 
 	for (let i = 0; i < entryCount; i++) {
-		if (
-			cursor + 46 > bytes.byteLength ||
-			view.getUint32(cursor, true) !== 0x02014b50
-		) {
+		if (cursor + 46 > cdEnd || view.getUint32(cursor, true) !== 0x02014b50) {
 			throw new Error("Corrupt .mxl ZIP central directory header.");
 		}
 		const compressionMethod = view.getUint16(cursor + 10, true);
@@ -136,7 +135,7 @@ function indexZipEntries(bytes: Uint8Array): Map<string, ZipEntryMeta> {
 		const commentLen = view.getUint16(cursor + 32, true);
 		const localHeaderOffset = view.getUint32(cursor + 42, true);
 
-		if (cursor + 46 + nameLen + extraLen + commentLen > bytes.byteLength) {
+		if (cursor + 46 + nameLen + extraLen + commentLen > cdEnd) {
 			throw new Error("Truncated .mxl ZIP central directory entry.");
 		}
 		const entryName = decoder.decode(
@@ -189,6 +188,11 @@ async function extractZipEntry(
 	const rawSlice = bytes.subarray(dataStart, dataEnd);
 
 	if (compressionMethod === 0) {
+		if (entry.compressedSize !== entry.uncompressedSize) {
+			throw new Error(
+				`Corrupt .mxl stored entry "${name}": size mismatch (${entry.compressedSize} vs ${entry.uncompressedSize}).`,
+			);
+		}
 		if (rawSlice.byteLength > maxBytes) {
 			throw new Error(`.mxl entry "${name}" exceeds ${maxBytes} byte limit.`);
 		}

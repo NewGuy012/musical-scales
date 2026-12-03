@@ -698,6 +698,10 @@ export async function mirrorSourceMusicXml(
 	return { skipped: false, copied, unchanged, pruned };
 }
 
+const SAFE_MODULE_FILE_RE = /^[A-Za-z0-9_-]+\.ts$/;
+const SAFE_MODULE_BASE_RE = /^[A-Za-z0-9_-]+$/;
+const SAFE_EXPORT_NAME_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
 function formatGeneratedCatalogModule(
 	items: Array<{
 		entry: SongCatalogEntry;
@@ -705,6 +709,15 @@ function formatGeneratedCatalogModule(
 		exportName: string;
 	}>,
 ): string {
+	for (const item of items) {
+		if (!SAFE_MODULE_BASE_RE.test(item.moduleFile)) {
+			throw new Error(`Unsafe generated module name "${item.moduleFile}".`);
+		}
+		if (!SAFE_EXPORT_NAME_RE.test(item.exportName)) {
+			throw new Error(`Unsafe generated export name "${item.exportName}".`);
+		}
+	}
+
 	const catalogJson = JSON.stringify(
 		items.map((i) => i.entry),
 		null,
@@ -757,14 +770,28 @@ async function readIngestCache(
 		const raw = await readFile(cachePath, "utf8");
 		const parsed: unknown = JSON.parse(raw);
 		if (
-			parsed &&
-			typeof parsed === "object" &&
-			(parsed as IngestCacheFile).version === 1 &&
-			(parsed as IngestCacheFile).compilerFingerprint === compilerFingerprint &&
-			(parsed as IngestCacheFile).entries &&
-			typeof (parsed as IngestCacheFile).entries === "object"
+			isPlainRecord(parsed) &&
+			parsed.version === 1 &&
+			parsed.compilerFingerprint === compilerFingerprint &&
+			isPlainRecord(parsed.entries)
 		) {
-			return (parsed as IngestCacheFile).entries;
+			const clean: Record<string, CachedSongEntry> = {};
+			for (const [key, value] of Object.entries(parsed.entries)) {
+				if (
+					isPlainRecord(value) &&
+					typeof value.cacheKey === "string" &&
+					typeof value.baseId === "string" &&
+					typeof value.moduleFile === "string" &&
+					SAFE_MODULE_FILE_RE.test(value.moduleFile) &&
+					typeof value.exportName === "string" &&
+					SAFE_EXPORT_NAME_RE.test(value.exportName) &&
+					isPlainRecord(value.entry) &&
+					typeof value.entry.id === "string"
+				) {
+					clean[key] = value as unknown as CachedSongEntry;
+				}
+			}
+			return clean;
 		}
 	} catch {
 		// Cache missing or invalid
@@ -826,7 +853,9 @@ export async function syncFromMusicXmlFolder(options?: {
 			`${sha256Hex(bytes)}|${canonicalizeImportOptions(meta)}|${compilerFingerprint}`,
 		);
 
-		const cached = prevCache[relPath];
+		const cached = Object.hasOwn(prevCache, relPath)
+			? prevCache[relPath]
+			: undefined;
 		const canReuseCached =
 			cached !== undefined &&
 			cached.cacheKey === cacheKey &&

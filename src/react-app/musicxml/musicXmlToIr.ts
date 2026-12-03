@@ -670,7 +670,7 @@ function parseHarmonyNode(harmonyNode: XmlNode): string | null {
 	if (kindNode) {
 		const textAttr = kindNode.attrs.text?.trim();
 		kindName = kindNode.text.trim().toLowerCase();
-		if (textAttr && kindName !== "none") {
+		if (textAttr && textAttr.length <= 24 && kindName !== "none") {
 			suffix = textAttr;
 		} else if (Object.hasOwn(MUSICXML_KIND_SUFFIX, kindName)) {
 			suffix = MUSICXML_KIND_SUFFIX[kindName];

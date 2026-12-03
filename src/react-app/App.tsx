@@ -456,7 +456,11 @@ export function App() {
 		if (window.location.search !== nextSearch) {
 			const url = new URL(window.location.href);
 			url.search = nextSearch;
-			window.history.replaceState(null, "", url.toString());
+			try {
+				window.history.replaceState(null, "", url.toString());
+			} catch {
+				// Sandboxed iframes or restricted origins can reject replaceState
+			}
 		}
 	}, [
 		selectedSlot,

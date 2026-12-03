@@ -65,7 +65,7 @@ function isKeyMode(raw: unknown): raw is KeyMode {
 
 function normalizeUrlKeyToken(rawKey: string): string {
 	const trimmed = rawKey.trim();
-	if (!trimmed) return "";
+	if (!trimmed || trimmed.length > 12) return "";
 	const capitalized = trimmed[0].toUpperCase() + trimmed.slice(1);
 	return normalizeAccidentals(capitalized);
 }
