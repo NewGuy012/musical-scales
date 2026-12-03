@@ -152,7 +152,7 @@ export interface SongChordStep {
 	events: SongNoteEvent[];
 }
 
-interface SongSectionGuide {
+export interface SongSectionGuide {
 	id: string;
 	title: string;
 	barRange: string;
@@ -161,6 +161,13 @@ interface SongSectionGuide {
 	progressionTag: string;
 	insight: string;
 }
+
+export interface SongLoopRange {
+	startStepIndex: number;
+	endStepIndex: number;
+}
+
+export type PianoHandFilter = "both" | "rh" | "lh";
 
 export interface SongStudyGuide {
 	vibeAndSound: string;
@@ -321,6 +328,17 @@ function formatMidiNoteLabel(midi: number, preferFlats: boolean): string {
 	const oct = Math.floor(midi / 12) - 1;
 	const names = preferFlats ? FLAT_CHROMATIC : SHARP_CHROMATIC;
 	return `${names[pc]}${oct}`;
+}
+
+function formatCombinedNoteLabel(
+	midis: readonly number[],
+	preferFlats: boolean,
+): string {
+	if (midis.length === 0) return "";
+	const labels = midis.map((m) => formatMidiNoteLabel(m, preferFlats));
+	return labels.length <= 3
+		? labels.join(" + ")
+		: `${labels[0]} chord (${labels.length} notes)`;
 }
 
 function parseTimeSignatureTicks(ts: string, tpq: number): number {
@@ -552,11 +570,7 @@ export function hydrateSong(
 						perfNotes.length) *
 						1000,
 				) / 1000;
-			const labels = midis.map((m) => formatMidiNoteLabel(m, preferFlats));
-			const noteLabel =
-				labels.length <= 3
-					? labels.join(" + ")
-					: `${labels[0]} chord (${labels.length} notes)`;
+			const noteLabel = formatCombinedNoteLabel(midis, preferFlats);
 
 			const event: SongNoteEvent = {
 				midi: midis,
@@ -915,4 +929,117 @@ export function findSongSectionForBar(
 			(s) => stepIndex >= s.startStepIndex && stepIndex <= s.endStepIndex,
 		) ?? (fallbackToFirst ? (studyGuide.sections[0] ?? null) : null)
 	);
+}
+
+/** Clamps an inclusive bar-index loop range within a song's playable bars. */
+export function clampSongLoopRange(
+	song: SongExample,
+	range: SongLoopRange,
+): SongLoopRange | null {
+	if (
+		song.steps.length === 0 ||
+		!Number.isFinite(range.startStepIndex) ||
+		!Number.isFinite(range.endStepIndex)
+	) {
+		return null;
+	}
+	const maxIdx = song.steps.length - 1;
+	const a = Math.max(0, Math.min(maxIdx, Math.trunc(range.startStepIndex)));
+	const b = Math.max(0, Math.min(maxIdx, Math.trunc(range.endStepIndex)));
+	return {
+		startStepIndex: Math.min(a, b),
+		endStepIndex: Math.max(a, b),
+	};
+}
+
+/** Resolves inclusive bar loop bounds into `[startMs, endMs)` playback timestamps. */
+export function getSongLoopBoundsMs(
+	song: SongExample,
+	range: SongLoopRange,
+): { startMs: number; endMs: number } | null {
+	const clamped = clampSongLoopRange(song, range);
+	if (!clamped) return null;
+	const barStarts = getSongBarStartTimes(song);
+	const startMs = barStarts[clamped.startStepIndex] ?? 0;
+	const endStep = song.steps[clamped.endStepIndex];
+	const endMs =
+		(barStarts[clamped.endStepIndex] ?? startMs) +
+		(endStep ? resolveBarDurationMs(endStep) : 0);
+	if (endMs <= startMs) return null;
+	return { startMs, endMs };
+}
+
+/** Computes the full MIDI pitch span played across all bars of a song. */
+export function getSongMidiRange(
+	song: SongExample,
+): { minMidi: number; maxMidi: number } | null {
+	let minMidi = Infinity;
+	let maxMidi = -Infinity;
+	for (const step of song.steps) {
+		for (const ev of step.events) {
+			for (const midi of ev.midi) {
+				if (Number.isInteger(midi) && midi >= 0 && midi <= 127) {
+					if (midi < minMidi) minMidi = midi;
+					if (midi > maxMidi) maxMidi = midi;
+				}
+			}
+		}
+	}
+	return minMidi <= maxMidi ? { minMidi, maxMidi } : null;
+}
+
+/** Returns true when a song contains explicit right-hand and left-hand piano tags. */
+export function songHasPianoHands(song: SongExample): boolean {
+	let hasRh = false;
+	let hasLh = false;
+	for (const step of song.steps) {
+		for (const ev of step.events) {
+			if (!ev.notes) continue;
+			for (const note of ev.notes) {
+				if (note.hand === "rh") hasRh = true;
+				else if (note.hand === "lh") hasLh = true;
+				if (hasRh && hasLh) return true;
+			}
+		}
+	}
+	return false;
+}
+
+/** Filters flattened song playback events to the requested piano hand while keeping bar timing intact. */
+export function filterFlattenedStepsByHand(
+	events: FlattenedSongStep[],
+	handFilter: PianoHandFilter,
+	preferFlats = false,
+): FlattenedSongStep[] {
+	if (handFilter === "both") return events;
+	const hasAnyHands = events.some((ev) =>
+		ev.notes?.some((note) => note.hand !== undefined),
+	);
+	if (!hasAnyHands) return events;
+
+	return events.map((ev) => {
+		if (!ev.notes || !ev.notes.some((note) => note.hand !== undefined)) {
+			return ev;
+		}
+		const filteredNotes = ev.notes.filter((note) => note.hand === handFilter);
+		if (filteredNotes.length === ev.notes.length) {
+			return ev;
+		}
+		if (filteredNotes.length === 0) {
+			return {
+				...ev,
+				midi: [],
+				notes: [],
+				noteLabel: "",
+			};
+		}
+		const filteredMidi = filteredNotes.map((note) => note.midi);
+		return {
+			...ev,
+			midi: filteredMidi,
+			notes: filteredNotes,
+			durationSec: Math.max(...filteredNotes.map((n) => n.durationSec)),
+			noteLabel: formatCombinedNoteLabel(filteredMidi, preferFlats),
+		};
+	});
 }

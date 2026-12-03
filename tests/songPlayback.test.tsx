@@ -17,13 +17,18 @@ import {
 } from "../src/react-app/songs/songCatalog";
 import {
 	type SongDocument,
+	clampSongLoopRange,
+	filterFlattenedStepsByHand,
 	findPlaybackEventAtTime,
 	flattenSongPlaybackSteps,
 	formatSongTime,
 	getSongBarStartTimes,
+	getSongLoopBoundsMs,
+	getSongMidiRange,
 	hydrateSong,
 	resolveSubBarChordIndex,
 	scaleSongExampleSpeed,
+	songHasPianoHands,
 } from "../src/react-app/songs/songRuntime";
 import { getBowedVoicings } from "../src/react-app/theory/celloFingerboard";
 import { analyzeKey } from "../src/react-app/theory/circleOfFifths";
@@ -690,6 +695,57 @@ describe("songPlayback helpers and synchronized UI", () => {
 		for (const [idx, stub] of guitarStubs.entries()) {
 			expect(guitarSelectHtml).toContain(`${idx + 1}. ${stub.title}`);
 		}
+	});
+
+	test("computes song loop bounds, MIDI range, and RH/LH piano hand filtering accurately", async () => {
+		const bach = await loadSongById("prelude-in-c-major-bwv-846-piano");
+		const chopin = await loadSongById("prelude-in-c-minor-op-28-no-20-piano");
+		const schubert = await loadSongById(
+			"moment-musicaux-no-3-op-94-d-780-piano",
+		);
+
+		expect(songHasPianoHands(bach)).toBe(true);
+		expect(songHasPianoHands(chopin)).toBe(true);
+		expect(songHasPianoHands(schubert)).toBe(false);
+
+		expect(getSongMidiRange(bach)).toEqual({ minMidi: 36, maxMidi: 81 });
+		expect(getSongMidiRange(chopin)).toEqual({ minMidi: 24, maxMidi: 75 });
+
+		expect(
+			clampSongLoopRange(bach, { startStepIndex: 10, endStepIndex: 2 }),
+		).toEqual({ startStepIndex: 2, endStepIndex: 10 });
+		expect(
+			clampSongLoopRange(bach, { startStepIndex: -3, endStepIndex: 999 }),
+		).toEqual({ startStepIndex: 0, endStepIndex: bach.steps.length - 1 });
+
+		const barStarts = getSongBarStartTimes(bach);
+		const loopBounds = getSongLoopBoundsMs(bach, {
+			startStepIndex: 1,
+			endStepIndex: 3,
+		});
+		expect(loopBounds).not.toBeNull();
+		expect(loopBounds?.startMs).toBe(barStarts[1]);
+		expect(loopBounds?.endMs).toBe(barStarts[4]);
+
+		const flatBach = flattenSongPlaybackSteps(bach);
+		const rhOnly = filterFlattenedStepsByHand(flatBach.events, "rh");
+		const lhOnly = filterFlattenedStepsByHand(flatBach.events, "lh");
+
+		expect(rhOnly).toHaveLength(flatBach.events.length);
+		expect(lhOnly).toHaveLength(flatBach.events.length);
+		// Bar 1 beat 1 is LH C4 (MIDI 60); beat 2 is RH G4 (MIDI 67)
+		expect(lhOnly[0].midi).toEqual([60]);
+		expect(rhOnly[0].midi).toEqual([]);
+		expect(rhOnly[0].noteLabel).toBe("");
+		expect(rhOnly[0].chordStepIndex).toBe(0);
+		expect(rhOnly[2].midi).toEqual([67]);
+		expect(lhOnly[2].midi).toEqual([]);
+
+		// Single-staff scores pass through untouched when filtering by hand
+		const flatSchubert = flattenSongPlaybackSteps(schubert);
+		expect(filterFlattenedStepsByHand(flatSchubert.events, "rh")).toEqual(
+			flatSchubert.events,
+		);
 	});
 
 	test("invalidates song cache cleanly and compiles direct Bun HMR calls without indirectHot access", async () => {
