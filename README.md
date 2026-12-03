@@ -43,23 +43,23 @@
 ## What's Inside
 
 1. **Circle of Fifths** — Click the outer **Major** or inner **Relative Minor** ring to switch keys and hear the tonic chord. Toggle **C Pinned** / **Key at 12:00** to keep `C` fixed or rotate the active key to the top.
-2. **Instruments** — Switch between **Piano**, **Guitar**, **Violin**, and **Cello** at any time, audition 13 chord variations (`Maj`, `m`, `7`, `maj7`, `m7`, `dim`, `dim7`, `m7♭5`, `aug`, `add9`, `m(add9)`, `sus4`, `sus2`), and play notes directly on the keyboard, fretboard, or fingerboards.
+2. **Instruments** — Switch between **Piano**, **Guitar**, **Violin**, and **Cello** at any time, audition 13 chord variations (`Maj`, `m`, `7`, `maj7`, `m7`, `dim`, `dim7`, `m7♭5`, `aug`, `add9`, `m(add9)`, `sus4`, `sus2`), play notes directly on the keyboard, fretboard, or fingerboards, or toggle a continuous **Tonic Drone** (`D`) for scale and intonation practice.
 3. **Neighbors** — Compare adjacent **4th** and **5th** keys side by side (`6/7` shared notes, single half-step change) directly beneath the Instruments dock, audition `I–IV–I` / `I–V–I` cadences, or walk smoothly around the circle.
 4. **Chords** — Collapsible theory workspace (collapsed by default) below Neighbors, covering:
    - **Chords & Progressions**: Treble **Key Signature** staff, Relative/Parallel jumps, enharmonic flips (`B/C♭`, `F♯/G♭`, `D♭/C♯`), 7-note scale, Diatonic Major/Minor/Diminished chords (Triads or 7ths, block or Arpeggio), and curated progressions.
    - **Passing & Substitutions**: Interactive chromatic passing slides, symmetric `dim7` families, secondary dominants, and tritone substitutions.
-5. **Music Teacher → Learn with Real Songs** — Collapsible section (collapsed by default) below the Chords section. Load **MusicXML** (`.musicxml`, `.xml`, `.mxl`) scores via CLI ingestion or instant browser drag-and-drop preview with bar-by-bar harmony, study guides, practice speeds (`0.5x–2x`), expressive articulations, and scrubbable transport synced live to the active instrument and Circle of Fifths. For adding real songs to this section, [`transcribe-music`](https://github.com/NewGuy012/transcribe-music) is the recommended tool.
+5. **Music Teacher → Learn with Real Songs** — Collapsible section (collapsed by default) below the Chords section. Load **MusicXML** (`.musicxml`, `.xml`, `.mxl`) scores via CLI ingestion or instant browser drag-and-drop preview with bar-by-bar harmony, study guides, practice speeds (`0.5x–2x`), A–B/section practice looping (`Shift+Click` bars or `Loop Section`), piano **RH / LH** hand isolation, expressive articulations, and scrubbable transport synced live to the active instrument and Circle of Fifths. For adding real songs to this section, [`transcribe-music`](https://github.com/NewGuy012/transcribe-music) is the recommended tool.
 
 ---
 
 ## Instruments & MusicXML Ingestion
 
-| Instrument | Interactive View                                                                                                             | MusicXML Support (`Learn with Real Songs`)                                                          |
-| :--------- | :--------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- |
-| **Piano**  | 2-octave clickable keyboard (`C4`–`B5`) with chord highlights, out-of-range octave folding &amp; scale-tone dots             | Grand-staff merging (`rh` / `lh`), `<pedal>` sustain extensions, dynamics &amp; inferred harmony    |
-| **Guitar** | 6-string fretboard (15–22 frets, custom tunings &amp; capo) with CAGED voicings, Pentatonic/Scale &amp; `+ Chromatic` guides | Explicit TAB `<string>`/`<fret>`, custom `<staff-tuning>` &amp; `<capo>`, or Viterbi DP fingering   |
-| **Violin** | 4-string fretless neck (`G3–D4–A4–E5`, up to 24 semitones) with left-hand frames, finger numbers &amp; `Bow Roll`            | Automatic position/finger solving (`0..24` semitones), harmonics, portamento, pizzicato &amp; slurs |
-| **Cello**  | 4-string fretless neck (`C2–G2–D3–A3`, up to 24 semitones / thumb position) with left-hand frames &amp; `Bow Roll`           | Automatic thumb-position &amp; closed-frame fingering, double stops, pizzicato &amp; slurs          |
+| Instrument | Interactive View                                                                                                             | MusicXML Support (`Learn with Real Songs`)                                                            |
+| :--------- | :--------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| **Piano**  | 2-octave clickable keyboard (`C4`–`B5`, auto-expanding up to `C1`–`B6` for songs) with RH/LH colors &amp; scale-tone dots    | Grand-staff merging (`rh` / `lh`) with **Both / RH / LH** isolation, `<pedal>` sustain &amp; dynamics |
+| **Guitar** | 6-string fretboard (15–22 frets, custom tunings &amp; capo) with CAGED voicings, Pentatonic/Scale &amp; `+ Chromatic` guides | Explicit TAB `<string>`/`<fret>`, custom `<staff-tuning>` &amp; `<capo>`, or Viterbi DP fingering     |
+| **Violin** | 4-string fretless neck (`G3–D4–A4–E5`, up to 24 semitones) with left-hand frames, finger numbers &amp; `Bow Roll`            | Automatic position/finger solving (`0..24` semitones), harmonics, portamento, pizzicato &amp; slurs   |
+| **Cello**  | 4-string fretless neck (`C2–G2–D3–A3`, up to 24 semitones / thumb position) with left-hand frames &amp; `Bow Roll`           | Automatic thumb-position &amp; closed-frame fingering, double stops, pizzicato &amp; slurs            |
 
 - **Recommended song source:** Use [`transcribe-music`](https://github.com/NewGuy012/transcribe-music) to add real songs to **Music Teacher → Learn with Real Songs** — set `SONGS_SOURCE_DIR` in `.env` per [`.env.example`](./.env.example) to mirror its converted `*.musicxml` scores automatically.
 - **Ingesting & previewing:** Drop MusicXML files into [`songs/musicxml/`](./songs/musicxml/) (or mirror via `SONGS_SOURCE_DIR`), edit curated metadata in [`songs/overrides.json`](./songs/overrides.json), and run `bun run ingest-songs` (or `bun dev` for live watch + HMR) to compile lazy-loaded chunks — or drop `.musicxml`/`.xml`/`.mxl` files directly into the **Learn with Real Songs** panel for instant local preview.
@@ -73,6 +73,7 @@
 | `←`     | Step counter-clockwise to the **4th**   |
 | `→`     | Step clockwise to the **5th**           |
 | `M`     | Toggle **Major** / **Minor** mode       |
+| `D`     | Toggle continuous **Tonic Drone**       |
 | `Space` | Play the active **tonic chord**         |
 | `Esc`   | Stop playback (or close shortcuts menu) |
 

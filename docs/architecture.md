@@ -49,13 +49,15 @@ musical-scales/
 │   │   │   ├── FifthsFourthsPanel.tsx# Counter-clockwise (4th) & clockwise (5th) comparison
 │   │   │   ├── ChordsPanel.tsx       # Diatonic triads/7ths & root parallel chord cards
 │   │   │   ├── ColorHarmonyPanel.tsx # Chromatic passing, dim7 symmetry, V7/x, tritone subs
-│   │   │   ├── PianoKeyboard.tsx     # 2-octave (C4–B5) SVG piano visualizer
+│   │   │   ├── PianoKeyboard.tsx     # 2-octave (C4–B5) SVG piano visualizer (auto-expands & RH/LH hand filters for songs)
 │   │   │   ├── GuitarFretboard.tsx   # 6-string, 15-fret CAGED, pentatonic & passing visualizer
 │   │   │   ├── BowedFingerboard.tsx  # Shared 4-string fretless bowed fingerboard (Violin & Cello)
 │   │   │   ├── MusicTeacherSection.tsx # Collapsible "Music Teacher" card ("Learn with Real Songs" + upload)
-│   │   │   ├── SongExamplesPanel.tsx # Bar-by-bar player, collapsible Bar Theory Coach, study guides & empty state
+│   │   │   ├── SongExamplesPanel.tsx # Bar-by-bar player, A–B/section loop bar, collapsible Bar Theory Coach & study guides
 │   │   │   ├── SectionHeader.tsx     # Shared collapsible card header
 │   │   │   └── Icons.tsx             # Inline SVG icons, SegmentedControl, SequencePlayButton, SongHitMarker, VoicingPillsRow
+│   │   ├── state/
+│   │   │   └── studioState.ts        # SSR-safe localStorage preferences & shareable URL query state parser/serializer
 │   │   ├── musicxml/                 # Lazy-loaded isomorphic MusicXML engine (browser + Bun CLI)
 │   │   │   ├── index.ts              # Public exports: parseMusicXmlDocument(), inspectMusicXml(), compileMusicXml()
 │   │   │   ├── xmlParser.ts          # Dependency-free XML parser (BOM, DOCTYPE, CDATA, entities, root/node limits)
@@ -146,7 +148,7 @@ flowchart TD
 
 - **[`songRuntime.ts`](../src/react-app/songs/songRuntime.ts)**:
   - Hydrates tick-based [`SongDocument`](../src/react-app/songs/songRuntime.ts) (`version: 2`, `tpq`, `tempoMap`, normalized `chords` palette, `form` bar reuse, unified stops, piano `"rh" | "lh"` hand tags) via `hydrateSong()`, clamps practice speed (`0.25x..2.5x`) via `clampPlaybackSpeed()`, and scales speed via `scaleSongExampleSpeed()`.
-  - Flattens bar events via `flattenSongPlaybackSteps()` and provides shared sub-bar/section/timeline helpers (`resolveSubBarChordIndex()`, `findSongSectionForBar()`, `findPlaybackEventAtTime()`, `getSongBarStartTimes()`).
+  - Flattens bar events via `flattenSongPlaybackSteps()`, filters piano hands via `filterFlattenedStepsByHand()`, computes song pitch ranges via `getSongMidiRange()` / `songHasPianoHands()`, resolves inclusive bar loop ranges via `clampSongLoopRange()` / `getSongLoopBoundsMs()`, and provides shared sub-bar/section/timeline helpers (`resolveSubBarChordIndex()`, `findSongSectionForBar()`, `findPlaybackEventAtTime()`, `getSongBarStartTimes()`).
 - **[`songCatalog.ts`](../src/react-app/songs/songCatalog.ts)** & **[`songCatalog.generated.ts`](../src/react-app/songs/songCatalog.generated.ts)**:
   - Exposes repertoire metadata generated from `songs/musicxml/` and dynamically loads individual [`SongDocument`](../src/react-app/songs/songRuntime.ts) modules from `src/react-app/songs/generated/` on demand so each piece is code-split out of the initial client bundle.
 
@@ -216,16 +218,18 @@ External Python Pipeline (Video / Audio / Sheet Music)
   - **Piano (`piano`)**: Filtered hammer noise burst + fundamental triangle, warm sub-octave sine, and detuned harmonic sines.
   - **Acoustic Guitar (`guitar`)**: Extended Karplus-Strong physical string model (`synthesizeGuitarPluckSamples`) with pick-position comb filtering, one-pole + all-pass fractional delay tuning, spruce/air-cavity body resonance filters, and expressive performance articulations (`palmMute`, `harmonic`, `hammer`, `pull`, `slide`, `letRing`, `staccato`).
   - **Solo Violin (`violin`) & Solo Cello (`cello`)**: Bowed sawtooth + triangle oscillators via `scheduleBowedVoice()` with vibrato LFO, bow-rosin attack transient, instrument-specific body formant filters (`278/490/980/2450 Hz` for Violin, `78/195/490/1150 Hz` for Cello), and articulations (`pizzicato`, `portamento`, `harmonic`, `staccato`, `slur`).
-  - **Warm Pad (`pad`)**: Detuned dual-oscillator low-pass sustain voice.
+  - **Warm Pad (`pad`) & Continuous Tonic Drone**: Detuned dual-oscillator low-pass sustain voice, plus an isolated `startTonicDrone()` / `updateTonicDrone()` / `stopTonicDrone()` controller (`getTonicDroneMidi()` root + fifth per instrument register) that glides across key/instrument changes during scale and intonation practice.
 - **Offline Audio Verification**: Pure TypeScript sample renderer (`renderTimedSequenceOfflineSamples()`, `encodeWavPcm16()`) mirrors live synthesis offline (clamping sample rates to `8000..96000 Hz` and render duration to `MAX_OFFLINE_RENDER_SEC = 600`) so ingested MusicXML scores can be audited as WAV files via `--wav`.
-- **Lifecycle & Safety**: Validates all MIDI inputs (`0..127`) via `isValidMidi()`, guards `AudioContext` initialization in `getAudioEngine()`, disconnects finished nodes on `onended`, and drives `playTimedSequence()` via a lookahead scheduler (`LOOKAHEAD_SEC = 0.13`, `requestAnimationFrame` + `setInterval`) with immediate cancellation via `stopAllAudio()`.
+- **Lifecycle & Safety**: Validates all MIDI inputs (`0..127`) via `isValidMidi()`, guards `AudioContext` initialization in `getAudioEngine()`, disconnects finished nodes on `onended`, and drives `playTimedSequence()` (including seamless sample-accurate `loopRange` wrapping) via a lookahead scheduler (`LOOKAHEAD_SEC = 0.13`, `requestAnimationFrame` + `setInterval`) with immediate cancellation via `stopAllAudio()`.
 
 ---
 
 ### 4. UI & State Management (`src/react-app/`)
 
+- **[`studioState.ts`](../src/react-app/state/studioState.ts)**:
+  - Provides SSR-safe `localStorage` persistence (`musical-scales:prefs:v1`) for theme, instrument view, accidental preference, sound mode, wheel rotation, chord voicing mode, and arpeggio toggle, plus URL query parsing/serialization (`?key=...&mode=...&inst=...&prog=...`) via `loadInitialStudioState()`, `buildStudioUrlSearch()`, and `buildExplicitShareUrl()`.
 - **[`App.tsx`](../src/react-app/App.tsx)**:
-  - Single source of truth (`useState`) for key selection (`selectedSlot`, `mode`, `preference`, `slotOverrides`), harmony workspace tab (`chords`, `color`), instrument dock (`piano`, `guitar`, `violin`, `cello`), seventh-chord toggle (`voicingMode`), theme (`dark`/`light`), sound mode (`auto`, `pad`, `muted`), consolidated transient `activeSequence` / `songPlayback` / `openPopover` states, shared `runStepSequence` sequence orchestration, and single-pass in-browser MusicXML preview state (`10 MB` file limit, stale-request cancellation for async song playback and MusicXML imports).
+  - Single source of truth (`useState`, hydrated from `loadInitialStudioState()`) for key selection (`selectedSlot`, `mode`, `preference`, `slotOverrides`), harmony workspace tab (`chords`, `color`), instrument dock (`piano`, `guitar`, `violin`, `cello`), seventh-chord toggle (`voicingMode`), theme (`dark`/`light`), sound mode (`auto`, `pad`, `muted`), continuous tonic drone (`droneActive`), piano hand isolation (`pianoHandFilter`), song loop bar range (`songLoopRange`), consolidated transient `activeSequence` / `songPlayback` / `openPopover` states, shared `runStepSequence` sequence orchestration, and single-pass in-browser MusicXML preview state (`10 MB` file limit, stale-request cancellation for async song playback and MusicXML imports).
   - Right column stacks:
     1. **Interactive Instruments Dock** (`#section-instruments`)
     2. **Neighbors** (`#section-neighbors`, collapsible, collapsed by default) → Adjacent 4th & 5th key comparison, cadence audition, and circle walk
@@ -252,7 +256,8 @@ Run via `bun test`:
 - **[`circleOfFifths.test.ts`](../tests/circleOfFifths.test.ts)**: Verifies enharmonic scale spelling, accidental/chord splitting (`normalizeAccidentals()`, `splitChordSymbol()`, `tryNoteToPitchClass()`), diatonic chord qualities, `6/7` shared-note neighbor invariants, progression validity, and MIDI range bounds (`C4..B5`).
 - **[`chromaticHarmony.test.ts`](../tests/chromaticHarmony.test.ts)**: Validates chromatic passing slides, symmetric `dim7` families, secondary dominants, and tritone substitutions across all 12 Circle slots in Major and Minor modes.
 - **[`guitarFretboard.test.ts`](../tests/guitarFretboard.test.ts)** & **[`celloFingerboard.test.ts`](../tests/celloFingerboard.test.ts)**: Exhaustively validate that all 15 roots × 13 chord qualities produce at least 3 playable voicings within hand-span limits (guitar, cello, and violin), plus guitar pentatonic/passing guides.
-- **[`synth.test.ts`](../tests/synth.test.ts)**: Verifies `A4 = 440 Hz` tuning, autocorrelation pitch accuracy and decay envelope of the Karplus-Strong guitar model across `E2–E5`, safe handling of invalid MIDI inputs, and offline renderer duration/sample-rate clamping + WAV encoding.
+- **[`synth.test.ts`](../tests/synth.test.ts)**: Verifies `A4 = 440 Hz` tuning, autocorrelation pitch accuracy and decay envelope of the Karplus-Strong guitar model across `E2–E5`, tonic drone register selection/lifecycle, safe handling of invalid MIDI inputs, and offline renderer duration/sample-rate clamping + WAV encoding.
+- **[`studioState.test.ts`](../tests/studioState.test.ts)**: Verifies SSR safety, malformed `localStorage` fallback, enharmonic URL key parsing across all 12 Circle slots, and shareable URL roundtrips.
 - **[`musicXmlPipeline.test.ts`](../tests/musicXmlPipeline.test.ts)**: Tests pure-TS XML parsing (null-prototype attrs, numeric entity bounds, multi-root, unknown `<!...` declaration & `250k`-node cap rejection), compressed `.mxl` roundtrips and path-escape/EOCD rejection, `score-partwise` & `score-timewise`, transposition, pickups, repeats/voltas, grand-staff piano & pedal extension, Drop-D guitar TAB, Viterbi non-TAB cello stops, key/harmony analysis, and CLI mirroring/caching/validation.
 - **[`barTheoryAnalyzer.test.ts`](../tests/barTheoryAnalyzer.test.ts)**: Verifies contextual bar-by-bar theory across the catalog (contiguous sections, non-redundant cues, Roman numeral alignment) plus curated landmark scores and zero-annotation local MusicXML imports.
-- **[`songPlayback.test.tsx`](../tests/songPlayback.test.tsx)** & **[`appRender.test.tsx`](../tests/appRender.test.tsx)**: Verify `SongDocument` hydration (including polyphonic custom tunings, capo, speed clamping, sub-bar chord lookup, harmonic stops, and mixed-stop onset alignment), transport scrubber & empty-state UI, lookahead playback timing, live visualizer halos, `Music Teacher -> Learn with Real Songs` section layout, and Worker security headers / `404` / `405` routing.
+- **[`songPlayback.test.tsx`](../tests/songPlayback.test.tsx)** & **[`appRender.test.tsx`](../tests/appRender.test.tsx)**: Verify `SongDocument` hydration (including polyphonic custom tunings, capo, speed clamping, sub-bar chord lookup, harmonic stops, and mixed-stop onset alignment), bar loop bounds, `PianoKeyboard` dynamic range & RH/LH hand filtering, transport scrubber, loop bar & empty-state UI, lookahead playback & loop timing, live visualizer halos, `Music Teacher -> Learn with Real Songs` section layout, and Worker security headers / `404` / `405` routing.
