@@ -18,7 +18,7 @@
     <img src="https://img.shields.io/badge/React-%3E%3D19.3.1-61DAFB?style=flat&logo=react&logoColor=white" alt="React >=19.3.1" />
     <img src="https://img.shields.io/badge/Web_Audio_API-Synth-0D9488?style=flat" alt="Web Audio API Synth" />
     <img src="https://img.shields.io/badge/MusicXML-.musicxml_%C2%B7_.mxl-7C3AED?style=flat" alt="MusicXML (.musicxml / .mxl)" />
-    <img src="https://img.shields.io/badge/Wrangler-%3E%3D4.166-F38020?style=flat&logo=cloudflareworkers&logoColor=white" alt="Wrangler >=4.166" />
+    <img src="https://img.shields.io/badge/Wrangler-%3E%3D4.170-F38020?style=flat&logo=cloudflareworkers&logoColor=white" alt="Wrangler >=4.170" />
   </p>
 
   <p>
