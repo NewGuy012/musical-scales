@@ -1127,6 +1127,11 @@ export function playStepSequence(
 	});
 }
 
+export interface TimedSequenceLoopRange {
+	startMs: number;
+	endMs: number;
+}
+
 export function playTimedSequence(
 	steps: TimedSequenceStep[],
 	options: {
@@ -1134,6 +1139,7 @@ export function playTimedSequence(
 		arpeggiate?: boolean;
 		totalDurationMs?: number;
 		startOffsetMs?: number;
+		loopRange?: TimedSequenceLoopRange;
 		onStep?: (index: number) => void;
 		onProgress?: (elapsedMs: number) => void;
 		onDone?: () => void;
@@ -1144,6 +1150,7 @@ export function playTimedSequence(
 		arpeggiate = false,
 		totalDurationMs,
 		startOffsetMs: rawStartOffsetMs = 0,
+		loopRange,
 		onStep,
 		onProgress,
 		onDone,
@@ -1154,7 +1161,26 @@ export function playTimedSequence(
 			(maxMs, s) => Math.max(maxMs, s.atMs + s.durationSec * 1000),
 			0,
 		);
-	const startOffsetMs = Math.max(0, Math.min(rawStartOffsetMs, computedEndMs));
+	const clampedLoopStart = loopRange
+		? Math.max(0, Math.min(loopRange.startMs, computedEndMs))
+		: 0;
+	const clampedLoopEnd = loopRange
+		? Math.max(clampedLoopStart, Math.min(loopRange.endMs, computedEndMs))
+		: 0;
+	const hasLoop =
+		Boolean(loopRange) &&
+		Number.isFinite(clampedLoopStart) &&
+		Number.isFinite(clampedLoopEnd) &&
+		clampedLoopEnd - clampedLoopStart > 1;
+	const loopStartMs = hasLoop ? clampedLoopStart : 0;
+	const loopEndMs = hasLoop ? clampedLoopEnd : computedEndMs;
+	const loopDurationMs = hasLoop ? loopEndMs - loopStartMs : computedEndMs;
+	const clampedStartMs = Math.max(0, Math.min(rawStartOffsetMs, computedEndMs));
+	const startOffsetMs = hasLoop
+		? clampedStartMs >= loopStartMs && clampedStartMs < loopEndMs
+			? clampedStartMs
+			: loopStartMs
+		: clampedStartMs;
 
 	let cancelled = false;
 	let finished = false;
@@ -1186,7 +1212,7 @@ export function playTimedSequence(
 		stopAllAudio();
 	};
 
-	if (steps.length === 0 || startOffsetMs >= computedEndMs) {
+	if (steps.length === 0 || (!hasLoop && startOffsetMs >= computedEndMs)) {
 		initialTimerId = globalThis.setTimeout(() => {
 			if (cancelled || finished) return;
 			finished = true;
@@ -1206,18 +1232,36 @@ export function playTimedSequence(
 		: 0;
 	let audioClockVerified = false;
 
-	let nextVisualIdx = steps.findIndex((s) => s.atMs >= startOffsetMs - 0.5);
-	if (nextVisualIdx < 0) nextVisualIdx = steps.length;
+	const findStepIdxAtOrAfter = (ms: number): number => {
+		const idx = steps.findIndex((s) => s.atMs >= ms - 0.5);
+		return idx < 0 ? steps.length : idx;
+	};
+
+	const loopFirstIdx = hasLoop ? findStepIdxAtOrAfter(loopStartMs) : 0;
+	const loopEndIdx = hasLoop
+		? (() => {
+				let idx = loopFirstIdx;
+				while (idx < steps.length && steps[idx].atMs < loopEndMs - 0.5) {
+					idx++;
+				}
+				return idx;
+			})()
+		: steps.length;
+
+	let nextVisualIdx = Math.min(loopEndIdx, findStepIdxAtOrAfter(startOffsetMs));
 	const enclosingIdx =
-		nextVisualIdx > 0 && steps[nextVisualIdx - 1].atMs < startOffsetMs
+		nextVisualIdx > loopFirstIdx &&
+		steps[nextVisualIdx - 1].atMs < startOffsetMs
 			? nextVisualIdx - 1
 			: -1;
 	let emittedEnclosing = false;
 
 	let nextAudioIdx = nextVisualIdx;
+	let audioCycle = 0;
+	let visualCycle = 0;
 	let lastReportedMs = -1;
 
-	const getElapsedSongMs = (): number => {
+	const getRawElapsedSinceStartMs = (): number => {
 		const wallElapsed = nowPerf() - wallStartMs;
 		if (engine && preset !== "muted") {
 			const ctxTime = engine.ctx.currentTime;
@@ -1225,35 +1269,58 @@ export function playTimedSequence(
 				audioClockVerified = true;
 			}
 			if (audioClockVerified) {
-				const audioElapsedMs = Math.max(
+				return Math.max(
 					0,
 					(ctxTime - scheduledZeroCtxSec) * 1000 - startOffsetMs,
 				);
-				return Math.min(computedEndMs, startOffsetMs + audioElapsedMs);
 			}
 			if (wallElapsed < AUDIO_LEAD_SEC * 1000) {
-				return startOffsetMs;
+				return 0;
 			}
 		}
-		return Math.min(computedEndMs, startOffsetMs + wallElapsed);
+		return Math.max(0, wallElapsed);
 	};
 
 	const scheduleAudioLookahead = () => {
 		if (!engine || preset === "muted" || cancelled || finished) return;
+		if (hasLoop && loopFirstIdx >= loopEndIdx) return;
 		const nowCtx = engine.ctx.currentTime;
-		while (nextAudioIdx < steps.length) {
+		while (true) {
+			if (nextAudioIdx >= loopEndIdx) {
+				if (!hasLoop) break;
+				nextAudioIdx = loopFirstIdx;
+				audioCycle += 1;
+			}
 			const step = steps[nextAudioIdx];
-			const targetCtxTime = scheduledZeroCtxSec + step.atMs / 1000;
+			const targetCtxTime =
+				scheduledZeroCtxSec + (step.atMs + audioCycle * loopDurationMs) / 1000;
 			if (targetCtxTime > nowCtx + LOOKAHEAD_SEC) break;
+
+			let durationSec = step.durationSec;
+			let stepNotes = step.notes;
+			if (hasLoop) {
+				const maxLoopNoteSec = Math.max(0.05, (loopEndMs - step.atMs) / 1000);
+				if (durationSec > maxLoopNoteSec) {
+					durationSec = maxLoopNoteSec;
+				}
+				if (stepNotes?.some((n) => n.durationSec > maxLoopNoteSec)) {
+					stepNotes = stepNotes.map((n) =>
+						n.durationSec > maxLoopNoteSec
+							? { ...n, durationSec: maxLoopNoteSec }
+							: n,
+					);
+				}
+			}
+
 			scheduleChordAtCtxTime(
 				engine,
 				step.midi,
 				Math.max(nowCtx + 0.004, targetCtxTime),
-				step.durationSec,
+				durationSec,
 				preset,
 				arpeggiate,
 				step.spreadSec,
-				step.notes,
+				stepNotes,
 				step.velocity,
 			);
 			nextAudioIdx++;
@@ -1278,9 +1345,27 @@ export function playTimedSequence(
 			emittedEnclosing = true;
 			onStep?.(enclosingIdx);
 		}
-		const elapsedMs = getElapsedSongMs();
+
+		const rawElapsedMs = getRawElapsedSinceStartMs();
+		let elapsedMs: number;
+		if (hasLoop) {
+			const offsetFromLoopStart = startOffsetMs - loopStartMs + rawElapsedMs;
+			const targetCycle = Math.floor(offsetFromLoopStart / loopDurationMs);
+			elapsedMs = loopStartMs + (offsetFromLoopStart % loopDurationMs);
+			if (targetCycle > visualCycle) {
+				while (nextVisualIdx < loopEndIdx) {
+					onStep?.(nextVisualIdx);
+					nextVisualIdx++;
+				}
+				visualCycle = targetCycle;
+				nextVisualIdx = loopFirstIdx;
+			}
+		} else {
+			elapsedMs = Math.min(computedEndMs, startOffsetMs + rawElapsedMs);
+		}
+
 		while (
-			nextVisualIdx < steps.length &&
+			nextVisualIdx < loopEndIdx &&
 			steps[nextVisualIdx].atMs <= elapsedMs + 2
 		) {
 			onStep?.(nextVisualIdx);
@@ -1290,7 +1375,7 @@ export function playTimedSequence(
 			lastReportedMs = elapsedMs;
 			onProgress?.(elapsedMs);
 		}
-		if (elapsedMs >= computedEndMs) {
+		if (!hasLoop && elapsedMs >= computedEndMs) {
 			completeSequence();
 		}
 	};
@@ -1323,6 +1408,187 @@ export function playTimedSequence(
 	}, 0);
 
 	return cancel;
+}
+
+interface TonicDroneVoice {
+	osc: OscillatorNode;
+	gain: GainNode;
+	midiIndex: number;
+}
+
+interface TonicDroneState {
+	ctx: AudioContext;
+	masterGain: GainNode;
+	filter: BiquadFilterNode;
+	voices: TonicDroneVoice[];
+}
+
+let activeTonicDrone: TonicDroneState | null = null;
+
+/** Computes comfortable `[rootMidi, fifthMidi]` register for a continuous tonic drone per instrument. */
+export function getTonicDroneMidi(
+	rootPitchClass: number,
+	instrument: "piano" | "guitar" | "violin" | "cello",
+): [number, number] {
+	const safePc = Number.isFinite(rootPitchClass)
+		? ((Math.trunc(rootPitchClass) % 12) + 12) % 12
+		: 0;
+	let rootMidi: number;
+	switch (instrument) {
+		case "cello":
+			rootMidi = 36 + safePc;
+			break;
+		case "guitar":
+			rootMidi = 40 + ((safePc - 4 + 12) % 12);
+			break;
+		case "violin":
+			rootMidi = 55 + ((safePc - 7 + 12) % 12);
+			break;
+		default:
+			rootMidi = 48 + safePc;
+			break;
+	}
+	return [rootMidi, rootMidi + 7];
+}
+
+function getDroneFilterCutoff(rootMidi: number): number {
+	return clamp(midiToFrequency(rootMidi) * 3.2, 320, 760);
+}
+
+/** Stops any active continuous tonic drone with a smooth release envelope. */
+export function stopTonicDrone(): void {
+	const drone = activeTonicDrone;
+	if (!drone) return;
+	activeTonicDrone = null;
+
+	const now = drone.ctx.currentTime;
+	try {
+		drone.masterGain.gain.cancelScheduledValues(now);
+		drone.masterGain.gain.setValueAtTime(
+			Math.max(0.0001, drone.masterGain.gain.value),
+			now,
+		);
+		drone.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+	} catch {}
+
+	drone.voices.forEach((voice, idx) => {
+		if (idx === 0) {
+			voice.osc.onended = () => {
+				try {
+					drone.masterGain.disconnect();
+				} catch {}
+			};
+		}
+		try {
+			voice.osc.stop(now + 0.16);
+		} catch {}
+	});
+}
+
+/** Starts a warm continuous tonic drone (root + gentle fifth) for scale and intonation practice. */
+export function startTonicDrone(midiNotes: readonly number[]): void {
+	const validMidi = midiNotes.filter(isValidMidi);
+	if (validMidi.length === 0) {
+		stopTonicDrone();
+		return;
+	}
+	const engine = getAudioEngine();
+	if (!engine) return;
+
+	stopTonicDrone();
+
+	const { ctx, master } = engine;
+	const now = ctx.currentTime + 0.01;
+	const filter = createFilter(
+		ctx,
+		"lowpass",
+		getDroneFilterCutoff(validMidi[0]),
+		0.6,
+	);
+	const masterGain = ctx.createGain();
+	masterGain.gain.setValueAtTime(0.0001, now);
+	masterGain.gain.linearRampToValueAtTime(0.14, now + 0.22);
+	chainNodes(filter, masterGain, master);
+
+	const voices: TonicDroneVoice[] = [];
+	const addOsc = (
+		type: OscillatorType,
+		freq: number,
+		detune: number,
+		gainVal: number,
+		midiIndex: number,
+	) => {
+		const osc = ctx.createOscillator();
+		const voiceGain = ctx.createGain();
+		osc.type = type;
+		osc.frequency.setValueAtTime(freq, now);
+		osc.detune.setValueAtTime(detune, now);
+		voiceGain.gain.setValueAtTime(gainVal, now);
+		chainNodes(osc, voiceGain, filter);
+		osc.start(now);
+		voices.push({ osc, gain: voiceGain, midiIndex });
+	};
+
+	validMidi.forEach((midi, midiIndex) => {
+		const freq = midiToFrequency(midi);
+		if (midiIndex === 0) {
+			addOsc("triangle", freq, -4, 0.34, midiIndex);
+			addOsc("sine", freq, 4, 0.34, midiIndex);
+		} else {
+			addOsc("sine", freq, 0, 0.24, midiIndex);
+		}
+	});
+
+	activeTonicDrone = { ctx, masterGain, filter, voices };
+}
+
+/** Glides an active tonic drone smoothly to a new pitch set, or starts it if inactive. */
+export function updateTonicDrone(midiNotes: readonly number[]): void {
+	const validMidi = midiNotes.filter(isValidMidi);
+	if (validMidi.length === 0) {
+		stopTonicDrone();
+		return;
+	}
+	if (!activeTonicDrone) {
+		startTonicDrone(validMidi);
+		return;
+	}
+	const expectedVoiceCount = 2 + Math.max(0, validMidi.length - 1);
+	if (activeTonicDrone.voices.length !== expectedVoiceCount) {
+		startTonicDrone(validMidi);
+		return;
+	}
+	const now = activeTonicDrone.ctx.currentTime;
+	const targetCutoff = getDroneFilterCutoff(validMidi[0]);
+	try {
+		activeTonicDrone.filter.frequency.cancelScheduledValues(now);
+		activeTonicDrone.filter.frequency.setValueAtTime(
+			Math.max(40, activeTonicDrone.filter.frequency.value),
+			now,
+		);
+		activeTonicDrone.filter.frequency.exponentialRampToValueAtTime(
+			targetCutoff,
+			now + 0.12,
+		);
+	} catch {}
+
+	for (const voice of activeTonicDrone.voices) {
+		const targetMidi = validMidi[voice.midiIndex];
+		if (targetMidi === undefined) continue;
+		const targetFreq = midiToFrequency(targetMidi);
+		try {
+			voice.osc.frequency.cancelScheduledValues(now);
+			voice.osc.frequency.setValueAtTime(
+				Math.max(20, voice.osc.frequency.value),
+				now,
+			);
+			voice.osc.frequency.exponentialRampToValueAtTime(targetFreq, now + 0.12);
+		} catch {}
+	}
+}
+
+export function isTonicDroneActive(): boolean {
+	return activeTonicDrone !== null;
 }
 
 /** Offline PCM renderer mirroring live presets for WAV export/verification. */

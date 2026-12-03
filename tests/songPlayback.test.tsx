@@ -468,6 +468,36 @@ describe("songPlayback helpers and synchronized UI", () => {
 		cancel();
 		await new Promise((r) => setTimeout(r, 110));
 		expect(cancelledDone).toBe(false);
+
+		const loopSteps: number[] = [];
+		const loopProgress: number[] = [];
+		let loopDoneCount = 0;
+		const cancelLoop = playTimedSequence(
+			[
+				{ midi: [60], atMs: 0, durationSec: 0.03 },
+				{ midi: [62], atMs: 30, durationSec: 0.03 },
+				{ midi: [64], atMs: 60, durationSec: 0.03 },
+				{ midi: [67], atMs: 90, durationSec: 0.03 },
+			],
+			{
+				preset: "muted",
+				totalDurationMs: 120,
+				startOffsetMs: 30,
+				loopRange: { startMs: 30, endMs: 90 },
+				onStep: (idx) => loopSteps.push(idx),
+				onProgress: (ms) => loopProgress.push(ms),
+				onDone: () => {
+					loopDoneCount++;
+				},
+			},
+		);
+		await new Promise((r) => setTimeout(r, 185));
+		cancelLoop();
+		expect(loopDoneCount).toBe(0);
+		// Only steps 1 and 2 belong to [30, 90) and should repeat across multiple cycles
+		expect(loopSteps.length).toBeGreaterThanOrEqual(4);
+		expect(loopSteps.every((idx) => idx === 1 || idx === 2)).toBe(true);
+		expect(loopProgress.every((ms) => ms >= 30 && ms < 90)).toBe(true);
 	});
 
 	test("PianoKeyboard folds sub-C4 arpeggio events only when no key in C4..B5 is struck and preserves flat labels", () => {

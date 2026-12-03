@@ -2,12 +2,17 @@ import { describe, expect, test } from "bun:test";
 import {
 	encodeWavPcm16,
 	getDefaultChordSpread,
+	getTonicDroneMidi,
+	isTonicDroneActive,
 	midiToFrequency,
 	playChordNotes,
 	playSingleNote,
 	renderTimedSequenceOfflineSamples,
+	startTonicDrone,
 	stopAllAudio,
+	stopTonicDrone,
 	synthesizeGuitarPluckSamples,
+	updateTonicDrone,
 } from "../src/react-app/audio/synth";
 
 function detectFundamentalAutocorrelation(
@@ -181,5 +186,29 @@ describe("instrument synthesis engine", () => {
 			totalDurationMs: 2_000_000,
 		});
 		expect(clampedSamples.length).toBe(600 * 8000);
+	});
+
+	test("tonic drone register mapping and headless lifecycle stay valid across all instruments", () => {
+		const instruments = ["piano", "guitar", "violin", "cello"] as const;
+		for (const inst of instruments) {
+			for (let pc = 0; pc < 12; pc++) {
+				const [rootMidi, fifthMidi] = getTonicDroneMidi(pc, inst);
+				expect(fifthMidi - rootMidi).toBe(7);
+				expect(((rootMidi % 12) + 12) % 12).toBe(pc);
+				expect(rootMidi).toBeGreaterThanOrEqual(36);
+				expect(fifthMidi).toBeLessThanOrEqual(73);
+			}
+		}
+
+		expect(getTonicDroneMidi(0, "cello")).toEqual([36, 43]);
+		expect(getTonicDroneMidi(4, "guitar")).toEqual([40, 47]);
+		expect(getTonicDroneMidi(7, "violin")).toEqual([55, 62]);
+		expect(getTonicDroneMidi(-3, "piano")).toEqual([57, 64]);
+
+		expect(isTonicDroneActive()).toBe(false);
+		expect(() => startTonicDrone([48, 55])).not.toThrow();
+		expect(() => updateTonicDrone([50, 57])).not.toThrow();
+		expect(() => stopTonicDrone()).not.toThrow();
+		expect(isTonicDroneActive()).toBe(false);
 	});
 });
