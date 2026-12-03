@@ -1,13 +1,23 @@
+import type { PianoHandFilter, SongHand } from "../songs/songRuntime";
 import {
 	ChordQuality,
 	READABLE_CHROMATIC,
 	mod12,
 } from "../theory/circleOfFifths";
-import { getQualityClass, handleSvgButtonKeyDown } from "./Icons";
+import {
+	SegmentedControl,
+	getQualityClass,
+	handleSvgButtonKeyDown,
+} from "./Icons";
 
 interface PianoKeyboardProps {
 	activeMidiNotes: number[];
 	activeSongMidi?: number[] | null;
+	activeSongNotes?: ReadonlyArray<{ midi: number; hand?: SongHand }> | null;
+	songMidiRange?: { minMidi: number; maxMidi: number } | null;
+	hasSongHands?: boolean;
+	handFilter?: PianoHandFilter;
+	onChangeHandFilter?: (filter: PianoHandFilter) => void;
 	activeQuality?: ChordQuality;
 	scalePitchClasses: number[];
 	activeNoteNamesByMidi?: Record<number, string>;
@@ -23,9 +33,25 @@ const BLACK_KEY_OFFSETS = [
 	{ pc: 10, afterWhiteIndex: 5 },
 ] as const;
 
+function foldMidiIntoRange(
+	midi: number,
+	minMidi: number,
+	maxMidi: number,
+): number {
+	let folded = midi;
+	while (folded < minMidi) folded += 12;
+	while (folded > maxMidi) folded -= 12;
+	return folded;
+}
+
 export function PianoKeyboard({
 	activeMidiNotes,
 	activeSongMidi = null,
+	activeSongNotes = null,
+	songMidiRange = null,
+	hasSongHands = false,
+	handFilter = "both",
+	onChangeHandFilter,
 	activeQuality = "major",
 	scalePitchClasses,
 	activeNoteNamesByMidi = {},
@@ -36,42 +62,78 @@ export function PianoKeyboard({
 	const blackKeyWidth = 18;
 	const blackKeyHeight = 58;
 
+	const startOctave = songMidiRange
+		? Math.max(1, Math.min(4, Math.floor(songMidiRange.minMidi / 12) - 1))
+		: 4;
+	const endOctave = songMidiRange
+		? Math.min(6, Math.max(5, Math.floor(songMidiRange.maxMidi / 12) - 1))
+		: 5;
+	const octaveCount = Math.max(2, endOctave - startOctave + 1);
+	const startMidi = (startOctave + 1) * 12;
+	const endMidi = (endOctave + 1) * 12 + 11;
+
 	const whiteKeys: { midi: number; x: number; pc: number; octave: number }[] =
 		[];
 	const blackKeys: { midi: number; x: number; pc: number; octave: number }[] =
 		[];
 
-	for (let octave = 0; octave < 2; octave++) {
-		const baseMidi = 60 + octave * 12;
+	for (let octaveIdx = 0; octaveIdx < octaveCount; octaveIdx++) {
+		const octave = startOctave + octaveIdx;
+		const baseMidi = (octave + 1) * 12;
 		WHITE_PCS.forEach((pc, wIdx) => {
 			whiteKeys.push({
 				midi: baseMidi + pc,
-				x: (octave * 7 + wIdx) * whiteKeyWidth,
+				x: (octaveIdx * 7 + wIdx) * whiteKeyWidth,
 				pc,
-				octave: 4 + octave,
+				octave,
 			});
 		});
 		BLACK_KEY_OFFSETS.forEach(({ pc, afterWhiteIndex }) => {
 			blackKeys.push({
 				midi: baseMidi + pc,
 				x:
-					(octave * 7 + afterWhiteIndex + 1) * whiteKeyWidth -
+					(octaveIdx * 7 + afterWhiteIndex + 1) * whiteKeyWidth -
 					blackKeyWidth / 2,
 				pc,
-				octave: 4 + octave,
+				octave,
 			});
 		});
 	}
 
 	const totalWidth = whiteKeys.length * whiteKeyWidth;
 	const activeSet = new Set(activeMidiNotes);
-	const rawSongMidi = activeSongMidi ?? [];
-	const hasInRangeSongNote = rawSongMidi.some((m) => m >= 60 && m <= 83);
-	const songMidiSet = new Set(
-		hasInRangeSongNote
-			? rawSongMidi
-			: rawSongMidi.map((m) => (m >= 84 ? 72 : 60) + mod12(m)),
+	const rawSongEntries =
+		activeSongNotes && activeSongNotes.length > 0
+			? activeSongNotes
+			: (activeSongMidi ?? []).map((midi) => ({
+					midi,
+					hand: undefined as SongHand | undefined,
+				}));
+
+	const hasInRangeSongNote = rawSongEntries.some(
+		(n) => n.midi >= startMidi && n.midi <= endMidi,
 	);
+	const songMidiSet = new Set<number>();
+	const songHandsByMidi = new Map<number, Set<SongHand>>();
+
+	for (const entry of rawSongEntries) {
+		const mappedMidi = songMidiRange
+			? foldMidiIntoRange(entry.midi, startMidi, endMidi)
+			: hasInRangeSongNote
+				? entry.midi
+				: (entry.midi >= endMidi + 1 ? endMidi - 11 : startMidi) +
+					mod12(entry.midi);
+		songMidiSet.add(mappedMidi);
+		if (entry.hand) {
+			let set = songHandsByMidi.get(mappedMidi);
+			if (!set) {
+				set = new Set<SongHand>();
+				songHandsByMidi.set(mappedMidi, set);
+			}
+			set.add(entry.hand);
+		}
+	}
+
 	const scaleSet = new Set(scalePitchClasses);
 	const qualityClass = getQualityClass(activeQuality);
 
@@ -81,9 +143,18 @@ export function PianoKeyboard({
 	) => {
 		const isActive = activeSet.has(key.midi);
 		const isSongHit = songMidiSet.has(key.midi);
+		const hands = isSongHit ? songHandsByMidi.get(key.midi) : undefined;
+		const handClass =
+			hands && hands.size === 1
+				? hands.has("rh")
+					? " is-hand-rh"
+					: " is-hand-lh"
+				: "";
 		const inScale = scaleSet.has(key.pc);
 		const label =
-			activeNoteNamesByMidi[key.midi] ?? READABLE_CHROMATIC[mod12(key.pc)];
+			activeNoteNamesByMidi[key.midi] ??
+			activeNoteNamesByMidi[60 + key.pc] ??
+			READABLE_CHROMATIC[mod12(key.pc)];
 		const width = isBlack ? blackKeyWidth : whiteKeyWidth;
 		const height = isBlack ? blackKeyHeight : whiteKeyHeight;
 		const centerX = key.x + width / 2;
@@ -97,7 +168,7 @@ export function PianoKeyboard({
 				aria-label={`Piano key ${label}${key.octave}`}
 				className={`piano-key ${isBlack ? "piano-black" : "piano-white"} ${
 					isActive ? `is-active ${qualityClass}` : ""
-				} ${isSongHit ? `is-song-hit ${qualityClass}` : ""}`}
+				} ${isSongHit ? `is-song-hit ${qualityClass}${handClass}` : ""}`}
 				onClick={() => onPlayNote(key.midi)}
 				onKeyDown={(e) => handleSvgButtonKeyDown(e, () => onPlayNote(key.midi))}
 			>
@@ -140,17 +211,25 @@ export function PianoKeyboard({
 		);
 	};
 
+	const rangeLabel = `C${startOctave}–B${endOctave}`;
+	const ariaLabel =
+		startOctave === 4 && endOctave === 5
+			? "Interactive two-octave piano keyboard C4 to B5"
+			: `Interactive ${octaveCount}-octave piano keyboard C${startOctave} to B${endOctave}`;
+
 	return (
 		<div>
-			<svg
-				viewBox={`0 0 ${totalWidth} ${whiteKeyHeight + 2}`}
-				className="piano-svg"
-				role="group"
-				aria-label="Interactive two-octave piano keyboard C4 to B5"
-			>
-				{whiteKeys.map((key) => renderKey(key, false))}
-				{blackKeys.map((key) => renderKey(key, true))}
-			</svg>
+			<div className="piano-scroll">
+				<svg
+					viewBox={`0 0 ${totalWidth} ${whiteKeyHeight + 2}`}
+					className={`piano-svg${octaveCount > 2 ? " is-expanded" : ""}`}
+					role="group"
+					aria-label={ariaLabel}
+				>
+					{whiteKeys.map((key) => renderKey(key, false))}
+					{blackKeys.map((key) => renderKey(key, true))}
+				</svg>
+			</div>
 			<div className="piano-legend" aria-label="Piano keyboard legend">
 				<span className="legend-chip">
 					<span className={`legend-dot is-primary ${qualityClass}`} />
@@ -160,7 +239,42 @@ export function PianoKeyboard({
 					<span className="legend-dot is-piano-scale" />
 					<span>Key scale note</span>
 				</span>
-				<span className="piano-legend-hint">Click any key to play (C4–B5)</span>
+				{hasSongHands && (
+					<>
+						<span className="legend-chip">
+							<span className="legend-dot is-hand-rh" />
+							<span>Right hand</span>
+						</span>
+						<span className="legend-chip">
+							<span className="legend-dot is-hand-lh" />
+							<span>Left hand</span>
+						</span>
+					</>
+				)}
+				{hasSongHands && onChangeHandFilter && (
+					<SegmentedControl
+						ariaLabel="Piano hand isolation"
+						className="segmented-xs"
+						value={handFilter}
+						onChange={onChangeHandFilter}
+						options={[
+							{ value: "both", label: "Both" },
+							{
+								value: "rh",
+								label: "RH",
+								title: "Solo right hand notes during song playback",
+							},
+							{
+								value: "lh",
+								label: "LH",
+								title: "Solo left hand notes during song playback",
+							},
+						]}
+					/>
+				)}
+				<span className="piano-legend-hint">
+					Click any key to play ({rangeLabel})
+				</span>
 			</div>
 		</div>
 	);

@@ -528,6 +528,36 @@ describe("songPlayback helpers and synchronized UI", () => {
 		);
 		expect(mixedHtml).toContain(">A♭</text>");
 		expect(mixedHtml).not.toContain(">D♭</text>");
+
+		const expandedHtml = renderToStaticMarkup(
+			<PianoKeyboard
+				activeMidiNotes={[60, 64, 67]}
+				activeSongNotes={[
+					{ midi: 36, hand: "lh" },
+					{ midi: 76, hand: "rh" },
+				]}
+				songMidiRange={{ minMidi: 36, maxMidi: 81 }}
+				hasSongHands={true}
+				handFilter="rh"
+				onChangeHandFilter={noop}
+				activeQuality="major"
+				scalePitchClasses={[0, 2, 4, 5, 7, 9, 11]}
+				activeNoteNamesByMidi={{ 60: "C", 64: "E", 67: "G" }}
+				onPlayNote={noop}
+			/>,
+		);
+		expect(expandedHtml).toContain("piano-svg is-expanded");
+		expect(expandedHtml).toContain(
+			"Interactive 4-octave piano keyboard C2 to B5",
+		);
+		expect(expandedHtml).toContain('aria-label="Piano key C2"');
+		expect(expandedHtml).toContain('aria-label="Piano key E5"');
+		expect(expandedHtml).toContain("is-hand-lh");
+		expect(expandedHtml).toContain("is-hand-rh");
+		expect(expandedHtml).toContain("Right hand");
+		expect(expandedHtml).toContain("Left hand");
+		expect(expandedHtml).toContain('aria-label="Piano hand isolation"');
+		expect(expandedHtml).toContain("Click any key to play (C2–B5)");
 	});
 
 	test("GuitarFretboard renders explicit activeSongStops including diamond harmonic markers and extended frets", () => {

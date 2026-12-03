@@ -225,6 +225,42 @@ export function IconX({ size = 12 }: IconProps) {
 	);
 }
 
+export function IconRepeat({ size = 13 }: IconProps) {
+	return (
+		<StrokeIcon size={size}>
+			<path d="m17 2 4 4-4 4" />
+			<path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+			<path d="m7 22-4-4 4-4" />
+			<path d="M21 13v1a4 4 0 0 1-4 4H3" />
+		</StrokeIcon>
+	);
+}
+
+export function IconLink({ size = 14 }: IconProps) {
+	return (
+		<StrokeIcon size={size}>
+			<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+			<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+		</StrokeIcon>
+	);
+}
+
+export function IconCheck({ size = 14 }: IconProps) {
+	return (
+		<StrokeIcon size={size}>
+			<polyline points="20 6 9 17 4 12" />
+		</StrokeIcon>
+	);
+}
+
+export function IconWave({ size = 13 }: IconProps) {
+	return (
+		<StrokeIcon size={size}>
+			<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0 2 2 2 0" />
+		</StrokeIcon>
+	);
+}
+
 export function getQualityClass(
 	quality: ChordQuality,
 ): "q-major" | "q-minor" | "q-dim" {
