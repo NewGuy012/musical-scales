@@ -2,14 +2,18 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
 	type InstrumentTab,
 	type SongExample,
+	type SongLoopRange,
+	type SongSectionGuide,
+	clampSongLoopRange,
 	findPlaybackEventAtTime,
 	findSongSectionForBar,
 	flattenSongPlaybackSteps,
 	formatSongTime,
 	getSongBarStartTimes,
+	getSongLoopBoundsMs,
 	resolveSubBarChordIndex,
 } from "../songs/songRuntime";
-import { IconChevronDown, IconX, getQualityClass } from "./Icons";
+import { IconChevronDown, IconRepeat, IconX, getQualityClass } from "./Icons";
 
 const PRACTICE_SPEED_OPTIONS = [
 	{ value: 0.5, label: "0.5x", title: "Practice speed 0.5x" },
@@ -39,6 +43,7 @@ export interface SongExamplesPanelProps {
 	activeChordStepIndex: number | null;
 	activeNoteLabel: string | null;
 	selectedPreviewStepId: string | null;
+	loopRange?: SongLoopRange | null;
 	initialCoachCollapsed?: boolean;
 	onSelectSong?: (songId: string) => void;
 	onSelectInstrument?: (
@@ -57,6 +62,9 @@ export interface SongExamplesPanelProps {
 	onBeginScrubSong?: (song: SongExample) => void;
 	onSkipSongBar?: (song: SongExample, deltaBars: number) => void;
 	onPlayFromSongBar?: (song: SongExample, stepIndex: number) => void;
+	onToggleLoop?: (song: SongExample, defaultRange: SongLoopRange) => void;
+	onSetLoopRange?: (song: SongExample, range: SongLoopRange | null) => void;
+	onLoopSection?: (song: SongExample, section: SongSectionGuide) => void;
 	onSelectSongChordStep: (song: SongExample, stepIndex: number) => void;
 }
 
@@ -84,6 +92,7 @@ function SongCard({
 	activeChordStepIndex,
 	activeNoteLabel,
 	selectedPreviewStepId,
+	loopRange = null,
 	initialCoachCollapsed = true,
 	onRemoveLocalPreview,
 	onChangePlaybackSpeed,
@@ -93,6 +102,9 @@ function SongCard({
 	onBeginScrubSong,
 	onSkipSongBar,
 	onPlayFromSongBar,
+	onToggleLoop,
+	onSetLoopRange,
+	onLoopSection,
 	onSelectSongChordStep,
 }: SongCardProps) {
 	const timelineRef = useRef<HTMLDivElement | null>(null);
@@ -104,6 +116,7 @@ function SongCard({
 	const [studyGuideOpen, setStudyGuideOpen] = useState(false);
 	const [tipsOpen, setTipsOpen] = useState(false);
 	const [coachCollapsed, setCoachCollapsed] = useState(initialCoachCollapsed);
+	const [loopAnchorIdx, setLoopAnchorIdx] = useState<number | null>(null);
 
 	const playbackPlan = useMemo(() => flattenSongPlaybackSteps(song), [song]);
 	const barStartTimes = useMemo(() => getSongBarStartTimes(song), [song]);
@@ -236,6 +249,40 @@ function SongCard({
 	const totalBars = song.steps.length || song.barCount || 0;
 	const isLongTimeline = totalBars > 12;
 	const activeSection = findSongSectionForBar(song.studyGuide, activeBarIndex);
+	const defaultLoopRange: SongLoopRange = activeSection
+		? {
+				startStepIndex: activeSection.startStepIndex,
+				endStepIndex: activeSection.endStepIndex,
+			}
+		: {
+				startStepIndex: activeBarIndex,
+				endStepIndex: Math.min(Math.max(0, totalBars - 1), activeBarIndex + 3),
+			};
+	const clampedLoop = loopRange ? clampSongLoopRange(song, loopRange) : null;
+	const loopBounds = clampedLoop
+		? getSongLoopBoundsMs(song, clampedLoop)
+		: null;
+	const isLoopOn = Boolean(clampedLoop && loopBounds);
+	const loopStartPct =
+		isLoopOn && loopBounds && totalDurationMs > 0
+			? Math.max(0, Math.min(100, (loopBounds.startMs / totalDurationMs) * 100))
+			: 0;
+	const loopWidthPct =
+		isLoopOn && loopBounds && totalDurationMs > 0
+			? Math.max(
+					0,
+					Math.min(
+						100 - loopStartPct,
+						((loopBounds.endMs - loopBounds.startMs) / totalDurationMs) * 100,
+					),
+				)
+			: 0;
+
+	useEffect(() => {
+		if (!isLoopOn) {
+			setLoopAnchorIdx(null);
+		}
+	}, [isLoopOn]);
 
 	useEffect(() => {
 		if (!hasStatusStep) {
@@ -352,10 +399,17 @@ function SongCard({
 											key={section.id}
 											type="button"
 											className={`song-section-pill${isCurrent ? " is-current-section" : ""}`}
-											onClick={() =>
-												onSelectSongChordStep(song, section.startStepIndex)
-											}
-											title={`${section.barRange} · ${section.progressionTag}`}
+											onClick={() => {
+												if (isLoopOn && onLoopSection) {
+													setLoopAnchorIdx(null);
+													onLoopSection(song, section);
+												} else {
+													onSelectSongChordStep(song, section.startStepIndex);
+												}
+											}}
+											title={`${section.barRange} · ${section.progressionTag}${
+												isLoopOn ? " (moves active loop)" : ""
+											}`}
 										>
 											<span>{section.title}</span>
 											<span className="section-pill-bars">
@@ -419,17 +473,44 @@ function SongCard({
 										<code className="spotlight-prog">
 											{activeSection.progressionTag}
 										</code>
-										{onPlayFromSongBar && (
-											<button
-												type="button"
-												className="spotlight-play-btn"
-												onClick={() =>
-													onPlayFromSongBar(song, activeSection.startStepIndex)
-												}
-											>
-												▶ Play Section
-											</button>
-										)}
+										<div className="spotlight-actions">
+											{onLoopSection && (
+												<button
+													type="button"
+													className={`spotlight-loop-btn${
+														isLoopOn &&
+														clampedLoop?.startStepIndex ===
+															activeSection.startStepIndex &&
+														clampedLoop?.endStepIndex ===
+															activeSection.endStepIndex
+															? " is-active"
+															: ""
+													}`}
+													onClick={() => {
+														setLoopAnchorIdx(null);
+														onLoopSection(song, activeSection);
+													}}
+													title={`Loop ${activeSection.barRange}`}
+												>
+													<IconRepeat size={11} />
+													<span>Loop Section</span>
+												</button>
+											)}
+											{onPlayFromSongBar && (
+												<button
+													type="button"
+													className="spotlight-play-btn"
+													onClick={() =>
+														onPlayFromSongBar(
+															song,
+															activeSection.startStepIndex,
+														)
+													}
+												>
+													▶ Play Section
+												</button>
+											)}
+										</div>
 									</div>
 									<p className="spotlight-insight">{activeSection.insight}</p>
 								</div>
@@ -506,9 +587,48 @@ function SongCard({
 					>
 						⏭
 					</button>
+					{onToggleLoop && (
+						<button
+							type="button"
+							className={`song-ctrl-btn song-loop-btn${
+								isLoopOn ? " is-loop-on" : ""
+							}`}
+							aria-pressed={isLoopOn}
+							aria-label={
+								isLoopOn
+									? `Disable loop in ${song.title}`
+									: `Loop section or bars in ${song.title}`
+							}
+							title={
+								isLoopOn && clampedLoop
+									? `Looping Bars ${clampedLoop.startStepIndex + 1}–${clampedLoop.endStepIndex + 1} (click to turn off)`
+									: "Loop current section (or Shift+Click any two bars)"
+							}
+							disabled={!hasSteps}
+							onClick={() => {
+								setLoopAnchorIdx(null);
+								onToggleLoop(song, defaultLoopRange);
+							}}
+						>
+							<IconRepeat size={12} />
+						</button>
+					)}
 				</div>
 
-				<div className="song-scrubber-wrap">
+				<div
+					className="song-scrubber-wrap"
+					style={
+						isLoopOn
+							? ({
+									"--loop-start-pct": `${loopStartPct}%`,
+									"--loop-width-pct": `${loopWidthPct}%`,
+								} as React.CSSProperties)
+							: undefined
+					}
+				>
+					{isLoopOn && (
+						<span className="song-scrubber-loop-range" aria-hidden="true" />
+					)}
 					<input
 						type="range"
 						className="song-scrubber"
@@ -562,6 +682,119 @@ function SongCard({
 					)}
 				</div>
 			</div>
+
+			{isLoopOn && clampedLoop && onSetLoopRange && (
+				<div
+					className="song-loop-bar"
+					role="region"
+					aria-label="Practice loop bar range"
+				>
+					<span className="song-loop-badge">
+						<IconRepeat size={11} />
+						<span>
+							Loop:{" "}
+							{clampedLoop.startStepIndex === clampedLoop.endStepIndex
+								? `Bar ${clampedLoop.startStepIndex + 1}`
+								: `Bars ${clampedLoop.startStepIndex + 1}–${clampedLoop.endStepIndex + 1}`}
+						</span>
+					</span>
+
+					<div className="song-loop-adjusters">
+						<span className="song-loop-bound-group">
+							<span className="song-loop-bound-label">A</span>
+							<button
+								type="button"
+								className="song-loop-step-btn"
+								aria-label="Move loop start earlier"
+								disabled={clampedLoop.startStepIndex <= 0}
+								onClick={() => {
+									setLoopAnchorIdx(null);
+									onSetLoopRange(song, {
+										startStepIndex: clampedLoop.startStepIndex - 1,
+										endStepIndex: clampedLoop.endStepIndex,
+									});
+								}}
+							>
+								−
+							</button>
+							<span className="song-loop-bound-val">
+								B{clampedLoop.startStepIndex + 1}
+							</span>
+							<button
+								type="button"
+								className="song-loop-step-btn"
+								aria-label="Move loop start later"
+								disabled={
+									clampedLoop.startStepIndex >= clampedLoop.endStepIndex
+								}
+								onClick={() => {
+									setLoopAnchorIdx(null);
+									onSetLoopRange(song, {
+										startStepIndex: clampedLoop.startStepIndex + 1,
+										endStepIndex: clampedLoop.endStepIndex,
+									});
+								}}
+							>
+								+
+							</button>
+						</span>
+
+						<span className="song-loop-bound-group">
+							<span className="song-loop-bound-label">B</span>
+							<button
+								type="button"
+								className="song-loop-step-btn"
+								aria-label="Move loop end earlier"
+								disabled={
+									clampedLoop.endStepIndex <= clampedLoop.startStepIndex
+								}
+								onClick={() => {
+									setLoopAnchorIdx(null);
+									onSetLoopRange(song, {
+										startStepIndex: clampedLoop.startStepIndex,
+										endStepIndex: clampedLoop.endStepIndex - 1,
+									});
+								}}
+							>
+								−
+							</button>
+							<span className="song-loop-bound-val">
+								B{clampedLoop.endStepIndex + 1}
+							</span>
+							<button
+								type="button"
+								className="song-loop-step-btn"
+								aria-label="Move loop end later"
+								disabled={clampedLoop.endStepIndex >= totalBars - 1}
+								onClick={() => {
+									setLoopAnchorIdx(null);
+									onSetLoopRange(song, {
+										startStepIndex: clampedLoop.startStepIndex,
+										endStepIndex: clampedLoop.endStepIndex + 1,
+									});
+								}}
+							>
+								+
+							</button>
+						</span>
+					</div>
+
+					<span className="song-loop-hint">Shift+Click bars to set A–B</span>
+
+					<button
+						type="button"
+						className="chip-btn chip-btn-compact"
+						aria-label="Clear song loop"
+						onClick={() => {
+							setLoopAnchorIdx(null);
+							onSetLoopRange(song, null);
+						}}
+					>
+						<IconX size={11} />
+						<span>Clear</span>
+					</button>
+				</div>
+			)}
 
 			{statusStep && (
 				<section
@@ -717,6 +950,11 @@ function SongCard({
 						const isSelectedPreview =
 							!isCuedThis && selectedPreviewStepId === step.id;
 						const isHighlighted = isLiveActive || isSelectedPreview;
+						const isInLoop =
+							isLoopOn &&
+							clampedLoop !== null &&
+							idx >= clampedLoop.startStepIndex &&
+							idx <= clampedLoop.endStepIndex;
 						const qualityClass = getQualityClass(step.quality);
 						const subFlow =
 							step.subBarChords && step.subBarChords.length > 1
@@ -735,9 +973,31 @@ function SongCard({
 								type="button"
 								className={`song-step-btn ${qualityClass}${
 									isHighlighted ? " is-active" : ""
-								}`}
+								}${isInLoop ? " is-in-loop" : ""}`}
 								aria-pressed={isHighlighted}
-								onClick={() => onSelectSongChordStep(song, idx)}
+								onClick={(e) => {
+									if (e.shiftKey && onSetLoopRange) {
+										const anchor =
+											loopAnchorIdx ??
+											(previewIndex >= 0
+												? previewIndex
+												: isCuedThis
+													? activeBarIndex
+													: idx);
+										setLoopAnchorIdx(anchor);
+										onSetLoopRange(song, {
+											startStepIndex: Math.min(anchor, idx),
+											endStepIndex: Math.max(anchor, idx),
+										});
+										return;
+									}
+									onSelectSongChordStep(song, idx);
+								}}
+								title={
+									onSetLoopRange
+										? `${step.barLabel} · ${step.chordSymbol} (Shift+Click to set A–B loop)`
+										: undefined
+								}
 							>
 								<span className="song-step-top">
 									<span className="song-step-bar">{step.barLabel}</span>
@@ -779,6 +1039,7 @@ export function SongExamplesPanel({
 	activeChordStepIndex,
 	activeNoteLabel,
 	selectedPreviewStepId,
+	loopRange = null,
 	initialCoachCollapsed = true,
 	onSelectSong,
 	onSelectInstrument,
@@ -790,6 +1051,9 @@ export function SongExamplesPanel({
 	onBeginScrubSong,
 	onSkipSongBar,
 	onPlayFromSongBar,
+	onToggleLoop,
+	onSetLoopRange,
+	onLoopSection,
 	onSelectSongChordStep,
 }: SongExamplesPanelProps) {
 	const selectId = useId();
@@ -878,6 +1142,7 @@ export function SongExamplesPanel({
 				activeChordStepIndex={activeChordStepIndex}
 				activeNoteLabel={activeNoteLabel}
 				selectedPreviewStepId={selectedPreviewStepId}
+				loopRange={loopRange}
 				initialCoachCollapsed={initialCoachCollapsed}
 				onRemoveLocalPreview={onRemoveLocalPreview}
 				onChangePlaybackSpeed={onChangePlaybackSpeed}
@@ -887,6 +1152,9 @@ export function SongExamplesPanel({
 				onBeginScrubSong={onBeginScrubSong}
 				onSkipSongBar={onSkipSongBar}
 				onPlayFromSongBar={onPlayFromSongBar}
+				onToggleLoop={onToggleLoop}
+				onSetLoopRange={onSetLoopRange}
+				onLoopSection={onLoopSection}
 				onSelectSongChordStep={onSelectSongChordStep}
 			/>
 		</div>

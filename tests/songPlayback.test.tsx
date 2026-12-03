@@ -258,6 +258,25 @@ describe("songPlayback helpers and synchronized UI", () => {
 		expect(pausedHtml).toContain("song-live-coach is-paused is-collapsed");
 		expect(pausedHtml).toContain("Show Theory");
 
+		const loopedHtml = renderSongPanel({
+			songs: [celloSong],
+			playingSongId: celloSong.id,
+			cuedSongId: celloSong.id,
+			songPositionMs: barStarts[1],
+			activeChordStepIndex: 1,
+			loopRange: { startStepIndex: 1, endStepIndex: 4 },
+			onToggleLoop: noop,
+			onSetLoopRange: noop,
+			onLoopSection: noop,
+			onPlayFromSongBar: noop,
+		});
+		expect(loopedHtml).toContain("song-loop-btn is-loop-on");
+		expect(loopedHtml).toContain("song-scrubber-loop-range");
+		expect(loopedHtml).toContain("Loop: Bars 2–5");
+		expect(loopedHtml).toContain("is-in-loop");
+		expect(loopedHtml).toContain("Loop Section");
+		expect(loopedHtml).toContain('aria-label="Clear song loop"');
+
 		const previewHtml = renderSongPanel({
 			songs: [celloSong],
 			cuedSongId: null,
