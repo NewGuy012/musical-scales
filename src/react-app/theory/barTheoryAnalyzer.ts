@@ -615,8 +615,8 @@ function buildDevicesList(ctx: BarAnalysisContext): string[] {
 	if (ctx.isMinorPlagal) tags.push("Minor Plagal (iv→I)");
 	else if (ctx.isCadential64) tags.push("Cadential I/5");
 	else if (ctx.isDeceptiveArrival) tags.push("Deceptive Cadence");
-	else if (ctx.isCadenceArrival || ctx.isPlagalArrival)
-		tags.push("Authentic Cadence");
+	else if (ctx.isCadenceArrival) tags.push("Authentic Cadence");
+	else if (ctx.isPlagalArrival) tags.push("Plagal Cadence");
 	else if (ctx.isHalfCadence) tags.push("Half Cadence");
 
 	if (ctx.isIiVI) tags.push("ii–V–I Turnaround");

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { GuitarSongStop } from "../songs/songRuntime";
 import {
 	ChordQuality,
@@ -167,19 +167,35 @@ export function GuitarFretboard({
 			? "minor"
 			: "major");
 
-	const guide = buildGuitarScalePassGuide({
-		keyRootNote: effectiveKeyRoot,
-		keyMode: inferredKeyMode,
-		scaleNotes: scaleNoteNames,
-		chordRootNote: rootNote,
-		chordQuality: activeQuality,
-		chordKind,
-		chordNotes,
-		selectedVoicing,
-		scope: pentatonicScope,
-		overlayMode,
-		preferFlats,
-	});
+	const guide = useMemo(
+		() =>
+			buildGuitarScalePassGuide({
+				keyRootNote: effectiveKeyRoot,
+				keyMode: inferredKeyMode,
+				scaleNotes: scaleNoteNames,
+				chordRootNote: rootNote,
+				chordQuality: activeQuality,
+				chordKind,
+				chordNotes,
+				selectedVoicing,
+				scope: pentatonicScope,
+				overlayMode,
+				preferFlats,
+			}),
+		[
+			effectiveKeyRoot,
+			inferredKeyMode,
+			scaleNoteNames,
+			rootNote,
+			activeQuality,
+			chordKind,
+			chordNotes,
+			selectedVoicing,
+			pentatonicScope,
+			overlayMode,
+			preferFlats,
+		],
+	);
 
 	const pentatonicPcSet = new Set(guide.pentatonicPcs);
 	const passingPcSet = new Set(guide.overlayPassingPcs);
@@ -216,6 +232,22 @@ export function GuitarFretboard({
 	const fretNumbers = Array.from({ length: displayMaxFret }, (_, i) => i + 1);
 	const getEffectiveOpenMidi = (stringIdx: number) =>
 		(tuningMidi?.[stringIdx] ?? STANDARD_TUNING[stringIdx].openMidi) + capo;
+	const getStringLabel = (stringIdx: number) => {
+		const info = STANDARD_TUNING[stringIdx];
+		const openMidi = getEffectiveOpenMidi(stringIdx);
+		return openMidi === info.openMidi
+			? info.label
+			: resolveFretNoteName(mod12(openMidi));
+	};
+	const stringLabels = STANDARD_TUNING.map((_, i) => getStringLabel(i));
+	const isStandardOpen = STANDARD_TUNING.every(
+		(info, i) => getEffectiveOpenMidi(i) === info.openMidi,
+	);
+	const fretboardAriaLabel = `Interactive ${displayMaxFret}-fret guitar fretboard in ${
+		isStandardOpen
+			? `standard tuning ${stringLabels.join(" ")}`
+			: `${stringLabels.join(" ")}${capo > 0 ? ` (capo ${capo})` : ""}`
+	}`;
 
 	const songHitKeys = new Set<string>();
 	const harmonicKeys = new Set<string>();
@@ -369,7 +401,7 @@ export function GuitarFretboard({
 					viewBox={`0 0 ${totalWidth} ${totalHeight}`}
 					className="fretboard-svg"
 					role="group"
-					aria-label="Interactive 15-fret guitar fretboard in standard tuning E A D G B E"
+					aria-label={fretboardAriaLabel}
 				>
 					<rect
 						x={nutX}
@@ -468,6 +500,7 @@ export function GuitarFretboard({
 							: -99;
 						const effectiveOpenMidi = getEffectiveOpenMidi(stringIdx);
 						const effectiveOpenPc = mod12(effectiveOpenMidi);
+						const stringLabel = stringLabels[stringIdx];
 
 						return (
 							<g key={`str-${info.stringNumber}`}>
@@ -478,7 +511,7 @@ export function GuitarFretboard({
 									dominantBaseline="central"
 									className="string-tuning-label"
 								>
-									{info.label}
+									{stringLabel}
 								</text>
 
 								{overlayMode === "voicing" &&
@@ -584,7 +617,7 @@ export function GuitarFretboard({
 											key={`cell-${stringIdx}-${fret}`}
 											role="button"
 											tabIndex={0}
-											aria-label={`String ${info.stringNumber} (${info.label}) fret ${fret}: ${noteName}${dotStyle?.ariaSuffix ?? ""}`}
+											aria-label={`String ${info.stringNumber} (${stringLabel}) fret ${fret}: ${noteName}${dotStyle?.ariaSuffix ?? ""}`}
 											className="fret-hit-cell"
 											onClick={() => onPlayFretNote(midi)}
 											onKeyDown={(e) =>

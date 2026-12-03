@@ -138,6 +138,12 @@ export function BowedFingerboard({
 	const activeByString = new Map(
 		activeVoicing?.notes.map((vn) => [vn.stringIndex, vn]),
 	);
+	const songStopsByCell = new Map(
+		activeSongStops?.map((stop) => [
+			`${stop.stringIndex}-${stop.semitone}`,
+			stop,
+		]),
+	);
 
 	const frameSummary = activeVoicing
 		? activeVoicing.handBaseSemitone > 0
@@ -353,11 +359,7 @@ export function BowedFingerboard({
 									const isScaleTone = scalePcSet.has(pc);
 									const isActiveStop = activeForString?.semitone === semi;
 									const songHitStop =
-										activeSongStops?.find(
-											(stop) =>
-												stop.stringIndex === stringIndex &&
-												stop.semitone === semi,
-										) ?? null;
+										songStopsByCell.get(`${stringIndex}-${semi}`) ?? null;
 									const isSongHit = songHitStop !== null;
 									const isHarmonicHit = songHitStop?.technique === "harmonic";
 

@@ -1,3 +1,5 @@
+import { mod12 } from "../theory/circleOfFifths";
+
 type InstrumentVoice = "piano" | "guitar" | "violin" | "cello" | "pad";
 export type SoundPreset = InstrumentVoice | "muted";
 
@@ -108,6 +110,20 @@ function registerVoiceCleanup(
 	};
 }
 
+function rampAudioParam(
+	param: AudioParam,
+	now: number,
+	target: number,
+	durationSec: number,
+	floor: number,
+): void {
+	try {
+		param.cancelScheduledValues(now);
+		param.setValueAtTime(Math.max(floor, param.value), now);
+		param.exponentialRampToValueAtTime(target, now + durationSec);
+	} catch {}
+}
+
 export function stopAllAudio(): void {
 	if (
 		!sharedEngine ||
@@ -117,11 +133,7 @@ export function stopAllAudio(): void {
 	}
 	const now = sharedEngine.ctx.currentTime;
 	for (const gainNode of activeVoiceGains) {
-		try {
-			gainNode.gain.cancelScheduledValues(now);
-			gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), now);
-			gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
-		} catch {}
+		rampAudioParam(gainNode.gain, now, 0.0001, 0.03, 0.0001);
 	}
 	for (const source of activeVoiceSources) {
 		try {
@@ -239,7 +251,7 @@ export function synthesizeGuitarPluckSamples(
 
 	const exactPeriod = fs / clampedFreq - (pd1 + pd2);
 	const M = Math.max(2, Math.floor(exactPeriod - 0.5));
-	const tau = Math.max(0.25, Math.min(1.75, exactPeriod - M));
+	const tau = clamp(exactPeriod - M, 0.25, 1.75);
 	const allpassCoeff = (1 - tau) / (1 + tau);
 
 	const decaySec = 3.8 - normPitch * 1.35;
@@ -1127,7 +1139,7 @@ export function playStepSequence(
 	});
 }
 
-export interface TimedSequenceLoopRange {
+interface TimedSequenceLoopRange {
 	startMs: number;
 	endMs: number;
 }
@@ -1162,10 +1174,10 @@ export function playTimedSequence(
 			0,
 		);
 	const clampedLoopStart = loopRange
-		? Math.max(0, Math.min(loopRange.startMs, computedEndMs))
+		? clamp(loopRange.startMs, 0, computedEndMs)
 		: 0;
 	const clampedLoopEnd = loopRange
-		? Math.max(clampedLoopStart, Math.min(loopRange.endMs, computedEndMs))
+		? clamp(loopRange.endMs, clampedLoopStart, computedEndMs)
 		: 0;
 	const hasLoop =
 		Boolean(loopRange) &&
@@ -1175,7 +1187,7 @@ export function playTimedSequence(
 	const loopStartMs = hasLoop ? clampedLoopStart : 0;
 	const loopEndMs = hasLoop ? clampedLoopEnd : computedEndMs;
 	const loopDurationMs = hasLoop ? loopEndMs - loopStartMs : computedEndMs;
-	const clampedStartMs = Math.max(0, Math.min(rawStartOffsetMs, computedEndMs));
+	const clampedStartMs = clamp(rawStartOffsetMs, 0, computedEndMs);
 	const startOffsetMs = hasLoop
 		? clampedStartMs >= loopStartMs && clampedStartMs < loopEndMs
 			? clampedStartMs
@@ -1285,6 +1297,15 @@ export function playTimedSequence(
 		if (!engine || preset === "muted" || cancelled || finished) return;
 		if (hasLoop && loopFirstIdx >= loopEndIdx) return;
 		const nowCtx = engine.ctx.currentTime;
+		const staleThresholdCtx = nowCtx - 0.08;
+		if (hasLoop) {
+			const cutoffMs = (staleThresholdCtx - scheduledZeroCtxSec) * 1000;
+			const minCycle = Math.floor((cutoffMs - loopStartMs) / loopDurationMs);
+			if (minCycle > audioCycle) {
+				audioCycle = minCycle;
+				nextAudioIdx = loopFirstIdx;
+			}
+		}
 		while (true) {
 			if (nextAudioIdx >= loopEndIdx) {
 				if (!hasLoop) break;
@@ -1295,6 +1316,10 @@ export function playTimedSequence(
 			const targetCtxTime =
 				scheduledZeroCtxSec + (step.atMs + audioCycle * loopDurationMs) / 1000;
 			if (targetCtxTime > nowCtx + LOOKAHEAD_SEC) break;
+			if (targetCtxTime < staleThresholdCtx) {
+				nextAudioIdx++;
+				continue;
+			}
 
 			let durationSec = step.durationSec;
 			let stepNotes = step.notes;
@@ -1412,7 +1437,6 @@ export function playTimedSequence(
 
 interface TonicDroneVoice {
 	osc: OscillatorNode;
-	gain: GainNode;
 	midiIndex: number;
 }
 
@@ -1431,7 +1455,7 @@ export function getTonicDroneMidi(
 	instrument: "piano" | "guitar" | "violin" | "cello",
 ): [number, number] {
 	const safePc = Number.isFinite(rootPitchClass)
-		? ((Math.trunc(rootPitchClass) % 12) + 12) % 12
+		? mod12(Math.trunc(rootPitchClass))
 		: 0;
 	let rootMidi: number;
 	switch (instrument) {
@@ -1439,10 +1463,10 @@ export function getTonicDroneMidi(
 			rootMidi = 36 + safePc;
 			break;
 		case "guitar":
-			rootMidi = 40 + ((safePc - 4 + 12) % 12);
+			rootMidi = 40 + mod12(safePc - 4);
 			break;
 		case "violin":
-			rootMidi = 55 + ((safePc - 7 + 12) % 12);
+			rootMidi = 55 + mod12(safePc - 7);
 			break;
 		default:
 			rootMidi = 48 + safePc;
@@ -1462,14 +1486,7 @@ export function stopTonicDrone(): void {
 	activeTonicDrone = null;
 
 	const now = drone.ctx.currentTime;
-	try {
-		drone.masterGain.gain.cancelScheduledValues(now);
-		drone.masterGain.gain.setValueAtTime(
-			Math.max(0.0001, drone.masterGain.gain.value),
-			now,
-		);
-		drone.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-	} catch {}
+	rampAudioParam(drone.masterGain.gain, now, 0.0001, 0.14, 0.0001);
 
 	drone.voices.forEach((voice, idx) => {
 		if (idx === 0) {
@@ -1526,7 +1543,7 @@ export function startTonicDrone(midiNotes: readonly number[]): void {
 		voiceGain.gain.setValueAtTime(gainVal, now);
 		chainNodes(osc, voiceGain, filter);
 		osc.start(now);
-		voices.push({ osc, gain: voiceGain, midiIndex });
+		voices.push({ osc, midiIndex });
 	};
 
 	validMidi.forEach((midi, midiIndex) => {
@@ -1559,31 +1576,24 @@ export function updateTonicDrone(midiNotes: readonly number[]): void {
 		return;
 	}
 	const now = activeTonicDrone.ctx.currentTime;
-	const targetCutoff = getDroneFilterCutoff(validMidi[0]);
-	try {
-		activeTonicDrone.filter.frequency.cancelScheduledValues(now);
-		activeTonicDrone.filter.frequency.setValueAtTime(
-			Math.max(40, activeTonicDrone.filter.frequency.value),
-			now,
-		);
-		activeTonicDrone.filter.frequency.exponentialRampToValueAtTime(
-			targetCutoff,
-			now + 0.12,
-		);
-	} catch {}
+	rampAudioParam(
+		activeTonicDrone.filter.frequency,
+		now,
+		getDroneFilterCutoff(validMidi[0]),
+		0.12,
+		40,
+	);
 
 	for (const voice of activeTonicDrone.voices) {
 		const targetMidi = validMidi[voice.midiIndex];
 		if (targetMidi === undefined) continue;
-		const targetFreq = midiToFrequency(targetMidi);
-		try {
-			voice.osc.frequency.cancelScheduledValues(now);
-			voice.osc.frequency.setValueAtTime(
-				Math.max(20, voice.osc.frequency.value),
-				now,
-			);
-			voice.osc.frequency.exponentialRampToValueAtTime(targetFreq, now + 0.12);
-		} catch {}
+		rampAudioParam(
+			voice.osc.frequency,
+			now,
+			midiToFrequency(targetMidi),
+			0.12,
+			20,
+		);
 	}
 }
 
@@ -1648,8 +1658,8 @@ export function renderTimedSequenceOfflineSamples(
 					? isMuted
 						? 0.09
 						: tech === "harmonic" || tech === "letRing"
-							? Math.min(1.0, Math.max(0.4, noteDur * 0.7))
-							: Math.min(0.45, Math.max(0.14, noteDur * 0.4))
+							? clamp(noteDur * 0.7, 0.4, 1.0)
+							: clamp(noteDur * 0.4, 0.14, 0.45)
 					: 0.22;
 			const renderDur = Math.max(0.08, noteDur + releaseSec);
 			const numSamples = Math.min(
