@@ -119,7 +119,7 @@ export interface MusicXmlPartSummary {
 	suggestedInstrument: InstrumentTab | null;
 }
 
-export interface MusicXmlInspection {
+interface MusicXmlInspection {
 	title: string;
 	composerOrSource: string;
 	subtitle?: string;
@@ -146,7 +146,7 @@ export interface MusicXmlImportOptions {
 	barNotes?: CompileScoreOptions["barNotes"];
 }
 
-export interface ImportedMusicXmlResult {
+interface ImportedMusicXmlResult {
 	trackIr: ScoreTrackIR;
 	songDoc: SongDocument;
 	selectedPart: MusicXmlPartSummary;
@@ -724,11 +724,31 @@ function parseMetronomeQuarterBpm(metronomeNode: XmlNode): number | null {
 	return Math.round(perMin * baseQuarters * dotMult * 100) / 100;
 }
 
+function parseIntText(raw: string | undefined): number | null {
+	if (!raw) return null;
+	const parsed = Number.parseInt(raw, 10);
+	return Number.isFinite(parsed) ? parsed : null;
+}
+
 function parseSoundTempo(node: XmlNode): number | null {
 	const raw = node.attrs.tempo;
 	if (!raw) return null;
 	const bpm = Number.parseFloat(raw);
 	return Number.isFinite(bpm) && bpm > 0 ? bpm : null;
+}
+
+function extractTempoFromNode(node: XmlNode): number | null {
+	if (node.tag === "sound") return parseSoundTempo(node);
+	if (node.tag !== "direction") return null;
+	const soundNode = findChild(node, "sound");
+	const soundTempo = soundNode ? parseSoundTempo(soundNode) : null;
+	if (soundTempo !== null) return soundTempo;
+	for (const dt of findChildren(node, "direction-type")) {
+		const metro = findChild(dt, "metronome");
+		const qBpm = metro ? parseMetronomeQuarterBpm(metro) : null;
+		if (qBpm !== null) return qBpm;
+	}
+	return null;
 }
 
 function applyPianoPedalIntervals(
@@ -944,19 +964,12 @@ function buildTrackIrFromPart(
 						divisions = parsedDiv;
 				}
 
-				const stavesText = getChildText(child, "staves");
-				if (stavesText) {
-					const s = Number.parseInt(stavesText, 10);
-					if (Number.isFinite(s) && s > 0) staffCount = s;
-				}
+				const s = parseIntText(getChildText(child, "staves"));
+				if (s !== null && s > 0) staffCount = s;
 
 				const keyNode = findChild(child, "key");
 				if (keyNode && !initialKeyDecl) {
-					const fifthsRaw = Number.parseInt(
-						getChildText(keyNode, "fifths") ?? "0",
-						10,
-					);
-					const fifths = Number.isFinite(fifthsRaw) ? fifthsRaw : 0;
+					const fifths = parseIntText(getChildText(keyNode, "fifths")) ?? 0;
 					const modeText = getChildText(keyNode, "mode")?.trim().toLowerCase();
 					const mode: KeyMode | undefined =
 						modeText === "major" || modeText === "minor" ? modeText : undefined;
@@ -965,20 +978,10 @@ function buildTrackIrFromPart(
 
 				const timeNode = findChild(child, "time");
 				if (timeNode) {
-					const beats = Number.parseInt(
-						getChildText(timeNode, "beats") ?? "4",
-						10,
-					);
-					const beatType = Number.parseInt(
-						getChildText(timeNode, "beat-type") ?? "4",
-						10,
-					);
-					if (
-						Number.isFinite(beats) &&
-						beats > 0 &&
-						Number.isFinite(beatType) &&
-						beatType > 0
-					) {
+					const beats = parseIntText(getChildText(timeNode, "beats")) ?? 4;
+					const beatType =
+						parseIntText(getChildText(timeNode, "beat-type")) ?? 4;
+					if (beats > 0 && beatType > 0) {
 						activeTs = { numerator: beats, denominator: beatType };
 						currentBarDurationEstimate = Math.round(
 							(TARGET_TPQ * 4 * activeTs.numerator) / activeTs.denominator,
@@ -987,20 +990,11 @@ function buildTrackIrFromPart(
 				}
 
 				for (const tr of findChildren(child, "transpose")) {
-					const staffNum = Number.parseInt(tr.attrs.number ?? "0", 10) || 0;
-					const chromatic = Number.parseInt(
-						getChildText(tr, "chromatic") ?? "0",
-						10,
-					);
-					const octChange = Number.parseInt(
-						getChildText(tr, "octave-change") ?? "0",
-						10,
-					);
-					transposeByStaff.set(
-						staffNum,
-						(Number.isFinite(chromatic) ? chromatic : 0) +
-							(Number.isFinite(octChange) ? octChange * 12 : 0),
-					);
+					const staffNum = parseIntText(tr.attrs.number) ?? 0;
+					const chromatic = parseIntText(getChildText(tr, "chromatic")) ?? 0;
+					const octChange =
+						parseIntText(getChildText(tr, "octave-change")) ?? 0;
+					transposeByStaff.set(staffNum, chromatic + octChange * 12);
 				}
 
 				for (const sd of findChildren(child, "staff-details")) {
@@ -1008,13 +1002,8 @@ function buildTrackIrFromPart(
 					if (parsedTuning.length > 0 && !tuningMidi) {
 						tuningMidi = parsedTuning;
 					}
-					const capoText = getChildText(sd, "capo");
-					if (capoText) {
-						const parsedCapo = Number.parseInt(capoText, 10);
-						if (Number.isFinite(parsedCapo) && parsedCapo > 0) {
-							capo = parsedCapo;
-						}
-					}
+					const parsedCapo = parseIntText(getChildText(sd, "capo"));
+					if (parsedCapo !== null && parsedCapo > 0) capo = parsedCapo;
 				}
 				continue;
 			}
@@ -1235,37 +1224,29 @@ function buildTrackIrFromPart(
 					const numStrings =
 						tuningMidi?.length ??
 						(instrument === "guitar" ? 6 : instrument === "piano" ? 0 : 4);
-					const strText = getChildText(technical, "string");
-					if (strText && numStrings > 0) {
-						const strNum = Number.parseInt(strText, 10);
-						if (
-							Number.isFinite(strNum) &&
-							strNum >= 1 &&
-							strNum <= numStrings
-						) {
-							stringIndex = numStrings - strNum;
-						}
+					const strNum = parseIntText(getChildText(technical, "string"));
+					if (
+						strNum !== null &&
+						numStrings > 0 &&
+						strNum >= 1 &&
+						strNum <= numStrings
+					) {
+						stringIndex = numStrings - strNum;
 					}
-					const fretText = getChildText(technical, "fret");
-					if (fretText) {
-						const parsedFret = Number.parseInt(fretText, 10);
-						if (Number.isFinite(parsedFret) && parsedFret >= 0) {
-							fret = parsedFret;
-						}
-					}
+					const parsedFret = parseIntText(getChildText(technical, "fret"));
+					if (parsedFret !== null && parsedFret >= 0) fret = parsedFret;
 					if (findChild(technical, "open-string")) {
 						finger = 0;
 					} else {
-						const fingText = getChildText(technical, "fingering");
-						if (fingText) {
-							const parsedFinger = Number.parseInt(fingText, 10);
-							if (
-								Number.isFinite(parsedFinger) &&
-								parsedFinger >= 0 &&
-								parsedFinger <= 4
-							) {
-								finger = parsedFinger;
-							}
+						const parsedFinger = parseIntText(
+							getChildText(technical, "fingering"),
+						);
+						if (
+							parsedFinger !== null &&
+							parsedFinger >= 0 &&
+							parsedFinger <= 4
+						) {
+							finger = parsedFinger;
 						}
 					}
 
@@ -1467,13 +1448,7 @@ function buildTrackIrFromPart(
 		);
 	} else {
 		const linearBars = linearizeRepeatedBars(barsIR);
-		const allWeightedNotes = linearBars.flatMap((bar) =>
-			bar.notes.map((n) => ({
-				midi: n.midi,
-				offsetTicks: n.offsetTicks,
-				durationTicks: n.durationTicks,
-			})),
-		);
+		const allNotes = linearBars.flatMap((bar) => bar.notes);
 		const allHarmonies = linearBars.flatMap((bar) => bar.harmonies ?? []);
 		if (initialKeyDecl && !(initialKeyDecl.fifths === 0 && hasTabClef)) {
 			const candidates = [
@@ -1483,16 +1458,12 @@ function buildTrackIrFromPart(
 					mode: "minor" as const,
 				},
 			];
-			keySignature = detectKeyFromEvents(
-				allWeightedNotes,
-				initialKeyDecl.fifths < 0,
-				{
-					harmonies: allHarmonies,
-					candidates,
-				},
-			);
-		} else if (allWeightedNotes.length > 0 || allHarmonies.length > 0) {
-			keySignature = detectKeyFromEvents(allWeightedNotes, false, {
+			keySignature = detectKeyFromEvents(allNotes, initialKeyDecl.fifths < 0, {
+				harmonies: allHarmonies,
+				candidates,
+			});
+		} else if (allNotes.length > 0 || allHarmonies.length > 0) {
+			keySignature = detectKeyFromEvents(allNotes, false, {
 				harmonies: allHarmonies,
 			});
 		}
@@ -1532,30 +1503,10 @@ function inspectParsedMusicXmlInternal(score: NormalizedScore): {
 	outer: for (const p of parts) {
 		for (const m of findChildren(p, "measure")) {
 			for (const c of m.children) {
-				if (c.tag === "sound") {
-					const t = parseSoundTempo(c);
-					if (t !== null) {
-						initialTempo = t;
-						break outer;
-					}
-				}
-				if (c.tag === "direction") {
-					const s = findChild(c, "sound");
-					const t = s ? parseSoundTempo(s) : null;
-					if (t !== null) {
-						initialTempo = t;
-						break outer;
-					}
-					for (const dt of findChildren(c, "direction-type")) {
-						const metro = findChild(dt, "metronome");
-						if (metro) {
-							const qBpm = parseMetronomeQuarterBpm(metro);
-							if (qBpm !== null) {
-								initialTempo = qBpm;
-								break outer;
-							}
-						}
-					}
+				const tempo = extractTempoFromNode(c);
+				if (tempo !== null) {
+					initialTempo = tempo;
+					break outer;
 				}
 			}
 		}

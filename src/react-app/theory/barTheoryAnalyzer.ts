@@ -42,10 +42,8 @@ interface ChordAtom {
 	bassPc: number;
 	chordPcs: Set<number>;
 	keyOffset: number;
-	bassKeyOffset: number;
 	bassRole: BassRole;
 	outOfKeyNotes: string[];
-	bassOutOfKey: boolean;
 	isPower: boolean;
 	isSus: boolean;
 	isDom7: boolean;
@@ -171,7 +169,6 @@ function parseChordAtom(
 	const outOfKeyNotes = chordNotes.filter(
 		(n) => !scalePcSet.has(safePitchClass(n)),
 	);
-	const bassOutOfKey = Boolean(bassNote && !scalePcSet.has(bassPc));
 
 	return {
 		chordSymbol: normalized,
@@ -186,10 +183,8 @@ function parseChordAtom(
 		bassPc,
 		chordPcs,
 		keyOffset,
-		bassKeyOffset,
 		bassRole,
 		outOfKeyNotes,
-		bassOutOfKey,
 		isPower,
 		isSus,
 		isDom7,
@@ -275,6 +270,12 @@ function stripSlashRomanTarget(roman: string): string {
 	return roman.replace(/maj7|sus4|sus2|dim7|°7|ø7|°|5|7|\+/g, "").trim();
 }
 
+function formatAppliedRoman(dom: ChordAtom, target: ChordAtom): string | null {
+	if (dom.roman.includes("/") || !isAppliedDominantTo(dom, target)) return null;
+	const targetStem = stripSlashRomanTarget(target.roman);
+	return targetStem ? `${dom.isDom7 ? "V7" : "V"}/${targetStem}` : null;
+}
+
 function deriveContextualRoman(
 	currFirst: ChordAtom,
 	currLast: ChordAtom,
@@ -282,19 +283,10 @@ function deriveContextualRoman(
 	secondSub: ChordAtom | null,
 	nextFirst: ChordAtom | null,
 ): string {
-	// If single-chord bar resolves directly down a 5th to a non-tonic target,
-	// clarify ambiguous I7/III7/VI7 numerals as applied V(7)/target.
+	// Clarify ambiguous I7/III7/VI7 numerals as applied V(7)/target when resolving down a 5th.
 	if (!hasSubBars && nextFirst) {
-		if (
-			!currFirst.roman.includes("/") &&
-			isAppliedDominantTo(currFirst, nextFirst)
-		) {
-			const targetStem = stripSlashRomanTarget(nextFirst.roman);
-			if (targetStem) {
-				const tag = currFirst.isDom7 ? "V7" : "V";
-				return `${tag}/${targetStem}`;
-			}
-		}
+		const applied = formatAppliedRoman(currFirst, nextFirst);
+		if (applied) return applied;
 		if (isTritoneSubTo(currFirst, nextFirst)) {
 			const targetStem = stripSlashRomanTarget(nextFirst.roman);
 			if (targetStem && !currFirst.roman.startsWith("V")) {
@@ -304,15 +296,10 @@ function deriveContextualRoman(
 	} else if (
 		hasSubBars &&
 		secondSub &&
-		!currFirst.roman.includes("/") &&
-		(currFirst.isDom7 || currLast.rootPc !== currFirst.rootPc) &&
-		isAppliedDominantTo(currFirst, secondSub)
+		(currFirst.isDom7 || currLast.rootPc !== currFirst.rootPc)
 	) {
-		const targetStem = stripSlashRomanTarget(secondSub.roman);
-		if (targetStem) {
-			const tag = currFirst.isDom7 ? "V7" : "V";
-			return `${tag}/${targetStem}`;
-		}
+		const applied = formatAppliedRoman(currFirst, secondSub);
+		if (applied) return applied;
 	}
 
 	return currFirst.roman;
@@ -762,23 +749,18 @@ function buildCardSummary(ctx: BarAnalysisContext): string {
 			? `Sets home key; starts ${bassRun.bassName} bass pedal`
 			: `Establishes home key (${atom.baseSymbol}) at the downbeat`;
 	}
-	if (sameChordRun.length >= 2 && ctx.idx > sameChordRun.startIdx) {
+	const isSameRunContinuation =
+		sameChordRun.length >= 2 && ctx.idx > sameChordRun.startIdx;
+	if (isSameRunContinuation || prevLast?.baseSymbol === atom.baseSymbol) {
 		if (atom.bassNote && prevLast?.bassNote !== atom.bassNote) {
-			return `Inverts ${atom.baseSymbol} over ${atom.bassNote} to keep motion alive`;
+			return `Re-voices ${atom.baseSymbol} over ${atom.bassNote} in the bass`;
 		}
 		if (nextFirst && nextFirst.baseSymbol !== atom.baseSymbol) {
 			return `Holds ${atom.baseSymbol} before moving to ${nextFirst.chordSymbol}`;
 		}
-		return `Sustains ${atom.baseSymbol} (${ctx.idx - sameChordRun.startIdx + 1} of ${sameChordRun.length} bars)`;
-	}
-	if (prevLast?.baseSymbol === atom.baseSymbol) {
-		if (atom.bassNote && prevLast.bassNote !== atom.bassNote) {
-			return `Re-voices ${atom.baseSymbol} over ${atom.bassNote} in the bass`;
-		}
-		if (nextFirst && nextFirst.baseSymbol !== atom.baseSymbol) {
-			return `Extends ${atom.baseSymbol} before shifting to ${nextFirst.chordSymbol}`;
-		}
-		return `Continues ${atom.baseSymbol} across the barline`;
+		return isSameRunContinuation
+			? `Sustains ${atom.baseSymbol} (${ctx.idx - sameChordRun.startIdx + 1} of ${sameChordRun.length} bars)`
+			: `Continues ${atom.baseSymbol} across the barline`;
 	}
 	if (ctx.isHalfCadence && nextFirst) {
 		return `Holds dominant tension before shifting to ${nextFirst.chordSymbol}`;
@@ -952,33 +934,26 @@ export function analyzeSongBarTheory(
 		const isParallelMinor = Boolean(
 			keyMode === "major" && first.keyOffset === 0 && first.quality === "minor",
 		);
-		const isIiVI = Boolean(
-			(first.keyOffset === 2 &&
-				first.quality !== "major" &&
-				nextFirst &&
-				isDominantFunction(nextFirst) &&
-				next2First?.keyOffset === 0) ||
-			(prevLast?.keyOffset === 2 &&
-				prevLast.quality !== "major" &&
-				isDominantFunction(first) &&
-				nextFirst?.keyOffset === 0) ||
-			(prev2Last?.keyOffset === 2 &&
-				prev2Last.quality !== "major" &&
-				prevLast &&
-				isDominantFunction(prevLast) &&
-				first.keyOffset === 0),
-		);
-		const isSecDomChainCadence = Boolean(
-			(first.keyOffset === 2 &&
-				first.quality === "major" &&
-				nextFirst &&
-				isDominantFunction(nextFirst) &&
-				next2First?.keyOffset === 0) ||
-			(prevLast?.keyOffset === 2 &&
-				prevLast.quality === "major" &&
-				isDominantFunction(first) &&
-				nextFirst?.keyOffset === 0),
-		);
+		const matchesCadenceWindow = (
+			a: ChordAtom | null,
+			b: ChordAtom | null,
+			c: ChordAtom | null,
+			majorSupertonic: boolean,
+		) =>
+			Boolean(
+				a?.keyOffset === 2 &&
+				(majorSupertonic ? a.quality === "major" : a.quality !== "major") &&
+				b &&
+				isDominantFunction(b) &&
+				c?.keyOffset === 0,
+			);
+		const isIiVI =
+			matchesCadenceWindow(first, nextFirst, next2First, false) ||
+			matchesCadenceWindow(prevLast, first, nextFirst, false) ||
+			matchesCadenceWindow(prev2Last, prevLast, first, false);
+		const isSecDomChainCadence =
+			matchesCadenceWindow(first, nextFirst, next2First, true) ||
+			matchesCadenceWindow(prevLast, first, nextFirst, true);
 
 		const isChromaticBass = Boolean(
 			(prevLast &&
@@ -1197,7 +1172,6 @@ export function analyzeSongBarTheory(
 			whatItDoes: override?.whatItDoes ?? whatItDoes,
 			biggerPicture: override?.biggerPicture ?? biggerPicture,
 			whyItWorks: override?.whyItWorks ?? whyItWorks,
-			...(subBarFlow ? { subBarFlow } : {}),
 			devices: override?.devices ?? buildDevicesList(ctx),
 		};
 	});

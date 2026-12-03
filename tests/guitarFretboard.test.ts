@@ -212,7 +212,6 @@ describe("Guitar fretboard chord voicing generator", () => {
 			overlayMode: "pentatonic",
 			preferFlats: true,
 		});
-		expect(cmGuide.chordIsNonDiatonic).toBe(true);
 		expect(cmGuide.activeScope).toBe("chord");
 		expect(cmGuide.pentatonicName).toBe("C Minor Pentatonic");
 		expect(cmGuide.pentatonicNotes).toEqual(["C", "E♭", "F", "G", "B♭"]);

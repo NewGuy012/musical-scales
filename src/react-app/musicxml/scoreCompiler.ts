@@ -21,7 +21,7 @@ import {
 
 const MAX_LINEARIZED_BARS = 4096;
 
-export interface ScoreTempoEvent {
+interface ScoreTempoEvent {
 	atTick: number;
 	bpm: number;
 }
@@ -427,17 +427,11 @@ export function compileScoreTrackToSongDocument(
 	};
 	const firstTs = `${activeTs.numerator}/${activeTs.denominator}`;
 
-	const allWeightedNotes = linearBars.flatMap((bar) =>
-		bar.notes.map((n) => ({
-			midi: n.midi,
-			offsetTicks: n.offsetTicks,
-			durationTicks: n.durationTicks,
-		})),
-	);
+	const allNotes = linearBars.flatMap((bar) => bar.notes);
 	const allHarmonies = linearBars.flatMap((bar) => bar.harmonies ?? []);
 	const keyInfo =
 		track.keySignature ??
-		detectKeyFromEvents(allWeightedNotes, false, {
+		detectKeyFromEvents(allNotes, false, {
 			harmonies: allHarmonies,
 		});
 	const keyAnalysis = analyzeKey(keyInfo.keySlot, keyInfo.keyMode);

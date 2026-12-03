@@ -169,15 +169,6 @@ function getBowedFifthsVoicings(
 					f4 === 0 ? "Open 4-Str" : "4-Str Root",
 					[f4, f4, f4 + 2, f4 + 3],
 				],
-				...(f4 <= 2
-					? ([
-							[
-								"root-4str-oct",
-								"Upper 4-Str",
-								[f4 + 12, f4 + 12, f4 + 14, f4 + 15],
-							],
-						] as [string, string, BowedSemitoneTuple][])
-					: []),
 				[
 					"root-g3str",
 					f3 === 0 ? `Open ${secondStrLabel}-Str` : "Upper 3-Str",

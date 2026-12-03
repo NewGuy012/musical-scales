@@ -93,9 +93,9 @@ describe("Color Harmony engine (Chromatic Passing, Diminished, Secondary Dominan
 		const cMaj = analyzeKey(0, "major");
 		const color = analyzeColorHarmony(cMaj);
 
-		expect(color.chromaticPassing.patterns[0].formula).toBe(
-			"Em7 → E♭m7 → Dm7 → Cmaj7",
-		);
+		expect(
+			color.chromaticPassing.patterns[0].steps.map((s) => s.symbol).join(" → "),
+		).toBe("Em7 → E♭m7 → Dm7 → Cmaj7");
 		expect(
 			color.chromaticPassing.patterns[0].steps[1].borrowedNotes.length,
 		).toBeGreaterThanOrEqual(2);
@@ -121,9 +121,9 @@ describe("Color Harmony engine (Chromatic Passing, Diminished, Secondary Dominan
 		const aMin = analyzeKey(0, "minor");
 		const color = analyzeColorHarmony(aMin);
 
-		expect(color.chromaticPassing.patterns[0].formula).toBe(
-			"Am → Caug → Am7 → F♯m7♭5",
-		);
+		expect(
+			color.chromaticPassing.patterns[0].steps.map((s) => s.symbol).join(" → "),
+		).toBe("Am → Caug → Am7 → F♯m7♭5");
 		expect(
 			color.diminishedHarmony.symmetryFamilyChords.map((c) => c.symbol),
 		).toEqual(["G♯dim7", "Bdim7", "Ddim7", "Fdim7"]);

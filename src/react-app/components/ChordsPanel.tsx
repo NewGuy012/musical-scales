@@ -1,12 +1,11 @@
 import { useState } from "react";
+import type { ChordVoicingMode } from "../state/studioState";
 import {
 	DiatonicChord,
 	KeyAnalysis,
 	getChordCardId,
 } from "../theory/circleOfFifths";
 import { IconChevronDown, getQualityClass } from "./Icons";
-
-export type ChordVoicingMode = "triad" | "seventh";
 
 interface ChordsPanelProps {
 	analysis: KeyAnalysis;

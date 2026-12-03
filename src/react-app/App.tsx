@@ -19,7 +19,7 @@ import {
 	updateTonicDrone,
 } from "./audio/synth";
 import { BowedFingerboard } from "./components/BowedFingerboard";
-import { ChordVoicingMode, ChordsPanel } from "./components/ChordsPanel";
+import { ChordsPanel } from "./components/ChordsPanel";
 import { CircleWheel, WheelChordHighlight } from "./components/CircleWheel";
 import { ColorHarmonyPanel } from "./components/ColorHarmonyPanel";
 import { FifthsFourthsPanel } from "./components/FifthsFourthsPanel";
@@ -79,6 +79,9 @@ import {
 	songHasPianoHands,
 } from "./songs/songRuntime";
 import {
+	type ChordVoicingMode,
+	type SoundMode,
+	type ThemeMode,
 	buildExplicitShareUrl,
 	buildStudioUrlSearch,
 	loadInitialStudioState,
@@ -249,7 +252,7 @@ export function App() {
 	const [arpeggiate, setArpeggiate] = useState<boolean>(
 		initialStudioState.arpeggiate,
 	);
-	const [soundMode, setSoundMode] = useState<"auto" | "pad" | "muted">(
+	const [soundMode, setSoundMode] = useState<SoundMode>(
 		initialStudioState.soundMode,
 	);
 	const [lastUnmutedSoundMode, setLastUnmutedSoundMode] = useState<
@@ -258,9 +261,7 @@ export function App() {
 	const [rotateToSelected, setRotateToSelected] = useState<boolean>(
 		initialStudioState.rotateToSelected,
 	);
-	const [theme, setTheme] = useState<"dark" | "light">(
-		initialStudioState.theme,
-	);
+	const [theme, setTheme] = useState<ThemeMode>(initialStudioState.theme);
 	const [instrumentView, setInstrumentView] = useState<InstrumentTab>(
 		initialStudioState.instrumentView,
 	);

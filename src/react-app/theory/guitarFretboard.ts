@@ -633,32 +633,33 @@ export function getGuitarVoicings(
 			addShape("dim7-6-hi", "6th-Str High", [1, -1, 0, 1, 0, -1], f6 + 11);
 			addShape("dim7-5-hi", "5th-Str High", [-1, 1, 2, 0, 2, -1], f5 + 11);
 			break;
-		case "add9": {
-			const f4Add = f4 >= 2 ? f4 : f4 + 12;
-			addShape("add9-6", "6th-Str Add9", [0, -1, 2, 1, 0, 2], f6);
-			addShape("add9-5", "5th-Str Add9", [-1, 1, 0, 3, 1, 1], f5 - 1);
-			addShape("add9-5-c", "C-Shape Add9", [-1, 3, 2, 0, 3, -1], f5 - 3);
-			addShape("add9-5-spread", "5th-Str Spread", [-1, 0, 2, 4, 2, -1], f5);
-			addShape("add9-6-spread", "6th-Str Spread", [0, 2, 4, 1, 0, -1], f6);
-			addShape(
-				f4 >= 2 ? "add9-4" : "add9-4-hi",
-				f4 >= 2 ? "4th-Str Add9" : "4th-Str High",
-				[-1, -1, 2, 1, 0, 2],
-				f4Add - 2,
-			);
-			break;
-		}
+		case "add9":
 		case "madd9": {
-			const f4Madd = f4 >= 2 ? f4 : f4 + 12;
-			addShape("madd9-6", "6th-Str m(add9)", [0, -1, 2, 0, 0, 2], f6);
-			addShape("madd9-5", "5th-Str m(add9)", [-1, 2, 0, 4, 2, 2], f5 - 2);
-			addShape("madd9-5-spread", "5th-Str Spread", [-1, 0, 2, 4, 1, -1], f5);
-			addShape("madd9-6-spread", "6th-Str Spread", [0, 2, 4, 0, 0, -1], f6);
+			const isMin = kind === "madd9";
+			const g = isMin ? 0 : 1;
+			const tag = isMin ? "m(add9)" : "Add9";
+			addShape(`${kind}-6`, `6th-Str ${tag}`, [0, -1, 2, g, 0, 2], f6);
 			addShape(
-				f4 >= 2 ? "madd9-4" : "madd9-4-hi",
-				f4 >= 2 ? "4th-Str m(add9)" : "4th-Str High",
-				[-1, -1, 2, 0, 0, 2],
-				f4Madd - 2,
+				`${kind}-5`,
+				`5th-Str ${tag}`,
+				isMin ? [-1, 2, 0, 4, 2, 2] : [-1, 1, 0, 3, 1, 1],
+				f5 - (isMin ? 2 : 1),
+			);
+			if (!isMin) {
+				addShape("add9-5-c", "C-Shape Add9", [-1, 3, 2, 0, 3, -1], f5 - 3);
+			}
+			addShape(
+				`${kind}-5-spread`,
+				"5th-Str Spread",
+				[-1, 0, 2, 4, isMin ? 1 : 2, -1],
+				f5,
+			);
+			addShape(`${kind}-6-spread`, "6th-Str Spread", [0, 2, 4, g, 0, -1], f6);
+			addShape(
+				f4 >= 2 ? `${kind}-4` : `${kind}-4-hi`,
+				f4 >= 2 ? `4th-Str ${tag}` : "4th-Str High",
+				[-1, -1, 2, g, 0, 2],
+				(f4 >= 2 ? f4 : f4 + 12) - 2,
 			);
 			break;
 		}
@@ -747,7 +748,6 @@ interface GuitarScalePassGuide {
 	hasDistinctChordPentatonic: boolean;
 	keyPentatonicName: string;
 	chordPentatonicName: string;
-	chordIsNonDiatonic: boolean;
 	overlayPassingPcs: number[];
 	passingPhrases: ChromaticPassingPhrase[];
 }
@@ -1136,7 +1136,6 @@ export function buildGuitarScalePassGuide(params: {
 		hasDistinctChordPentatonic,
 		keyPentatonicName,
 		chordPentatonicName,
-		chordIsNonDiatonic,
 		overlayPassingPcs,
 		passingPhrases,
 	};

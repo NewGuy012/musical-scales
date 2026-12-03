@@ -104,7 +104,7 @@ export function parseUrlKeyParam(
 	return { slot: pcToCircleIndex(pc, mode) };
 }
 
-export function sanitizeSavedPreferences(raw: unknown): SavedStudioPreferences {
+function sanitizeSavedPreferences(raw: unknown): SavedStudioPreferences {
 	if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
 		return { ...DEFAULT_STUDIO_PREFERENCES };
 	}

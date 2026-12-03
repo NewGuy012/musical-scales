@@ -96,13 +96,13 @@ function pearsonCorrelation(
 	return den > 1e-9 ? num / den : 0;
 }
 
-export interface KeySignatureResolution {
+interface KeySignatureResolution {
 	keySlot: number;
 	keyMode: KeyMode;
 	keyLabel: string;
 }
 
-export interface DetectKeyOptions {
+interface DetectKeyOptions {
 	harmonies?: readonly { chordSymbol: string }[];
 	candidates?: ReadonlyArray<{ rootPc: number; mode: KeyMode }>;
 }

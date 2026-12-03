@@ -33,7 +33,6 @@ export interface HarmonyChordSpec {
 export interface ColorHarmonyPattern {
 	id: string;
 	title: string;
-	formula: string;
 	kindLabel: string;
 	explanation: string;
 	steps: HarmonyChordSpec[];
@@ -286,7 +285,6 @@ export function analyzeColorHarmony(
 			{
 				id: "maj-m7-slide",
 				title: "Parallel m7 Half-Step Slide",
-				formula: `${iii7.symbol} → ${b3Pass.symbol} → ${ii7.symbol} → ${tonicMaj7.symbol}`,
 				kindLabel: "Chromatic Planing",
 				explanation: `Slides the exact same m7 grip down 1 fret (${iii7.root} → ${b3Pass.root} → ${ii7.root}) to link iiim7 smoothly into iim7.`,
 				steps: [iii7, b3Pass, ii7, tonicMaj7],
@@ -295,7 +293,6 @@ export function analyzeColorHarmony(
 			{
 				id: "maj-bass-climb",
 				title: "Chromatic 4 → ♯4 → 5 Walkup",
-				formula: `${ivMaj7.symbol} → ${s4Pass.symbol} → ${v7.symbol} → ${tonicMaj7.symbol}`,
 				kindLabel: "Bass Walkup",
 				explanation: `Raises the 4th degree by 1 semitone (${ivMaj7.root} → ${s4Pass.root} → ${v7.root}) for classic gospel, soul & jazz upward momentum into V7.`,
 				steps: [ivMaj7, s4Pass, v7, tonicMaj7],
@@ -304,7 +301,6 @@ export function analyzeColorHarmony(
 			{
 				id: "maj-minor-plagal",
 				title: "Chromatic Minor Plagal Line (6 → ♭6 → 5)",
-				formula: `${ivMaj7.symbol} → ${minorIvPass.symbol} → ${tonicMaj7.symbol}`,
 				kindLabel: "Inner Voice Line",
 				explanation: `Flips IV to minor ivm7 before resolving home, pulling degree 6 chromatically down through ♭6 onto the 5th of ${tonicMaj7.symbol}.`,
 				steps: [ivMaj7, minorIvPass, tonicMaj7],
@@ -355,7 +351,6 @@ export function analyzeColorHarmony(
 			{
 				id: "min-line-cliche",
 				title: "Minor Line Cliché (1 → 7 → ♭7 → 6)",
-				formula: `${iTriad.symbol} → ${lineClicheAug.symbol} → ${tonicMaj7.symbol} → ${viHalfDim.symbol}`,
 				kindLabel: "Inner Chromatic Line",
 				explanation: `Keeps ${analysis.chords[2].root} & ${analysis.scaleNotes[4]} steady while a chromatic voice descends 1 → ♮7 → ♭7 → ♮6.`,
 				steps: [iTriad, lineClicheAug, tonicMaj7, viHalfDim],
@@ -364,7 +359,6 @@ export function analyzeColorHarmony(
 			{
 				id: "min-m7-slide",
 				title: "Parallel m7 Slide (vm7 → ♭vm7 → ivm7)",
-				formula: `${v7Min.symbol} → ${flatVPass.symbol} → ${iv7.symbol} → ${tonicMaj7.symbol}`,
 				kindLabel: "Chromatic Planing",
 				explanation: `Glides down 1 semitone (${v7Min.root} → ${flatVPass.root} → ${iv7.root}) using one movable m7 shape.`,
 				steps: [v7Min, flatVPass, iv7, tonicMaj7],
@@ -373,7 +367,6 @@ export function analyzeColorHarmony(
 			{
 				id: "min-bass-climb",
 				title: "Chromatic Climb into V7 (4 → ♯4 → 5)",
-				formula: `${iv7.symbol} → ${s4Pass.symbol} → ${harmonicV.symbol} → ${iTriad.symbol}`,
 				kindLabel: "Bass Walkup",
 				explanation: `Uses ${s4Pass.symbol} to bridge the 4th chromatically up to the dominant ${harmonicV.symbol}.`,
 				steps: [iv7, s4Pass, harmonicV, iTriad],
@@ -441,7 +434,6 @@ export function analyzeColorHarmony(
 			{
 				id: "dim-maj-s1",
 				title: "♯i°7 Passing (I → ♯i°7 → iim7)",
-				formula: `${tonicMaj7.symbol} → ${sharp1Dim.symbol} → ${ii7.symbol}`,
 				kindLabel: "Ascending Bass",
 				explanation: `Connects ${tonicMaj7.root} up by half step through ${sharp1Dim.symbol} into ${ii7.symbol}. Built with 3-semitone spacing so all 4 notes push inward.`,
 				steps: [tonicMaj7, sharp1Dim, ii7],
@@ -450,7 +442,6 @@ export function analyzeColorHarmony(
 			{
 				id: "dim-maj-s4",
 				title: "♯iv°7 Bridge (IV → ♯iv°7 → V7)",
-				formula: `${ivMaj7.symbol} → ${sharp4Dim.symbol} → ${v7.symbol} → ${tonicMaj7.symbol}`,
 				kindLabel: "Gospel / Jazz Walk",
 				explanation: `Chromatic ${ivMaj7.root} → ${sharp4Dim.root} → ${v7.root} bass walk into the dominant — one of the signature turnaround engines in Broadway & acoustic standards.`,
 				steps: [ivMaj7, sharp4Dim, v7, tonicMaj7],
@@ -459,7 +450,6 @@ export function analyzeColorHarmony(
 			{
 				id: "dim-maj-vii",
 				title: "vii°7 as Rootless V7♭9",
-				formula: `${v7.symbol} → ${viiDim7.symbol} → ${tonicMaj7.symbol}`,
 				kindLabel: "Dominant Substitute",
 				explanation: `${viiDim7.symbol} equals ${v7.symbol}♭9 without its ${v7.root} bass — adding dramatic dark tension that resolves a half step into ${tonicMaj7.symbol}.`,
 				steps: [v7, viiDim7, tonicMaj7],
@@ -488,7 +478,6 @@ export function analyzeColorHarmony(
 			{
 				id: "dim-min-vii",
 				title: "vii°7 Leading Tension (Rootless V7♭9)",
-				formula: `${iv7.symbol} → ${viiDim7.symbol} → ${iMin.symbol}`,
 				kindLabel: "Minor Cadence",
 				explanation: `${viiDim7.symbol} contains the top 4 tension notes of ${harmonicV.symbol}♭9 (${viiDim7.notes.join("·")}) — resolving a half step up to ${iMin.symbol}.`,
 				steps: [iv7, viiDim7, iMin],
@@ -497,7 +486,6 @@ export function analyzeColorHarmony(
 			{
 				id: "dim-min-s4",
 				title: "♯iv°7 Approach (iv7 → ♯iv°7 → V7)",
-				formula: `${iv7.symbol} → ${sharp4Dim.symbol} → ${harmonicV.symbol} → ${iMin.symbol}`,
 				kindLabel: "Ascending Bass",
 				explanation: `Climbs chromatically from ${iv7.root} through ${sharp4Dim.symbol} straight onto the dominant ${harmonicV.symbol}.`,
 				steps: [iv7, sharp4Dim, harmonicV, iMin],
@@ -506,7 +494,6 @@ export function analyzeColorHarmony(
 			{
 				id: "dim-min-s3",
 				title: "III → ♯iii°7 → iv7 Relative Bridge",
-				formula: `${iiiMaj7.symbol} → ${sharp3Dim.symbol} → ${iv7.symbol}`,
 				kindLabel: "Passing Dim7",
 				explanation: `Walks smoothly from the relative major (${iiiMaj7.symbol}) through ${sharp3Dim.symbol} into ${iv7.symbol}.`,
 				steps: [iiiMaj7, sharp3Dim, iv7],

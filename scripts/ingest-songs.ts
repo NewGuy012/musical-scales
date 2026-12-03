@@ -77,8 +77,6 @@ const SONG_RUNTIME_PATH = join(
 	"songRuntime.ts",
 );
 
-interface SidecarMeta extends MusicXmlImportOptions {}
-
 type CuratedOverridesMap = Record<string, MusicXmlImportOptions>;
 
 interface MirrorManifest {
@@ -162,17 +160,10 @@ function sha256Hex(data: Uint8Array | string): string {
 	return createHash("sha256").update(data).digest("hex");
 }
 
-async function fileExists(path: string): Promise<boolean> {
+async function pathIs(path: string, kind: "file" | "dir"): Promise<boolean> {
 	try {
-		return (await stat(path)).isFile();
-	} catch {
-		return false;
-	}
-}
-
-async function dirExists(path: string): Promise<boolean> {
-	try {
-		return (await stat(path)).isDirectory();
+		const info = await stat(path);
+		return kind === "file" ? info.isFile() : info.isDirectory();
 	} catch {
 		return false;
 	}
@@ -474,7 +465,7 @@ async function loadMergedCuratedOptions(
 }
 
 async function collectMusicXmlFiles(dir: string): Promise<string[]> {
-	if (!(await dirExists(dir))) return [];
+	if (!(await pathIs(dir, "dir"))) return [];
 
 	const entries = await readdir(dir, { withFileTypes: true });
 	const out: string[] = [];
@@ -493,7 +484,9 @@ async function collectMusicXmlFiles(dir: string): Promise<string[]> {
 	return out.sort((a, b) => a.localeCompare(b));
 }
 
-async function readSidecarMeta(filePath: string): Promise<SidecarMeta> {
+async function readSidecarMeta(
+	filePath: string,
+): Promise<MusicXmlImportOptions> {
 	const ext = extname(filePath);
 	const candidates = [
 		`${filePath.slice(0, filePath.length - ext.length)}.meta.json`,
@@ -617,7 +610,7 @@ export async function mirrorSourceMusicXml(
 	musicXmlDir = MUSICXML_DIR,
 ): Promise<MirrorSummary> {
 	const sourceDir = resolveSourceDir(sourceDirRaw);
-	if (!sourceDir || !(await dirExists(sourceDir))) {
+	if (!sourceDir || !(await pathIs(sourceDir, "dir"))) {
 		return { skipped: true, copied: 0, unchanged: 0, pruned: 0 };
 	}
 
@@ -686,7 +679,7 @@ export async function mirrorSourceMusicXml(
 
 	if (
 		!stringArraysEqual(prevMirrored, sourceFiles) ||
-		!(await fileExists(manifestPath))
+		!(await pathIs(manifestPath, "file"))
 	) {
 		const manifestText = formatWithBunFmt(
 			`${JSON.stringify({ mirroredFiles: sourceFiles }, null, "\t")}\n`,
@@ -861,11 +854,12 @@ export async function syncFromMusicXmlFolder(options?: {
 			cached.cacheKey === cacheKey &&
 			!usedIds.has(cached.entry.id) &&
 			!usedIds.has(cached.baseId) &&
-			(await fileExists(
+			(await pathIs(
 				assertContainedPath(
 					generatedDir,
 					join(generatedDir, cached.moduleFile),
 				),
+				"file",
 			));
 
 		if (canReuseCached) {
@@ -1069,7 +1063,7 @@ async function runWatchMode(
 		}, WATCH_DEBOUNCE_MS);
 	};
 
-	if (sourceDir && (await dirExists(sourceDir))) {
+	if (sourceDir && (await pathIs(sourceDir, "dir"))) {
 		watchers.push(
 			watch(sourceDir, (_event, filename) => {
 				if (
@@ -1111,7 +1105,7 @@ async function runWatchMode(
 	);
 
 	const watchedLabel = [
-		sourceDir && (await dirExists(sourceDir)) ? sourceDir : null,
+		sourceDir && (await pathIs(sourceDir, "dir")) ? sourceDir : null,
 		relative(REPO_ROOT, MUSICXML_DIR),
 		relative(REPO_ROOT, OVERRIDES_PATH),
 		relative(REPO_ROOT, ANNOTATIONS_PATH),
@@ -1248,17 +1242,7 @@ async function main(): Promise<void> {
 			join(destDir, `${safeId}${ext}`),
 		);
 		await copyFile(inputPath, destPath);
-		const hasOverrides =
-			values.id ||
-			values.title ||
-			values.composer ||
-			values.subtitle ||
-			values.key ||
-			values.instrument ||
-			values.category ||
-			values.part ||
-			values.quantize ||
-			values["split-chords"];
+		const hasOverrides = Object.values(cliOptions).some((v) => v !== undefined);
 		if (hasOverrides) {
 			const metaPath = assertContainedPath(
 				destDir,

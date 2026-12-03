@@ -9,7 +9,7 @@ import {
 	MAX_SONG_GUITAR_FRET,
 } from "../theory/guitarFretboard";
 
-export interface SolvedStop {
+interface SolvedStop {
 	stringIndex: number;
 	fret: number; // guitar fret or bowed semitone
 	finger?: number;

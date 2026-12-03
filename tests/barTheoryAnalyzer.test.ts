@@ -106,8 +106,9 @@ describe("Bar-by-bar music theory analyzer & catalog invariants", () => {
 			"G",
 			"Cm",
 		]);
-		expect(chopin.steps[0].theory?.subBarFlow).toContain(
-			"Cm (i) → Fm7 (iv7) → G (V) → Cm (i)",
+		expect(chopin.steps[0].theory?.whatItDoes).toContain("Cm → Fm7 → G → Cm");
+		expect(chopin.steps[2].theory?.biggerPicture).toContain(
+			"G7 (V7) → C7 (I7) → Fm (iv) → Cm (i)",
 		);
 		expect(chopin.steps[1].roman).toBe("VI");
 		expect(chopin.steps[1].theory?.roleLabel).toContain("Sequential Echo");

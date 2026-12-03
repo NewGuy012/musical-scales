@@ -120,7 +120,6 @@ export interface BarTheoryInsight {
 	whatItDoes: string;
 	biggerPicture: string;
 	whyItWorks: string;
-	subBarFlow?: string;
 	devices: string[];
 }
 
