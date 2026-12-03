@@ -42,10 +42,7 @@ import {
 	getQualityClass,
 } from "./components/Icons";
 import { KeySignatureStaff } from "./components/KeySignatureStaff";
-import {
-	MusicTeacherSection,
-	type PendingMusicXmlPartChoice,
-} from "./components/MusicTeacherSection";
+import { MusicTeacherSection } from "./components/MusicTeacherSection";
 import { PianoKeyboard } from "./components/PianoKeyboard";
 import { SectionHeader } from "./components/SectionHeader";
 import type { MusicXmlPartSummary, XmlNode } from "./musicxml";
@@ -234,6 +231,18 @@ function getInstrumentVoicings(
 		: getBowedVoicings(instrument, notes[0], guitarKind, notes, flatBias);
 }
 
+function clampPosToLoop(
+	posMs: number,
+	bounds: { startMs: number; endMs: number } | null,
+	fallbackMs: number,
+): number {
+	return bounds
+		? posMs >= bounds.startMs && posMs < bounds.endMs
+			? posMs
+			: bounds.startMs
+		: fallbackMs;
+}
+
 export function App() {
 	const [initialStudioState] = useState(() => loadInitialStudioState());
 	const [selectedSlot, setSelectedSlot] = useState<number>(
@@ -362,28 +371,25 @@ export function App() {
 		top: number;
 	} | null>(null);
 
-	const toggleSectionCollapsed = useCallback((sectionId: MainSectionId) => {
+	const toggleSectionCollapsed = (sectionId: MainSectionId) => {
 		setCollapsedSections((prev) => ({
 			...prev,
 			[sectionId]: !prev[sectionId],
 		}));
-	}, []);
+	};
 
-	const updateSongPosition = useCallback((ms: number) => {
+	const updateSongPosition = (ms: number) => {
 		songPositionMsRef.current = ms;
 		lastUiProgressMsRef.current = ms;
 		setSongPlayback((prev) => ({ ...prev, positionMs: ms }));
-	}, []);
+	};
 
 	const analysis = useMemo(
 		() => analyzeKey(selectedSlot, mode, preference, slotOverrides),
 		[selectedSlot, mode, preference, slotOverrides],
 	);
-	const analyzeSongKey = useCallback(
-		(song: SongExample) =>
-			analyzeKey(song.keySlot, song.keyMode, preference, slotOverrides),
-		[preference, slotOverrides],
-	);
+	const analyzeSongKey = (song: SongExample) =>
+		analyzeKey(song.keySlot, song.keyMode, preference, slotOverrides);
 	const colorAnalysis = useMemo(
 		() => analyzeColorHarmony(analysis),
 		[analysis],
@@ -620,18 +626,15 @@ export function App() {
 		[resolvePlaybackForInstrument, soundPreset, arpeggiate],
 	);
 
-	const resolveDiatonicPlayback = useCallback(
-		(chord: DiatonicChord, flatBias: boolean) => {
-			const v = toChordVoicing(chord);
-			return resolvePlaybackForInstrument(
-				v.notes,
-				v.guitarKind,
-				v.midi,
-				flatBias,
-			);
-		},
-		[toChordVoicing, resolvePlaybackForInstrument],
-	);
+	const resolveDiatonicPlayback = (chord: DiatonicChord, flatBias: boolean) => {
+		const v = toChordVoicing(chord);
+		return resolvePlaybackForInstrument(
+			v.notes,
+			v.guitarKind,
+			v.midi,
+			flatBias,
+		);
+	};
 
 	const activeNoteNamesByMidi = useMemo(() => {
 		const map: Record<number, string> = {};
@@ -720,85 +723,68 @@ export function App() {
 		analysis.accidentalsCount,
 	]);
 
-	const handleSelectChord = useCallback(
-		(chord: DiatonicChord, id: string) => {
-			stopActiveSequence();
-			const v = toChordVoicing(chord, id);
-			setAuditionOverride(v);
-			playInstrumentChord(
-				v.notes,
-				v.guitarKind,
-				v.midi,
-				analysis.accidentalsCount < 0 || v.notes.some((n) => n.includes("♭")),
-			);
-		},
-		[
-			stopActiveSequence,
-			toChordVoicing,
-			playInstrumentChord,
-			analysis.accidentalsCount,
-		],
-	);
+	const handleSelectChord = (chord: DiatonicChord, id: string) => {
+		stopActiveSequence();
+		const v = toChordVoicing(chord, id);
+		setAuditionOverride(v);
+		playInstrumentChord(
+			v.notes,
+			v.guitarKind,
+			v.midi,
+			analysis.accidentalsCount < 0 || v.notes.some((n) => n.includes("♭")),
+		);
+	};
 
-	const handlePlayRootPairChord = useCallback(
-		(kind: "major" | "minor") => {
-			stopActiveSequence();
-			const target = analysis.tonicPair[kind];
-			setAuditionOverride({
-				id: `tonic-pair-${kind}-${target.symbol}`,
-				label: `${target.symbol} (${kind === "major" ? "Major" : "Minor"})`,
-				quality: kind,
-				guitarKind: kind,
-				midi: target.midi,
-				notes: target.notes,
-				diatonicChord: null,
-				wheelHighlight: null,
-			});
-			playInstrumentChord(
-				target.notes,
-				kind,
-				target.midi,
-				target.notes.some((n) => n.includes("♭")),
-			);
-		},
-		[stopActiveSequence, analysis.tonicPair, playInstrumentChord],
-	);
+	const handlePlayRootPairChord = (kind: "major" | "minor") => {
+		stopActiveSequence();
+		const target = analysis.tonicPair[kind];
+		setAuditionOverride({
+			id: `tonic-pair-${kind}-${target.symbol}`,
+			label: `${target.symbol} (${kind === "major" ? "Major" : "Minor"})`,
+			quality: kind,
+			guitarKind: kind,
+			midi: target.midi,
+			notes: target.notes,
+			diatonicChord: null,
+			wheelHighlight: null,
+		});
+		playInstrumentChord(
+			target.notes,
+			kind,
+			target.midi,
+			target.notes.some((n) => n.includes("♭")),
+		);
+	};
 
-	const runStepSequence = useCallback(
-		(
-			steps: { midi: number[]; durationSec: number }[],
-			options: {
-				stepMs: number;
-				arpeggiate?: boolean;
-				clearOverrideOnDone?: boolean;
-				onStep: (stepIndex: number) => void;
+	const runStepSequence = (
+		steps: { midi: number[]; durationSec: number }[],
+		options: {
+			stepMs: number;
+			arpeggiate?: boolean;
+			clearOverrideOnDone?: boolean;
+			onStep: (stepIndex: number) => void;
+		},
+	) => {
+		cancelSequenceRef.current = playStepSequence(steps, {
+			preset: soundPreset,
+			stepMs: options.stepMs,
+			arpeggiate: options.arpeggiate,
+			spreadSec: options.arpeggiate ? instrumentSpreadSec : undefined,
+			onStep: options.onStep,
+			onDone: () => {
+				setActiveSequence(null);
+				if (options.clearOverrideOnDone) setAuditionOverride(null);
+				cancelSequenceRef.current = null;
 			},
-		) => {
-			cancelSequenceRef.current = playStepSequence(steps, {
-				preset: soundPreset,
-				stepMs: options.stepMs,
-				arpeggiate: options.arpeggiate,
-				spreadSec: options.arpeggiate ? instrumentSpreadSec : undefined,
-				onStep: options.onStep,
-				onDone: () => {
-					setActiveSequence(null);
-					if (options.clearOverrideOnDone) setAuditionOverride(null);
-					cancelSequenceRef.current = null;
-				},
-			});
-		},
-		[soundPreset, instrumentSpreadSec],
-	);
+		});
+	};
 
-	const resolveProgressionStep = useCallback(
-		(deg: number) =>
-			deg === -5 && analysis.harmonicMinorV !== null
-				? { chord: analysis.harmonicMinorV, suffix: "-harmonic" }
-				: { chord: analysis.chords[deg - 1], suffix: "" },
-		[analysis.chords, analysis.harmonicMinorV],
-	);
+	const resolveProgressionStep = (deg: number) =>
+		deg === -5 && analysis.harmonicMinorV !== null
+			? { chord: analysis.harmonicMinorV, suffix: "-harmonic" }
+			: { chord: analysis.chords[deg - 1], suffix: "" };
 
-	const handlePlayScale = useCallback(() => {
+	const handlePlayScale = () => {
 		if (activeScaleIndex !== null) {
 			stopActiveSequence();
 			return;
@@ -828,66 +814,44 @@ export function App() {
 				});
 			},
 		});
-	}, [
-		activeScaleIndex,
-		stopActiveSequence,
-		runStepSequence,
-		analysis.scaleMidi,
-		analysis.scaleNotes,
-		mode,
-	]);
+	};
 
-	const handlePlayGuitarNoteSequence = useCallback(
-		(midiNotes: number[], stepMs = 220) => {
-			if (midiNotes.length === 0) return;
-			stopActiveSequence();
-			const steps = midiNotes.map((midi, idx) => ({
-				midi: [midi],
-				durationSec: idx === midiNotes.length - 1 ? 0.65 : 0.34,
-			}));
-			runStepSequence(steps, {
-				stepMs,
-				onStep: (idx) => {
-					const midi = midiNotes[idx];
-					setActiveSequence(
-						midi !== undefined ? { kind: "guitarRun", midi } : null,
-					);
-				},
-			});
-		},
-		[stopActiveSequence, runStepSequence],
-	);
+	const handlePlayGuitarNoteSequence = (midiNotes: number[], stepMs = 220) => {
+		if (midiNotes.length === 0) return;
+		stopActiveSequence();
+		const steps = midiNotes.map((midi, idx) => ({
+			midi: [midi],
+			durationSec: idx === midiNotes.length - 1 ? 0.65 : 0.34,
+		}));
+		runStepSequence(steps, {
+			stepMs,
+			onStep: (idx) => {
+				const midi = midiNotes[idx];
+				setActiveSequence(
+					midi !== undefined ? { kind: "guitarRun", midi } : null,
+				);
+			},
+		});
+	};
 
-	const handleAuditionRelationship = useCallback(
-		(direction: "fourth" | "fifth") => {
-			stopActiveSequence();
-			const targetChord = analysis.chords[direction === "fourth" ? 3 : 4];
-			const cadence = [tonicChord, targetChord, tonicChord];
+	const handleAuditionRelationship = (direction: "fourth" | "fifth") => {
+		stopActiveSequence();
+		const targetChord = analysis.chords[direction === "fourth" ? 3 : 4];
+		const cadence = [tonicChord, targetChord, tonicChord];
 
-			runStepSequence(
-				cadence.map((c) => ({
-					midi: resolveDiatonicPlayback(c, analysis.accidentalsCount < 0).midi,
-					durationSec: 0.72,
-				})),
-				{
-					stepMs: 680,
-					arpeggiate,
-					clearOverrideOnDone: true,
-					onStep: (idx) => setAuditionOverride(toChordVoicing(cadence[idx])),
-				},
-			);
-		},
-		[
-			stopActiveSequence,
-			runStepSequence,
-			analysis.chords,
-			analysis.accidentalsCount,
-			tonicChord,
-			resolveDiatonicPlayback,
-			toChordVoicing,
-			arpeggiate,
-		],
-	);
+		runStepSequence(
+			cadence.map((c) => ({
+				midi: resolveDiatonicPlayback(c, analysis.accidentalsCount < 0).midi,
+				durationSec: 0.72,
+			})),
+			{
+				stepMs: 680,
+				arpeggiate,
+				clearOverrideOnDone: true,
+				onStep: (idx) => setAuditionOverride(toChordVoicing(cadence[idx])),
+			},
+		);
+	};
 
 	const selectedProgression = useMemo(
 		() =>
@@ -907,239 +871,198 @@ export function App() {
 
 	const activeRootNote = activeVoicing.notes[0] ?? analysis.root;
 
-	const handleSelectChordVariation = useCallback(
-		(kind: GuitarChordKind) => {
-			stopActiveSequence();
-			const variation = buildChordVariation(activeRootNote, kind, preferFlats);
-			const targetSlotMatch = pcToCircleIndex(
-				noteToPitchClass(activeRootNote),
-				variation.quality,
-			);
+	const handleSelectChordVariation = (kind: GuitarChordKind) => {
+		stopActiveSequence();
+		const variation = buildChordVariation(activeRootNote, kind, preferFlats);
+		const targetSlotMatch = pcToCircleIndex(
+			noteToPitchClass(activeRootNote),
+			variation.quality,
+		);
 
-			const spec = CHORD_VARIATION_BY_KIND[kind];
-			setAuditionOverride({
-				id: `var-${activeRootNote}-${kind}`,
-				label: variation.symbol,
-				quality: variation.quality,
-				guitarKind: kind,
-				midi: variation.midi,
-				notes: variation.notes,
-				diatonicChord: null,
-				wheelHighlight: {
-					circleIndex: targetSlotMatch,
-					quality: variation.quality,
-					roman: spec ? spec.label : variation.symbol,
-					symbol: variation.symbol,
-				},
-			});
-
-			playInstrumentChord(
-				variation.notes,
-				kind,
-				variation.midi,
-				preferFlats || activeRootNote.includes("♭"),
-			);
-		},
-		[stopActiveSequence, activeRootNote, preferFlats, playInstrumentChord],
-	);
-
-	const handlePlayProgression = useCallback(
-		(prog: ChordProgression, forcePlay = false) => {
-			if (!forcePlay && activeProgressionId === prog.id) {
-				stopActiveSequence();
-				return;
-			}
-			stopActiveSequence();
-			setSelectedProgressionId(prog.id);
-			setActiveSequence({ kind: "progression", id: prog.id, stepIndex: 0 });
-
-			const chordSteps = prog.degrees.map(resolveProgressionStep);
-
-			runStepSequence(
-				chordSteps.map(({ chord }) => ({
-					midi: resolveDiatonicPlayback(chord, analysis.accidentalsCount < 0)
-						.midi,
-					durationSec: 0.85,
-				})),
-				{
-					stepMs: 780,
-					arpeggiate,
-					clearOverrideOnDone: true,
-					onStep: (idx) => {
-						setActiveSequence({
-							kind: "progression",
-							id: prog.id,
-							stepIndex: idx,
-						});
-						const { chord, suffix } = chordSteps[idx];
-						setAuditionOverride(
-							toChordVoicing(chord, getChordCardId(chord, suffix)),
-						);
-					},
-				},
-			);
-		},
-		[
-			activeProgressionId,
-			stopActiveSequence,
-			runStepSequence,
-			resolveProgressionStep,
-			analysis.accidentalsCount,
-			resolveDiatonicPlayback,
-			toChordVoicing,
-			arpeggiate,
-		],
-	);
-
-	const handleSelectProgressionFromDropdown = useCallback(
-		(nextId: string) => {
-			setSelectedProgressionId(nextId);
-			const nextProg = analysis.progressions.find((p) => p.id === nextId);
-			if (nextProg) {
-				handlePlayProgression(nextProg, true);
-			}
-		},
-		[analysis.progressions, handlePlayProgression],
-	);
-
-	const toColorChordVoicing = useCallback(
-		(chord: HarmonyChordSpec): ActiveVoicing => ({
-			id: chord.id,
-			label: `${chord.symbol} (${chord.romanLabel})`,
-			quality: chord.quality,
-			guitarKind: chord.guitarKind,
-			midi: chord.midi,
-			notes: chord.notes,
+		const spec = CHORD_VARIATION_BY_KIND[kind];
+		setAuditionOverride({
+			id: `var-${activeRootNote}-${kind}`,
+			label: variation.symbol,
+			quality: variation.quality,
+			guitarKind: kind,
+			midi: variation.midi,
+			notes: variation.notes,
 			diatonicChord: null,
 			wheelHighlight: {
-				circleIndex: chord.circleIndex,
-				quality: chord.quality,
-				roman: chord.romanLabel,
-				symbol: chord.symbol,
+				circleIndex: targetSlotMatch,
+				quality: variation.quality,
+				roman: spec ? spec.label : variation.symbol,
+				symbol: variation.symbol,
 			},
-		}),
-		[],
-	);
+		});
 
-	const handleSelectColorChord = useCallback(
-		(chord: HarmonyChordSpec) => {
+		playInstrumentChord(
+			variation.notes,
+			kind,
+			variation.midi,
+			preferFlats || activeRootNote.includes("♭"),
+		);
+	};
+
+	const handlePlayProgression = (prog: ChordProgression, forcePlay = false) => {
+		if (!forcePlay && activeProgressionId === prog.id) {
 			stopActiveSequence();
-			setAuditionOverride(toColorChordVoicing(chord));
-			playInstrumentChord(
-				chord.notes,
-				chord.guitarKind,
-				chord.midi,
-				chord.root.includes("♭") || chord.notes.some((n) => n.includes("♭")),
-			);
-		},
-		[stopActiveSequence, toColorChordVoicing, playInstrumentChord],
-	);
+			return;
+		}
+		stopActiveSequence();
+		setSelectedProgressionId(prog.id);
+		setActiveSequence({ kind: "progression", id: prog.id, stepIndex: 0 });
 
-	const handlePlayColorSequence = useCallback(
-		(seqId: string, steps: HarmonyChordSpec[]) => {
-			if (activeColorSeqId === seqId) {
-				stopActiveSequence();
-				return;
-			}
-			stopActiveSequence();
-			if (steps.length === 0) return;
+		const chordSteps = prog.degrees.map(resolveProgressionStep);
 
-			setActiveSequence({ kind: "color", id: seqId, stepIndex: 0 });
-
-			runStepSequence(
-				steps.map((chord) => ({
-					midi: resolvePlaybackForInstrument(
-						chord.notes,
-						chord.guitarKind,
-						chord.midi,
-						chord.root.includes("♭") ||
-							chord.notes.some((n) => n.includes("♭")),
-					).midi,
-					durationSec: 0.85,
-				})),
-				{
-					stepMs: 800,
-					arpeggiate,
-					clearOverrideOnDone: true,
-					onStep: (idx) => {
-						setActiveSequence({ kind: "color", id: seqId, stepIndex: idx });
-						setAuditionOverride(toColorChordVoicing(steps[idx]));
-					},
-				},
-			);
-		},
-		[
-			activeColorSeqId,
-			stopActiveSequence,
-			runStepSequence,
-			resolvePlaybackForInstrument,
-			arpeggiate,
-			toColorChordVoicing,
-		],
-	);
-
-	const handleToggleWalk = useCallback(
-		(direction: "fourth" | "fifth") => {
-			if (walkingDirection === direction) {
-				stopActiveSequence();
-				return;
-			}
-			stopActiveSequence();
-			setActiveSequence({ kind: "walk", direction });
-
-			const delta = direction === "fifth" ? 1 : -1;
-			const steps = Array.from({ length: 13 }, (_, stepIdx) => {
-				const slot = mod12(selectedSlot + stepIdx * delta);
-				const stepAnalysis = analyzeKey(slot, mode, preference, slotOverrides);
-				const pb = resolveDiatonicPlayback(
-					stepAnalysis.chords[0],
-					stepAnalysis.accidentalsCount < 0,
-				);
-				return { slot, midi: pb.midi, durationSec: 0.65 };
-			});
-
-			runStepSequence(steps, {
-				stepMs: 650,
+		runStepSequence(
+			chordSteps.map(({ chord }) => ({
+				midi: resolveDiatonicPlayback(chord, analysis.accidentalsCount < 0)
+					.midi,
+				durationSec: 0.85,
+			})),
+			{
+				stepMs: 780,
 				arpeggiate,
+				clearOverrideOnDone: true,
 				onStep: (idx) => {
-					setSelectedSlot(steps[idx].slot);
-					setAuditionOverride(null);
+					setActiveSequence({
+						kind: "progression",
+						id: prog.id,
+						stepIndex: idx,
+					});
+					const { chord, suffix } = chordSteps[idx];
+					setAuditionOverride(
+						toChordVoicing(chord, getChordCardId(chord, suffix)),
+					);
 				},
-			});
+			},
+		);
+	};
+
+	const handleSelectProgressionFromDropdown = (nextId: string) => {
+		setSelectedProgressionId(nextId);
+		const nextProg = analysis.progressions.find((p) => p.id === nextId);
+		if (nextProg) {
+			handlePlayProgression(nextProg, true);
+		}
+	};
+
+	const toColorChordVoicing = (chord: HarmonyChordSpec): ActiveVoicing => ({
+		id: chord.id,
+		label: `${chord.symbol} (${chord.romanLabel})`,
+		quality: chord.quality,
+		guitarKind: chord.guitarKind,
+		midi: chord.midi,
+		notes: chord.notes,
+		diatonicChord: null,
+		wheelHighlight: {
+			circleIndex: chord.circleIndex,
+			quality: chord.quality,
+			roman: chord.romanLabel,
+			symbol: chord.symbol,
 		},
-		[
-			walkingDirection,
-			stopActiveSequence,
-			runStepSequence,
-			selectedSlot,
-			mode,
-			preference,
-			slotOverrides,
-			resolveDiatonicPlayback,
+	});
+
+	const handleSelectColorChord = (chord: HarmonyChordSpec) => {
+		stopActiveSequence();
+		setAuditionOverride(toColorChordVoicing(chord));
+		playInstrumentChord(
+			chord.notes,
+			chord.guitarKind,
+			chord.midi,
+			chord.root.includes("♭") || chord.notes.some((n) => n.includes("♭")),
+		);
+	};
+
+	const handlePlayColorSequence = (
+		seqId: string,
+		steps: HarmonyChordSpec[],
+	) => {
+		if (activeColorSeqId === seqId) {
+			stopActiveSequence();
+			return;
+		}
+		stopActiveSequence();
+		if (steps.length === 0) return;
+
+		setActiveSequence({ kind: "color", id: seqId, stepIndex: 0 });
+
+		runStepSequence(
+			steps.map((chord) => ({
+				midi: resolvePlaybackForInstrument(
+					chord.notes,
+					chord.guitarKind,
+					chord.midi,
+					chord.root.includes("♭") || chord.notes.some((n) => n.includes("♭")),
+				).midi,
+				durationSec: 0.85,
+			})),
+			{
+				stepMs: 800,
+				arpeggiate,
+				clearOverrideOnDone: true,
+				onStep: (idx) => {
+					setActiveSequence({ kind: "color", id: seqId, stepIndex: idx });
+					setAuditionOverride(toColorChordVoicing(steps[idx]));
+				},
+			},
+		);
+	};
+
+	const handleToggleWalk = (direction: "fourth" | "fifth") => {
+		if (walkingDirection === direction) {
+			stopActiveSequence();
+			return;
+		}
+		stopActiveSequence();
+		setActiveSequence({ kind: "walk", direction });
+
+		const delta = direction === "fifth" ? 1 : -1;
+		const steps = Array.from({ length: 13 }, (_, stepIdx) => {
+			const slot = mod12(selectedSlot + stepIdx * delta);
+			const stepAnalysis = analyzeKey(slot, mode, preference, slotOverrides);
+			const pb = resolveDiatonicPlayback(
+				stepAnalysis.chords[0],
+				stepAnalysis.accidentalsCount < 0,
+			);
+			return { slot, midi: pb.midi, durationSec: 0.65 };
+		});
+
+		runStepSequence(steps, {
+			stepMs: 650,
 			arpeggiate,
-		],
-	);
+			onStep: (idx) => {
+				setSelectedSlot(steps[idx].slot);
+				setAuditionOverride(null);
+			},
+		});
+	};
 
-	const handleAuditionInstrumentVoicing = useCallback(
-		(voicing: GuitarVoicing | BowedVoicing) => {
-			playChordNotes(voicing.soundingMidi, {
-				preset: soundPreset,
-				spreadSec: instrumentSpreadSec,
-			});
-		},
-		[soundPreset, instrumentSpreadSec],
-	);
+	const handleAuditionInstrumentVoicing = (
+		voicing: GuitarVoicing | BowedVoicing,
+	) => {
+		playChordNotes(voicing.soundingMidi, {
+			preset: soundPreset,
+			spreadSec: instrumentSpreadSec,
+		});
+	};
 
-	const handleSelectInstrumentVoicing = useCallback(
-		(voicing: GuitarVoicing | BowedVoicing) => {
-			setSelectedVoicingByInstrument((prev) => ({
-				...prev,
-				[instrumentView]: voicing.id,
-			}));
-			handleAuditionInstrumentVoicing(voicing);
-		},
-		[instrumentView, handleAuditionInstrumentVoicing],
-	);
+	const handleSelectInstrumentVoicing = (
+		voicing: GuitarVoicing | BowedVoicing,
+	) => {
+		setSelectedVoicingByInstrument((prev) => ({
+			...prev,
+			[instrumentView]: voicing.id,
+		}));
+		handleAuditionInstrumentVoicing(voicing);
+	};
+
+	const findBaseSong = (songId: string): SongExample | undefined =>
+		localPreviewSongs.find((s) => s.id === songId) ??
+		(Object.hasOwn(loadedSongsById, songId)
+			? loadedSongsById[songId]
+			: undefined);
 
 	const songsForInstrument = useMemo(() => {
 		const localSongs = localPreviewSongs
@@ -1174,411 +1097,320 @@ export function App() {
 		[instrumentView, localPreviewSongs],
 	);
 
-	const ensureSongLoaded = useCallback(
-		async (songId: string): Promise<SongExample> => {
-			const localMatch = localPreviewSongs.find((s) => s.id === songId);
-			if (localMatch)
-				return scaleSongExampleSpeed(localMatch, songPlaybackSpeed);
-			const cached = Object.hasOwn(loadedSongsById, songId)
-				? loadedSongsById[songId]
-				: undefined;
-			if (cached) return scaleSongExampleSpeed(cached, songPlaybackSpeed);
-			const loaded = await loadSongById(songId);
-			setLoadedSongsById((prev) =>
-				Object.hasOwn(prev, songId) ? prev : { ...prev, [songId]: loaded },
-			);
-			return scaleSongExampleSpeed(loaded, songPlaybackSpeed);
+	const ensureSongLoaded = async (songId: string): Promise<SongExample> => {
+		const cached = findBaseSong(songId);
+		if (cached) return scaleSongExampleSpeed(cached, songPlaybackSpeed);
+		const loaded = await loadSongById(songId);
+		setLoadedSongsById((prev) =>
+			Object.hasOwn(prev, songId) ? prev : { ...prev, [songId]: loaded },
+		);
+		return scaleSongExampleSpeed(loaded, songPlaybackSpeed);
+	};
+
+	const applySongStepHighlight = (
+		songAnalysis: KeyAnalysis,
+		step: SongChordStep,
+		subBarChord?: SongSubBarChord,
+	) => {
+		const effectiveSymbol = subBarChord?.chordSymbol ?? step.chordSymbol;
+		const effectiveRoman = subBarChord?.roman ?? step.roman;
+		const effectiveQuality = subBarChord?.quality ?? step.quality;
+		const effectiveKind = subBarChord?.guitarKind ?? step.guitarKind;
+		const effectiveNotes = subBarChord?.chordNotes ?? step.chordNotes;
+		const effectiveDegree = subBarChord?.circleDegree ?? step.circleDegree;
+		const effectiveSlotIndex =
+			subBarChord?.circleSlotIndex ?? step.circleSlotIndex;
+
+		const candidateChord = songAnalysis.chords[effectiveDegree - 1] ?? null;
+		const candidateRootPc = tryNoteToPitchClass(
+			candidateChord?.triadNotes[0] ?? "",
+		);
+		const effectiveRootPc = tryNoteToPitchClass(effectiveNotes[0] ?? "");
+		const isDiatonicCardMatch =
+			candidateChord !== null &&
+			candidateChord.quality === effectiveQuality &&
+			(effectiveSlotIndex === undefined ||
+				candidateChord.circleIndex === effectiveSlotIndex) &&
+			candidateRootPc !== null &&
+			candidateRootPc === effectiveRootPc;
+
+		const wheelHighlight: WheelChordHighlight | null = isDiatonicCardMatch
+			? candidateChord
+			: candidateChord && effectiveSlotIndex !== undefined
+				? {
+						circleIndex: effectiveSlotIndex,
+						quality: effectiveQuality,
+						roman: effectiveRoman,
+						symbol: effectiveSymbol,
+					}
+				: candidateChord;
+
+		setAuditionOverride({
+			id: isDiatonicCardMatch ? getChordCardId(candidateChord) : step.id,
+			label: `${effectiveSymbol} (${effectiveRoman})`,
+			quality: effectiveQuality,
+			guitarKind: effectiveKind,
+			midi: step.displayMidi,
+			notes: effectiveNotes,
+			diatonicChord: null,
+			wheelHighlight,
+		});
+	};
+
+	const buildSongPlaybackPlan = (
+		song: SongExample,
+		handFilter: PianoHandFilter,
+	) => {
+		const basePlan = flattenSongPlaybackSteps(song);
+		if (handFilter === "both" || !song.instruments.includes("piano")) {
+			return basePlan;
+		}
+		const songAnalysis = analyzeSongKey(song);
+		return {
+			...basePlan,
+			events: filterFlattenedStepsByHand(
+				basePlan.events,
+				handFilter,
+				songAnalysis.accidentalsCount < 0,
+			),
+		};
+	};
+
+	const resolveActiveSongById = (songId: string): SongExample | null => {
+		const baseSong = findBaseSong(songId);
+		return baseSong ? scaleSongExampleSpeed(baseSong, songPlaybackSpeed) : null;
+	};
+
+	const syncSongStateAtTime = (
+		song: SongExample,
+		timeMs: number,
+		songAnalysis: KeyAnalysis,
+		plan = buildSongPlaybackPlan(song, pianoHandFilter),
+	) => {
+		const clampedMs = Math.max(0, Math.min(timeMs, plan.totalDurationMs));
+		const { event } = findPlaybackEventAtTime(plan.events, clampedMs);
+		songPositionMsRef.current = clampedMs;
+		lastUiProgressMsRef.current = clampedMs;
+		setSongPlayback((prev) => ({
+			...prev,
+			positionMs: clampedMs,
+			...(event
+				? {
+						stepIndex: event.chordStepIndex,
+						noteLabel: event.noteLabel,
+						event,
+					}
+				: {}),
+		}));
+		if (event) {
+			applySongStepHighlight(songAnalysis, event.chordStep, event.subBarChord);
+		}
+		return clampedMs;
+	};
+
+	const prepareSongContext = (song: SongExample, isPlaying: boolean) => {
+		if (isPlaying) {
+			setDroneActive(false);
+		}
+		cancelActivePlaybackEngine();
+		clearTransientSequences();
+		setSelectedVoicingByInstrument({});
+		setSongPlayback((prev) => ({
+			...prev,
+			playingId: isPlaying ? song.id : null,
+			cuedId: song.id,
+		}));
+		setSelectedSlot(song.keySlot);
+		setMode(song.keyMode);
+	};
+
+	const startSongPlaybackFrom = (
+		song: SongExample,
+		startMs: number,
+		overrides?: {
+			loopRange?: SongLoopRange | null;
+			handFilter?: PianoHandFilter;
 		},
-		[localPreviewSongs, loadedSongsById, songPlaybackSpeed],
-	);
+	) => {
+		prepareSongContext(song, true);
 
-	const applySongStepHighlight = useCallback(
-		(
-			songAnalysis: KeyAnalysis,
-			step: SongChordStep,
-			subBarChord?: SongSubBarChord,
-		) => {
-			const effectiveSymbol = subBarChord?.chordSymbol ?? step.chordSymbol;
-			const effectiveRoman = subBarChord?.roman ?? step.roman;
-			const effectiveQuality = subBarChord?.quality ?? step.quality;
-			const effectiveKind = subBarChord?.guitarKind ?? step.guitarKind;
-			const effectiveNotes = subBarChord?.chordNotes ?? step.chordNotes;
-			const effectiveDegree = subBarChord?.circleDegree ?? step.circleDegree;
-			const effectiveSlotIndex =
-				subBarChord?.circleSlotIndex ?? step.circleSlotIndex;
+		const effectiveLoopRange =
+			overrides && "loopRange" in overrides
+				? (overrides.loopRange ?? null)
+				: songLoopRange;
+		const effectiveHandFilter = overrides?.handFilter ?? pianoHandFilter;
 
-			const candidateChord = songAnalysis.chords[effectiveDegree - 1] ?? null;
-			const candidateRootPc = tryNoteToPitchClass(
-				candidateChord?.triadNotes[0] ?? "",
-			);
-			const effectiveRootPc = tryNoteToPitchClass(effectiveNotes[0] ?? "");
-			const isDiatonicCardMatch =
-				candidateChord !== null &&
-				candidateChord.quality === effectiveQuality &&
-				(effectiveSlotIndex === undefined ||
-					candidateChord.circleIndex === effectiveSlotIndex) &&
-				candidateRootPc !== null &&
-				candidateRootPc === effectiveRootPc;
+		const songAnalysis = analyzeSongKey(song);
+		const plan = buildSongPlaybackPlan(song, effectiveHandFilter);
+		const loopBounds = effectiveLoopRange
+			? getSongLoopBoundsMs(song, effectiveLoopRange)
+			: null;
+		const offsetMs = clampPosToLoop(
+			startMs,
+			loopBounds,
+			startMs >= plan.totalDurationMs - 25 ? 0 : Math.max(0, startMs),
+		);
 
-			const wheelHighlight: WheelChordHighlight | null = isDiatonicCardMatch
-				? candidateChord
-				: candidateChord && effectiveSlotIndex !== undefined
-					? {
-							circleIndex: effectiveSlotIndex,
-							quality: effectiveQuality,
-							roman: effectiveRoman,
-							symbol: effectiveSymbol,
-						}
-					: candidateChord;
+		syncSongStateAtTime(song, offsetMs, songAnalysis, plan);
 
-			setAuditionOverride({
-				id: isDiatonicCardMatch ? getChordCardId(candidateChord) : step.id,
-				label: `${effectiveSymbol} (${effectiveRoman})`,
-				quality: effectiveQuality,
-				guitarKind: effectiveKind,
-				midi: step.displayMidi,
-				notes: effectiveNotes,
-				diatonicChord: null,
-				wheelHighlight,
-			});
-		},
-		[],
-	);
-
-	const buildSongPlaybackPlan = useCallback(
-		(song: SongExample, handFilter: PianoHandFilter) => {
-			const basePlan = flattenSongPlaybackSteps(song);
-			if (handFilter === "both" || !song.instruments.includes("piano")) {
-				return basePlan;
-			}
-			const songAnalysis = analyzeSongKey(song);
-			return {
-				...basePlan,
-				events: filterFlattenedStepsByHand(
-					basePlan.events,
-					handFilter,
-					songAnalysis.accidentalsCount < 0,
-				),
-			};
-		},
-		[analyzeSongKey],
-	);
-
-	const resolveActiveSongById = useCallback(
-		(songId: string): SongExample | null => {
-			const baseSong =
-				localPreviewSongs.find((s) => s.id === songId) ??
-				(Object.hasOwn(loadedSongsById, songId)
-					? loadedSongsById[songId]
-					: undefined);
-			return baseSong
-				? scaleSongExampleSpeed(baseSong, songPlaybackSpeed)
-				: null;
-		},
-		[localPreviewSongs, loadedSongsById, songPlaybackSpeed],
-	);
-
-	const syncSongStateAtTime = useCallback(
-		(
-			song: SongExample,
-			timeMs: number,
-			songAnalysis: KeyAnalysis,
-			plan = buildSongPlaybackPlan(song, pianoHandFilter),
-		) => {
-			const clampedMs = Math.max(0, Math.min(timeMs, plan.totalDurationMs));
-			const { event } = findPlaybackEventAtTime(plan.events, clampedMs);
-			songPositionMsRef.current = clampedMs;
-			lastUiProgressMsRef.current = clampedMs;
-			setSongPlayback((prev) => ({
-				...prev,
-				positionMs: clampedMs,
-				...(event
-					? {
-							stepIndex: event.chordStepIndex,
-							noteLabel: event.noteLabel,
-							event,
-						}
-					: {}),
-			}));
-			if (event) {
-				applySongStepHighlight(
-					songAnalysis,
-					event.chordStep,
-					event.subBarChord,
-				);
-			}
-			return clampedMs;
-		},
-		[applySongStepHighlight, buildSongPlaybackPlan, pianoHandFilter],
-	);
-
-	const prepareSongContext = useCallback(
-		(song: SongExample, isPlaying: boolean) => {
-			if (isPlaying) {
-				setDroneActive(false);
-			}
-			cancelActivePlaybackEngine();
-			clearTransientSequences();
-			setSelectedVoicingByInstrument({});
-			setSongPlayback((prev) => ({
-				...prev,
-				playingId: isPlaying ? song.id : null,
-				cuedId: song.id,
-			}));
-			setSelectedSlot(song.keySlot);
-			setMode(song.keyMode);
-		},
-		[cancelActivePlaybackEngine, clearTransientSequences],
-	);
-
-	const startSongPlaybackFrom = useCallback(
-		(
-			song: SongExample,
-			startMs: number,
-			overrides?: {
-				loopRange?: SongLoopRange | null;
-				handFilter?: PianoHandFilter;
+		cancelSequenceRef.current = playTimedSequence(plan.events, {
+			preset: soundPreset,
+			arpeggiate: false,
+			totalDurationMs: plan.totalDurationMs,
+			startOffsetMs: offsetMs,
+			loopRange: loopBounds ?? undefined,
+			onStep: (idx) => {
+				const ev = plan.events[idx];
+				if (!ev) return;
+				setSongPlayback((prev) => ({
+					...prev,
+					stepIndex: ev.chordStepIndex,
+					noteLabel: ev.noteLabel,
+					event: ev,
+				}));
+				applySongStepHighlight(songAnalysis, ev.chordStep, ev.subBarChord);
 			},
-		) => {
-			prepareSongContext(song, true);
-
-			const effectiveLoopRange =
-				overrides && "loopRange" in overrides
-					? (overrides.loopRange ?? null)
-					: songLoopRange;
-			const effectiveHandFilter = overrides?.handFilter ?? pianoHandFilter;
-
-			const songAnalysis = analyzeSongKey(song);
-			const plan = buildSongPlaybackPlan(song, effectiveHandFilter);
-			const loopBounds = effectiveLoopRange
-				? getSongLoopBoundsMs(song, effectiveLoopRange)
-				: null;
-			const offsetMs = loopBounds
-				? startMs >= loopBounds.startMs && startMs < loopBounds.endMs
-					? startMs
-					: loopBounds.startMs
-				: startMs >= plan.totalDurationMs - 25
-					? 0
-					: Math.max(0, startMs);
-
-			syncSongStateAtTime(song, offsetMs, songAnalysis, plan);
-
-			cancelSequenceRef.current = playTimedSequence(plan.events, {
-				preset: soundPreset,
-				arpeggiate: false,
-				totalDurationMs: plan.totalDurationMs,
-				startOffsetMs: offsetMs,
-				loopRange: loopBounds ?? undefined,
-				onStep: (idx) => {
-					const ev = plan.events[idx];
-					if (!ev) return;
-					setSongPlayback((prev) => ({
-						...prev,
-						stepIndex: ev.chordStepIndex,
-						noteLabel: ev.noteLabel,
-						event: ev,
-					}));
-					applySongStepHighlight(songAnalysis, ev.chordStep, ev.subBarChord);
-				},
-				onProgress: (elapsedMs) => {
-					if (
-						Math.abs(elapsedMs - lastUiProgressMsRef.current) >= 40 ||
-						elapsedMs >= plan.totalDurationMs
-					) {
-						updateSongPosition(elapsedMs);
-					}
-				},
-				onDone: () => {
-					cancelSequenceRef.current = null;
-					resetSongPlaybackState();
-					setAuditionOverride(null);
-				},
-			});
-		},
-		[
-			prepareSongContext,
-			songLoopRange,
-			pianoHandFilter,
-			analyzeSongKey,
-			buildSongPlaybackPlan,
-			syncSongStateAtTime,
-			soundPreset,
-			applySongStepHighlight,
-			updateSongPosition,
-			resetSongPlaybackState,
-		],
-	);
-
-	const handleTogglePlaySong = useCallback(
-		(song: SongExample) => {
-			const requestId = ++songPlayRequestIdRef.current;
-			if (playingSongId === song.id) {
-				cancelActivePlaybackEngine();
-				setSongPlayback((prev) => ({ ...prev, playingId: null }));
-				return;
-			}
-			const resumePos = cuedSongId === song.id ? songPositionMsRef.current : 0;
-			const launch = async () => {
-				try {
-					const ready =
-						song.steps.length > 0 ? song : await ensureSongLoaded(song.id);
-					if (songPlayRequestIdRef.current !== requestId) return;
-					startSongPlaybackFrom(ready, resumePos);
-				} catch (err) {
-					if (songPlayRequestIdRef.current === requestId) {
-						setMusicXmlImportError(
-							err instanceof Error ? err.message : "Failed to load song.",
-						);
-					}
+			onProgress: (elapsedMs) => {
+				if (
+					Math.abs(elapsedMs - lastUiProgressMsRef.current) >= 40 ||
+					elapsedMs >= plan.totalDurationMs
+				) {
+					updateSongPosition(elapsedMs);
 				}
-			};
-			void launch();
-		},
-		[
-			playingSongId,
-			cuedSongId,
-			cancelActivePlaybackEngine,
-			ensureSongLoaded,
-			startSongPlaybackFrom,
-		],
-	);
+			},
+			onDone: () => {
+				cancelSequenceRef.current = null;
+				resetSongPlaybackState();
+				setAuditionOverride(null);
+			},
+		});
+	};
 
-	const handleStopSong = useCallback(() => {
+	const handleTogglePlaySong = (song: SongExample) => {
+		const requestId = ++songPlayRequestIdRef.current;
+		if (playingSongId === song.id) {
+			cancelActivePlaybackEngine();
+			setSongPlayback((prev) => ({ ...prev, playingId: null }));
+			return;
+		}
+		const resumePos = cuedSongId === song.id ? songPositionMsRef.current : 0;
+		const launch = async () => {
+			try {
+				const ready =
+					song.steps.length > 0 ? song : await ensureSongLoaded(song.id);
+				if (songPlayRequestIdRef.current !== requestId) return;
+				startSongPlaybackFrom(ready, resumePos);
+			} catch (err) {
+				if (songPlayRequestIdRef.current === requestId) {
+					setMusicXmlImportError(
+						err instanceof Error ? err.message : "Failed to load song.",
+					);
+				}
+			}
+		};
+		void launch();
+	};
+
+	const handleStopSong = () => {
 		stopActiveSequence();
 		setAuditionOverride(null);
-	}, [stopActiveSequence]);
+	};
 
-	const handleBeginScrubSong = useCallback(
-		(song: SongExample) => {
-			prepareSongContext(song, false);
-		},
-		[prepareSongContext],
-	);
+	const handleBeginScrubSong = (song: SongExample) => {
+		prepareSongContext(song, false);
+	};
 
-	const handleSeekSong = useCallback(
-		(song: SongExample, timeMs: number, resumePlayback = false) => {
-			if (song.steps.length === 0) return;
-			if (resumePlayback) {
-				startSongPlaybackFrom(song, timeMs);
-				return;
-			}
-			prepareSongContext(song, false);
-			syncSongStateAtTime(song, timeMs, analyzeSongKey(song));
-		},
-		[
-			startSongPlaybackFrom,
-			prepareSongContext,
-			analyzeSongKey,
-			syncSongStateAtTime,
-		],
-	);
+	const handleSeekSong = (
+		song: SongExample,
+		timeMs: number,
+		resumePlayback = false,
+	) => {
+		if (song.steps.length === 0) return;
+		if (resumePlayback) {
+			startSongPlaybackFrom(song, timeMs);
+			return;
+		}
+		prepareSongContext(song, false);
+		syncSongStateAtTime(song, timeMs, analyzeSongKey(song));
+	};
 
-	const playSongStepAudition = useCallback(
-		(song: SongExample, step: SongChordStep) => {
-			const songAnalysis = analyzeSongKey(song);
-			playInstrumentChord(
-				step.chordNotes,
-				step.guitarKind,
-				step.displayMidi,
-				songAnalysis.accidentalsCount < 0,
-			);
-			return songAnalysis;
-		},
-		[analyzeSongKey, playInstrumentChord],
-	);
+	const playSongStepAudition = (song: SongExample, step: SongChordStep) => {
+		const songAnalysis = analyzeSongKey(song);
+		playInstrumentChord(
+			step.chordNotes,
+			step.guitarKind,
+			step.displayMidi,
+			songAnalysis.accidentalsCount < 0,
+		);
+		return songAnalysis;
+	};
 
-	const handleSkipSongBar = useCallback(
-		(song: SongExample, deltaBars: number) => {
-			if (song.steps.length === 0) return;
-			const barStarts = getSongBarStartTimes(song);
-			const isSameCuedSong =
-				cuedSongId === song.id || playingSongId === song.id;
-			const currentIdx = isSameCuedSong
-				? (activeSongStepIndex ?? 0)
-				: Math.max(
-						0,
-						song.steps.findIndex((s) => s.id === selectedSongPreviewId),
-					);
+	const handleSkipSongBar = (song: SongExample, deltaBars: number) => {
+		if (song.steps.length === 0) return;
+		const barStarts = getSongBarStartTimes(song);
+		const isSameCuedSong = cuedSongId === song.id || playingSongId === song.id;
+		const currentIdx = isSameCuedSong
+			? (activeSongStepIndex ?? 0)
+			: Math.max(
+					0,
+					song.steps.findIndex((s) => s.id === selectedSongPreviewId),
+				);
 
-			// Standard transport behavior: skipping back mid-bar restarts the current bar first
-			let targetIdx = currentIdx + deltaBars;
-			if (
-				deltaBars < 0 &&
-				playingSongId === song.id &&
-				songPositionMsRef.current - (barStarts[currentIdx] ?? 0) > 700
-			) {
-				targetIdx = currentIdx;
-			}
-			targetIdx = Math.max(0, Math.min(song.steps.length - 1, targetIdx));
-			const targetMs = barStarts[targetIdx] ?? 0;
+		// Standard transport behavior: skipping back mid-bar restarts the current bar first
+		let targetIdx = currentIdx + deltaBars;
+		if (
+			deltaBars < 0 &&
+			playingSongId === song.id &&
+			songPositionMsRef.current - (barStarts[currentIdx] ?? 0) > 700
+		) {
+			targetIdx = currentIdx;
+		}
+		targetIdx = Math.max(0, Math.min(song.steps.length - 1, targetIdx));
+		const targetMs = barStarts[targetIdx] ?? 0;
 
-			if (playingSongId === song.id) {
-				startSongPlaybackFrom(song, targetMs);
-				return;
-			}
+		if (playingSongId === song.id) {
+			startSongPlaybackFrom(song, targetMs);
+			return;
+		}
 
-			handleSeekSong(song, targetMs, false);
-			const step = song.steps[targetIdx];
-			if (step) {
-				playSongStepAudition(song, step);
-			}
-		},
-		[
-			cuedSongId,
-			playingSongId,
-			activeSongStepIndex,
-			selectedSongPreviewId,
-			startSongPlaybackFrom,
-			handleSeekSong,
-			playSongStepAudition,
-		],
-	);
+		handleSeekSong(song, targetMs, false);
+		const step = song.steps[targetIdx];
+		if (step) {
+			playSongStepAudition(song, step);
+		}
+	};
 
-	const handlePlayFromSongBar = useCallback(
-		(song: SongExample, stepIndex: number) => {
+	const handlePlayFromSongBar = (song: SongExample, stepIndex: number) => {
+		const barStarts = getSongBarStartTimes(song);
+		startSongPlaybackFrom(song, barStarts[stepIndex] ?? 0);
+	};
+
+	const handleSelectSongChordStep = (song: SongExample, stepIndex: number) => {
+		const step = song.steps[stepIndex];
+		if (!step) return;
+
+		if (playingSongId === song.id || cuedSongId === song.id) {
 			const barStarts = getSongBarStartTimes(song);
 			const targetMs = barStarts[stepIndex] ?? 0;
-			startSongPlaybackFrom(song, targetMs);
-		},
-		[startSongPlaybackFrom],
-	);
-
-	const handleSelectSongChordStep = useCallback(
-		(song: SongExample, stepIndex: number) => {
-			const step = song.steps[stepIndex];
-			if (!step) return;
-
-			if (playingSongId === song.id || cuedSongId === song.id) {
-				const barStarts = getSongBarStartTimes(song);
-				const targetMs = barStarts[stepIndex] ?? 0;
-				const shouldPlay = playingSongId === song.id;
-				handleSeekSong(song, targetMs, shouldPlay);
-				if (!shouldPlay) {
-					playSongStepAudition(song, step);
-				}
-				return;
+			const shouldPlay = playingSongId === song.id;
+			handleSeekSong(song, targetMs, shouldPlay);
+			if (!shouldPlay) {
+				playSongStepAudition(song, step);
 			}
+			return;
+		}
 
-			stopActiveSequence();
-			setSelectedSongPreviewId(step.id);
-			setSelectedVoicingByInstrument({});
-			setSelectedSlot(song.keySlot);
-			setMode(song.keyMode);
+		stopActiveSequence();
+		setSelectedSongPreviewId(step.id);
+		setSelectedVoicingByInstrument({});
+		setSelectedSlot(song.keySlot);
+		setMode(song.keyMode);
 
-			const songAnalysis = playSongStepAudition(song, step);
-			applySongStepHighlight(songAnalysis, step);
-		},
-		[
-			playingSongId,
-			cuedSongId,
-			handleSeekSong,
-			playSongStepAudition,
-			stopActiveSequence,
-			applySongStepHighlight,
-		],
-	);
+		const songAnalysis = playSongStepAudition(song, step);
+		applySongStepHighlight(songAnalysis, step);
+	};
 
-	const resetSongContext = useCallback(() => {
+	const resetSongContext = () => {
 		if (playingSongId || cuedSongId) {
 			stopActiveSequence();
 			setAuditionOverride(null);
@@ -1586,114 +1418,89 @@ export function App() {
 		setSelectedSongPreviewId(null);
 		setSongLoopRange(null);
 		setPianoHandFilter("both");
-	}, [playingSongId, cuedSongId, stopActiveSequence]);
+	};
 
-	const handleSetSongLoopRange = useCallback(
-		(song: SongExample, nextRange: SongLoopRange | null) => {
-			const clamped = nextRange ? clampSongLoopRange(song, nextRange) : null;
-			setSongLoopRange(clamped);
+	const handleSetSongLoopRange = (
+		song: SongExample,
+		nextRange: SongLoopRange | null,
+	) => {
+		const clamped = nextRange ? clampSongLoopRange(song, nextRange) : null;
+		setSongLoopRange(clamped);
 
-			const bounds = clamped ? getSongLoopBoundsMs(song, clamped) : null;
-			if (playingSongId === song.id) {
-				const curPos = songPositionMsRef.current;
-				const nextStartMs = bounds
-					? curPos >= bounds.startMs && curPos < bounds.endMs
-						? curPos
-						: bounds.startMs
-					: curPos;
-				startSongPlaybackFrom(song, nextStartMs, { loopRange: clamped });
-			} else if (cuedSongId === song.id && bounds) {
-				const curPos = songPositionMsRef.current;
-				if (curPos < bounds.startMs || curPos >= bounds.endMs) {
-					syncSongStateAtTime(song, bounds.startMs, analyzeSongKey(song));
-				}
-			}
-		},
-		[
-			playingSongId,
-			cuedSongId,
-			startSongPlaybackFrom,
-			syncSongStateAtTime,
-			analyzeSongKey,
-		],
-	);
-
-	const handleToggleSongLoop = useCallback(
-		(song: SongExample, defaultRange: SongLoopRange) => {
-			if (songLoopRange) {
-				handleSetSongLoopRange(song, null);
-			} else {
-				handleSetSongLoopRange(song, defaultRange);
-			}
-		},
-		[songLoopRange, handleSetSongLoopRange],
-	);
-
-	const handleLoopSongSection = useCallback(
-		(song: SongExample, section: SongSectionGuide) => {
-			const clamped = clampSongLoopRange(song, {
-				startStepIndex: section.startStepIndex,
-				endStepIndex: section.endStepIndex,
+		const bounds = clamped ? getSongLoopBoundsMs(song, clamped) : null;
+		const curPos = songPositionMsRef.current;
+		if (playingSongId === song.id) {
+			startSongPlaybackFrom(song, clampPosToLoop(curPos, bounds, curPos), {
+				loopRange: clamped,
 			});
-			setSongLoopRange(clamped);
-			const barStarts = getSongBarStartTimes(song);
-			const targetMs =
-				barStarts[clamped?.startStepIndex ?? section.startStepIndex] ?? 0;
-			startSongPlaybackFrom(song, targetMs, { loopRange: clamped });
-		},
-		[startSongPlaybackFrom],
-	);
-
-	const handleChangePianoHandFilter = useCallback(
-		(nextFilter: PianoHandFilter) => {
-			setPianoHandFilter(nextFilter);
-			const activeId = playingSongId ?? cuedSongId;
-			if (!activeId) return;
-			const readySong = resolveActiveSongById(activeId);
-			if (!readySong || readySong.steps.length === 0) return;
-
-			if (playingSongId === activeId) {
-				startSongPlaybackFrom(readySong, songPositionMsRef.current, {
-					handFilter: nextFilter,
-				});
-			} else {
-				syncSongStateAtTime(
-					readySong,
-					songPositionMsRef.current,
-					analyzeSongKey(readySong),
-					buildSongPlaybackPlan(readySong, nextFilter),
-				);
+		} else if (cuedSongId === song.id && bounds) {
+			if (curPos < bounds.startMs || curPos >= bounds.endMs) {
+				syncSongStateAtTime(song, bounds.startMs, analyzeSongKey(song));
 			}
-		},
-		[
-			playingSongId,
-			cuedSongId,
-			resolveActiveSongById,
-			startSongPlaybackFrom,
-			syncSongStateAtTime,
-			analyzeSongKey,
-			buildSongPlaybackPlan,
-		],
-	);
+		}
+	};
 
-	const handleSelectInstrumentTab = useCallback(
-		(nextTab: InstrumentTab, anchorEl?: HTMLElement | null) => {
-			if (nextTab === instrumentView) return;
-			if (typeof window !== "undefined" && anchorEl) {
-				const target =
-					anchorEl.closest<HTMLElement>(
-						".songs-instrument-bar, #section-music-teacher, #section-instruments",
-					) ?? anchorEl;
-				pendingInstrumentAnchorRef.current = {
-					element: target,
-					top: target.getBoundingClientRect().top,
-				};
-			}
-			resetSongContext();
-			setInstrumentView(nextTab);
-		},
-		[instrumentView, resetSongContext],
-	);
+	const handleToggleSongLoop = (
+		song: SongExample,
+		defaultRange: SongLoopRange,
+	) => {
+		handleSetSongLoopRange(song, songLoopRange ? null : defaultRange);
+	};
+
+	const handleLoopSongSection = (
+		song: SongExample,
+		section: SongSectionGuide,
+	) => {
+		const clamped = clampSongLoopRange(song, {
+			startStepIndex: section.startStepIndex,
+			endStepIndex: section.endStepIndex,
+		});
+		setSongLoopRange(clamped);
+		const barStarts = getSongBarStartTimes(song);
+		const targetMs =
+			barStarts[clamped?.startStepIndex ?? section.startStepIndex] ?? 0;
+		startSongPlaybackFrom(song, targetMs, { loopRange: clamped });
+	};
+
+	const handleChangePianoHandFilter = (nextFilter: PianoHandFilter) => {
+		setPianoHandFilter(nextFilter);
+		const activeId = playingSongId ?? cuedSongId;
+		if (!activeId) return;
+		const readySong = resolveActiveSongById(activeId);
+		if (!readySong || readySong.steps.length === 0) return;
+
+		if (playingSongId === activeId) {
+			startSongPlaybackFrom(readySong, songPositionMsRef.current, {
+				handFilter: nextFilter,
+			});
+		} else {
+			syncSongStateAtTime(
+				readySong,
+				songPositionMsRef.current,
+				analyzeSongKey(readySong),
+				buildSongPlaybackPlan(readySong, nextFilter),
+			);
+		}
+	};
+
+	const handleSelectInstrumentTab = (
+		nextTab: InstrumentTab,
+		anchorEl?: HTMLElement | null,
+	) => {
+		if (nextTab === instrumentView) return;
+		if (typeof window !== "undefined" && anchorEl) {
+			const target =
+				anchorEl.closest<HTMLElement>(
+					".songs-instrument-bar, #section-music-teacher, #section-instruments",
+				) ?? anchorEl;
+			pendingInstrumentAnchorRef.current = {
+				element: target,
+				top: target.getBoundingClientRect().top,
+			};
+		}
+		resetSongContext();
+		setInstrumentView(nextTab);
+	};
 
 	useIsomorphicLayoutEffect(() => {
 		const anchor = pendingInstrumentAnchorRef.current;
@@ -1748,233 +1555,186 @@ export function App() {
 		};
 	}, [selectedSongId, loadedSongsById, localPreviewSongs]);
 
-	const handleSelectSong = useCallback(
-		(nextSongId: string) => {
-			resetSongContext();
-			setSelectedSongByInstrument((prev) => ({
-				...prev,
-				[instrumentView]: nextSongId,
-			}));
-		},
-		[resetSongContext, instrumentView],
-	);
+	const handleSelectSong = (nextSongId: string) => {
+		resetSongContext();
+		setSelectedSongByInstrument((prev) => ({
+			...prev,
+			[instrumentView]: nextSongId,
+		}));
+	};
 
-	const applyLocalPreviewSong = useCallback(
-		(
-			songDoc: Parameters<typeof hydrateSong>[0],
-			targetInstrument: InstrumentTab,
-		) => {
-			const hydrated: SongExample = {
-				...hydrateSong(songDoc),
-				isLocalPreview: true,
-			};
-			resetSongContext();
-			setLocalPreviewSongs((prev) => [
-				hydrated,
-				...prev.filter((s) => s.id !== hydrated.id),
-			]);
-			setInstrumentView(targetInstrument);
-			setSelectedSongByInstrument((prev) => ({
-				...prev,
-				[targetInstrument]: hydrated.id,
-			}));
-			setCollapsedSections((prev) => ({
-				...prev,
-				"section-music-teacher": false,
-			}));
-		},
-		[resetSongContext],
-	);
+	const applyLocalPreviewSong = (
+		songDoc: Parameters<typeof hydrateSong>[0],
+		targetInstrument: InstrumentTab,
+	) => {
+		const hydrated: SongExample = {
+			...hydrateSong(songDoc),
+			isLocalPreview: true,
+		};
+		resetSongContext();
+		setLocalPreviewSongs((prev) => [
+			hydrated,
+			...prev.filter((s) => s.id !== hydrated.id),
+		]);
+		setInstrumentView(targetInstrument);
+		setSelectedSongByInstrument((prev) => ({
+			...prev,
+			[targetInstrument]: hydrated.id,
+		}));
+		setCollapsedSections((prev) => ({
+			...prev,
+			"section-music-teacher": false,
+		}));
+	};
 
-	const runImportTask = useCallback(
-		async (fallbackMsg: string, task: (requestId: number) => Promise<void>) => {
-			const requestId = ++importRequestIdRef.current;
-			setIsImportingMusicXml(true);
-			setMusicXmlImportError(null);
-			try {
-				await task(requestId);
-			} catch (err) {
-				if (importRequestIdRef.current === requestId) {
-					setMusicXmlImportError(
-						err instanceof Error ? err.message : fallbackMsg,
-					);
-				}
-			} finally {
-				if (importRequestIdRef.current === requestId) {
-					setIsImportingMusicXml(false);
-				}
-			}
-		},
-		[],
-	);
-
-	const handleImportMusicXmlFile = useCallback(
-		async (file: File) => {
-			const lowerName = file.name.toLowerCase();
-			if (
-				!lowerName.endsWith(".musicxml") &&
-				!lowerName.endsWith(".xml") &&
-				!lowerName.endsWith(".mxl")
-			) {
+	const runImportTask = async (
+		fallbackMsg: string,
+		task: (requestId: number) => Promise<void>,
+	) => {
+		const requestId = ++importRequestIdRef.current;
+		setIsImportingMusicXml(true);
+		setMusicXmlImportError(null);
+		try {
+			await task(requestId);
+		} catch (err) {
+			if (importRequestIdRef.current === requestId) {
 				setMusicXmlImportError(
-					`Unsupported file "${file.name}". Please select a .musicxml, .xml, or .mxl file.`,
+					err instanceof Error ? err.message : fallbackMsg,
 				);
-				return;
 			}
-			if (file.size > MAX_MUSICXML_FILE_BYTES) {
-				setMusicXmlImportError(
-					`File "${file.name}" exceeds the 10 MB browser preview limit.`,
-				);
-				return;
+		} finally {
+			if (importRequestIdRef.current === requestId) {
+				setIsImportingMusicXml(false);
 			}
-			await runImportTask(
-				"Failed to parse MusicXML file.",
-				async (requestId) => {
-					const bytes = new Uint8Array(await file.arrayBuffer());
-					const { compileMusicXml, parseMusicXmlDocument } =
-						await import("./musicxml");
-					const xmlRoot = await parseMusicXmlDocument(bytes);
-					if (importRequestIdRef.current !== requestId) return;
+		}
+	};
 
-					const slugBase = slugifyId(
-						file.name.replace(/\.(musicxml|xml|mxl)$/i, ""),
-						"musicxml",
-					);
-					const localId = `local-${slugBase}-${Date.now().toString(36)}`;
-					const { songDoc, selectedPart, availableParts } =
-						await compileMusicXml(xmlRoot, {
-							id: localId,
-							preferredInstrument: instrumentView,
-						});
-					if (importRequestIdRef.current !== requestId) return;
+	const handleImportMusicXmlFile = async (file: File) => {
+		const lowerName = file.name.toLowerCase();
+		if (
+			!lowerName.endsWith(".musicxml") &&
+			!lowerName.endsWith(".xml") &&
+			!lowerName.endsWith(".mxl")
+		) {
+			setMusicXmlImportError(
+				`Unsupported file "${file.name}". Please select a .musicxml, .xml, or .mxl file.`,
+			);
+			return;
+		}
+		if (file.size > MAX_MUSICXML_FILE_BYTES) {
+			setMusicXmlImportError(
+				`File "${file.name}" exceeds the 10 MB browser preview limit.`,
+			);
+			return;
+		}
+		await runImportTask("Failed to parse MusicXML file.", async (requestId) => {
+			const bytes = new Uint8Array(await file.arrayBuffer());
+			const { compileMusicXml, parseMusicXmlDocument } =
+				await import("./musicxml");
+			const xmlRoot = await parseMusicXmlDocument(bytes);
+			if (importRequestIdRef.current !== requestId) return;
 
-					const playableParts = availableParts.filter(
-						(p) => !p.isPercussion && p.noteCount > 0,
-					);
-					const pool =
-						playableParts.length > 0 ? playableParts : availableParts;
-					const targetInstrument = songDoc.instruments[0] ?? instrumentView;
-
-					applyLocalPreviewSong(songDoc, targetInstrument);
-
-					if (pool.length > 1) {
-						setPendingMusicXmlFile({
-							fileName: file.name,
-							xmlRoot,
-							title: songDoc.title,
-							parts: pool,
-							selectedPartId: selectedPart.partId,
-							instrument: targetInstrument,
-							localId,
-						});
-					} else {
-						setPendingMusicXmlFile(null);
-					}
+			const slugBase = slugifyId(
+				file.name.replace(/\.(musicxml|xml|mxl)$/i, ""),
+				"musicxml",
+			);
+			const localId = `local-${slugBase}-${Date.now().toString(36)}`;
+			const { songDoc, selectedPart, availableParts } = await compileMusicXml(
+				xmlRoot,
+				{
+					id: localId,
+					preferredInstrument: instrumentView,
 				},
 			);
-		},
-		[instrumentView, applyLocalPreviewSong, runImportTask],
-	);
+			if (importRequestIdRef.current !== requestId) return;
 
-	const handleConfirmPartChoice = useCallback(
-		async (partId: string, targetInstrument: InstrumentTab) => {
-			if (!pendingMusicXmlFile) return;
-			await runImportTask(
-				"Failed to load selected MusicXML part.",
-				async (requestId) => {
-					const { compileMusicXml } = await import("./musicxml");
-					const { songDoc } = await compileMusicXml(
-						pendingMusicXmlFile.xmlRoot,
-						{
-							id: pendingMusicXmlFile.localId,
-							partId,
-							instrument: targetInstrument,
-						},
-					);
-					if (importRequestIdRef.current !== requestId) return;
-
-					applyLocalPreviewSong(songDoc, targetInstrument);
-					setPendingMusicXmlFile((prev) =>
-						prev
-							? {
-									...prev,
-									selectedPartId: partId,
-									instrument: targetInstrument,
-								}
-							: null,
-					);
-				},
+			const playableParts = availableParts.filter(
+				(p) => !p.isPercussion && p.noteCount > 0,
 			);
-		},
-		[pendingMusicXmlFile, applyLocalPreviewSong, runImportTask],
-	);
+			const pool = playableParts.length > 0 ? playableParts : availableParts;
+			const targetInstrument = songDoc.instruments[0] ?? instrumentView;
 
-	const handleRemoveLocalPreview = useCallback(
-		(songId: string) => {
-			if (playingSongId === songId || cuedSongId === songId) {
-				stopActiveSequence();
-				setAuditionOverride(null);
-				setSongLoopRange(null);
-				setPianoHandFilter("both");
-			} else if (selectedSongByInstrument[instrumentView] === songId) {
-				setSongLoopRange(null);
-				setPianoHandFilter("both");
+			applyLocalPreviewSong(songDoc, targetInstrument);
+
+			if (pool.length > 1) {
+				setPendingMusicXmlFile({
+					fileName: file.name,
+					xmlRoot,
+					title: songDoc.title,
+					parts: pool,
+					selectedPartId: selectedPart.partId,
+					instrument: targetInstrument,
+					localId,
+				});
+			} else {
+				setPendingMusicXmlFile(null);
 			}
-			setLocalPreviewSongs((prev) => prev.filter((s) => s.id !== songId));
-			setPendingMusicXmlFile((prev) =>
-				prev?.localId === songId ? null : prev,
-			);
-		},
-		[
-			playingSongId,
-			cuedSongId,
-			selectedSongByInstrument,
-			instrumentView,
-			stopActiveSequence,
-		],
-	);
+		});
+	};
 
-	const handleChangePlaybackSpeed = useCallback(
-		(nextSpeed: number) => {
-			const clamped = clampPlaybackSpeed(nextSpeed);
-			if (Math.abs(clamped - songPlaybackSpeed) < 0.001) return;
-			const ratio = songPlaybackSpeed / clamped;
-			setSongPlaybackSpeed(clamped);
+	const handleConfirmPartChoice = async (
+		partId: string,
+		targetInstrument: InstrumentTab,
+	) => {
+		if (!pendingMusicXmlFile) return;
+		await runImportTask(
+			"Failed to load selected MusicXML part.",
+			async (requestId) => {
+				const { compileMusicXml } = await import("./musicxml");
+				const { songDoc } = await compileMusicXml(pendingMusicXmlFile.xmlRoot, {
+					id: pendingMusicXmlFile.localId,
+					partId,
+					instrument: targetInstrument,
+				});
+				if (importRequestIdRef.current !== requestId) return;
 
-			const activeId = playingSongId ?? cuedSongId;
-			if (!activeId) return;
-			const baseSong =
-				localPreviewSongs.find((s) => s.id === activeId) ??
-				(Object.hasOwn(loadedSongsById, activeId)
-					? loadedSongsById[activeId]
-					: undefined);
-			if (!baseSong) return;
-			const scaledSong = scaleSongExampleSpeed(baseSong, clamped);
-			const scaledPosMs = Math.max(0, songPositionMsRef.current * ratio);
-
-			if (playingSongId === activeId) {
-				startSongPlaybackFrom(scaledSong, scaledPosMs);
-			} else if (cuedSongId === activeId) {
-				syncSongStateAtTime(
-					scaledSong,
-					scaledPosMs,
-					analyzeSongKey(scaledSong),
+				applyLocalPreviewSong(songDoc, targetInstrument);
+				setPendingMusicXmlFile((prev) =>
+					prev
+						? {
+								...prev,
+								selectedPartId: partId,
+								instrument: targetInstrument,
+							}
+						: null,
 				);
-			}
-		},
-		[
-			songPlaybackSpeed,
-			playingSongId,
-			cuedSongId,
-			localPreviewSongs,
-			loadedSongsById,
-			startSongPlaybackFrom,
-			analyzeSongKey,
-			syncSongStateAtTime,
-		],
-	);
+			},
+		);
+	};
 
-	const handleFlipEnharmonic = useCallback(() => {
+	const handleRemoveLocalPreview = (songId: string) => {
+		if (
+			playingSongId === songId ||
+			cuedSongId === songId ||
+			selectedSongByInstrument[instrumentView] === songId
+		) {
+			resetSongContext();
+		}
+		setLocalPreviewSongs((prev) => prev.filter((s) => s.id !== songId));
+		setPendingMusicXmlFile((prev) => (prev?.localId === songId ? null : prev));
+	};
+
+	const handleChangePlaybackSpeed = (nextSpeed: number) => {
+		const clamped = clampPlaybackSpeed(nextSpeed);
+		if (Math.abs(clamped - songPlaybackSpeed) < 0.001) return;
+		const ratio = songPlaybackSpeed / clamped;
+		setSongPlaybackSpeed(clamped);
+
+		const activeId = playingSongId ?? cuedSongId;
+		if (!activeId) return;
+		const baseSong = findBaseSong(activeId);
+		if (!baseSong) return;
+		const scaledSong = scaleSongExampleSpeed(baseSong, clamped);
+		const scaledPosMs = Math.max(0, songPositionMsRef.current * ratio);
+
+		if (playingSongId === activeId) {
+			startSongPlaybackFrom(scaledSong, scaledPosMs);
+		} else if (cuedSongId === activeId) {
+			syncSongStateAtTime(scaledSong, scaledPosMs, analyzeSongKey(scaledSong));
+		}
+	};
+
+	const handleFlipEnharmonic = () => {
 		if (!analysis.enharmonicTwin) return;
 		const nextSide = analysis.enharmonicTwin.side;
 		setSlotOverrides((prev) => ({
@@ -1982,18 +1742,15 @@ export function App() {
 			[selectedSlot]: nextSide,
 		}));
 		setAuditionOverride(null);
-	}, [analysis.enharmonicTwin, selectedSlot]);
+	};
 
-	const handlePreferenceChange = useCallback(
-		(nextPref: AccidentalPreference) => {
-			setPreference(nextPref);
-			setSlotOverrides({});
-			setAuditionOverride(null);
-		},
-		[],
-	);
+	const handlePreferenceChange = (nextPref: AccidentalPreference) => {
+		setPreference(nextPref);
+		setSlotOverrides({});
+		setAuditionOverride(null);
+	};
 
-	const handleToggleMute = useCallback(() => {
+	const handleToggleMute = () => {
 		if (soundMode === "muted") {
 			setSoundMode(lastUnmutedSoundMode);
 		} else {
@@ -2002,20 +1759,17 @@ export function App() {
 			setLastUnmutedSoundMode(soundMode);
 			setSoundMode("muted");
 		}
-	}, [soundMode, lastUnmutedSoundMode, stopActiveSequence]);
+	};
 
-	const handleSelectSoundMode = useCallback(
-		(nextMode: "auto" | "pad" | "muted") => {
-			if (nextMode === "muted") {
-				stopActiveSequence();
-				setDroneActive(false);
-			} else {
-				setLastUnmutedSoundMode(nextMode);
-			}
-			setSoundMode(nextMode);
-		},
-		[stopActiveSequence],
-	);
+	const handleSelectSoundMode = (nextMode: SoundMode) => {
+		if (nextMode === "muted") {
+			stopActiveSequence();
+			setDroneActive(false);
+		} else {
+			setLastUnmutedSoundMode(nextMode);
+		}
+		setSoundMode(nextMode);
+	};
 
 	const handleToggleDrone = useCallback(() => {
 		if (droneActive) {
@@ -2028,7 +1782,7 @@ export function App() {
 		setDroneActive(true);
 	}, [droneActive, soundMode, lastUnmutedSoundMode]);
 
-	const handleCopyShareLink = useCallback(async () => {
+	const handleCopyShareLink = async () => {
 		if (typeof window === "undefined") return;
 		const shareUrl = buildExplicitShareUrl(window.location.href, {
 			selectedSlot,
@@ -2054,14 +1808,7 @@ export function App() {
 		} catch {
 			window.prompt("Copy studio link:", shareUrl);
 		}
-	}, [
-		selectedSlot,
-		mode,
-		preference,
-		slotOverrides,
-		instrumentView,
-		selectedProgressionId,
-	]);
+	};
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
@@ -2181,16 +1928,6 @@ export function App() {
 		activeScaleIndex !== null ||
 		activeProgressionId !== null ||
 		activeColorSeqId !== null;
-	const pendingPartChoice: PendingMusicXmlPartChoice | null =
-		pendingMusicXmlFile
-			? {
-					fileName: pendingMusicXmlFile.fileName,
-					title: pendingMusicXmlFile.title,
-					parts: pendingMusicXmlFile.parts,
-					selectedPartId: pendingMusicXmlFile.selectedPartId,
-					instrument: pendingMusicXmlFile.instrument,
-				}
-			: null;
 
 	return (
 		<div className="app-shell">
@@ -2960,7 +2697,7 @@ export function App() {
 						isCollapsed={isMusicTeacherCollapsed}
 						isImporting={isImportingMusicXml}
 						importError={musicXmlImportError}
-						pendingPartChoice={pendingPartChoice}
+						pendingPartChoice={pendingMusicXmlFile}
 						onToggleCollapse={() =>
 							toggleSectionCollapsed("section-music-teacher")
 						}

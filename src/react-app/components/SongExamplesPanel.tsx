@@ -78,17 +78,14 @@ type SongCardProps = Omit<
 	| "onSelectInstrument"
 > & {
 	song: SongExample;
-	cuedSongId: string | null;
-	songPositionMs: number;
-	playbackSpeed: number;
 };
 
 function SongCard({
 	song,
 	playingSongId,
-	cuedSongId,
-	songPositionMs,
-	playbackSpeed,
+	cuedSongId = null,
+	songPositionMs = 0,
+	playbackSpeed = 1,
 	activeChordStepIndex,
 	activeNoteLabel,
 	selectedPreviewStepId,
@@ -700,83 +697,63 @@ function SongCard({
 					</span>
 
 					<div className="song-loop-adjusters">
-						<span className="song-loop-bound-group">
-							<span className="song-loop-bound-label">A</span>
-							<button
-								type="button"
-								className="song-loop-step-btn"
-								aria-label="Move loop start earlier"
-								disabled={clampedLoop.startStepIndex <= 0}
-								onClick={() => {
-									setLoopAnchorIdx(null);
-									onSetLoopRange(song, {
-										startStepIndex: clampedLoop.startStepIndex - 1,
+						{(
+							[
+								{
+									tag: "A",
+									name: "start",
+									index: clampedLoop.startStepIndex,
+									decDisabled: clampedLoop.startStepIndex <= 0,
+									incDisabled:
+										clampedLoop.startStepIndex >= clampedLoop.endStepIndex,
+									nextRange: (delta: number) => ({
+										startStepIndex: clampedLoop.startStepIndex + delta,
 										endStepIndex: clampedLoop.endStepIndex,
-									});
-								}}
-							>
-								−
-							</button>
-							<span className="song-loop-bound-val">
-								B{clampedLoop.startStepIndex + 1}
-							</span>
-							<button
-								type="button"
-								className="song-loop-step-btn"
-								aria-label="Move loop start later"
-								disabled={
-									clampedLoop.startStepIndex >= clampedLoop.endStepIndex
-								}
-								onClick={() => {
-									setLoopAnchorIdx(null);
-									onSetLoopRange(song, {
-										startStepIndex: clampedLoop.startStepIndex + 1,
-										endStepIndex: clampedLoop.endStepIndex,
-									});
-								}}
-							>
-								+
-							</button>
-						</span>
-
-						<span className="song-loop-bound-group">
-							<span className="song-loop-bound-label">B</span>
-							<button
-								type="button"
-								className="song-loop-step-btn"
-								aria-label="Move loop end earlier"
-								disabled={
-									clampedLoop.endStepIndex <= clampedLoop.startStepIndex
-								}
-								onClick={() => {
-									setLoopAnchorIdx(null);
-									onSetLoopRange(song, {
+									}),
+								},
+								{
+									tag: "B",
+									name: "end",
+									index: clampedLoop.endStepIndex,
+									decDisabled:
+										clampedLoop.endStepIndex <= clampedLoop.startStepIndex,
+									incDisabled: clampedLoop.endStepIndex >= totalBars - 1,
+									nextRange: (delta: number) => ({
 										startStepIndex: clampedLoop.startStepIndex,
-										endStepIndex: clampedLoop.endStepIndex - 1,
-									});
-								}}
-							>
-								−
-							</button>
-							<span className="song-loop-bound-val">
-								B{clampedLoop.endStepIndex + 1}
+										endStepIndex: clampedLoop.endStepIndex + delta,
+									}),
+								},
+							] as const
+						).map((bound) => (
+							<span key={bound.tag} className="song-loop-bound-group">
+								<span className="song-loop-bound-label">{bound.tag}</span>
+								<button
+									type="button"
+									className="song-loop-step-btn"
+									aria-label={`Move loop ${bound.name} earlier`}
+									disabled={bound.decDisabled}
+									onClick={() => {
+										setLoopAnchorIdx(null);
+										onSetLoopRange(song, bound.nextRange(-1));
+									}}
+								>
+									−
+								</button>
+								<span className="song-loop-bound-val">B{bound.index + 1}</span>
+								<button
+									type="button"
+									className="song-loop-step-btn"
+									aria-label={`Move loop ${bound.name} later`}
+									disabled={bound.incDisabled}
+									onClick={() => {
+										setLoopAnchorIdx(null);
+										onSetLoopRange(song, bound.nextRange(1));
+									}}
+								>
+									+
+								</button>
 							</span>
-							<button
-								type="button"
-								className="song-loop-step-btn"
-								aria-label="Move loop end later"
-								disabled={clampedLoop.endStepIndex >= totalBars - 1}
-								onClick={() => {
-									setLoopAnchorIdx(null);
-									onSetLoopRange(song, {
-										startStepIndex: clampedLoop.startStepIndex,
-										endStepIndex: clampedLoop.endStepIndex + 1,
-									});
-								}}
-							>
-								+
-							</button>
-						</span>
+						))}
 					</div>
 
 					<span className="song-loop-hint">Shift+Click bars to set A–B</span>
@@ -839,7 +816,7 @@ function SongCard({
 							{statusStep.theory && (
 								<button
 									type="button"
-									className="drawer-toggle-btn"
+									className={`drawer-toggle-btn${coachCollapsed ? "" : " is-open"}`}
 									aria-expanded={!coachCollapsed}
 									aria-controls={`song-coach-body-${song.id}`}
 									onClick={() => setCoachCollapsed((c) => !c)}
@@ -1032,29 +1009,9 @@ export function SongExamplesPanel({
 	activeInstrumentLabel = "Instrument",
 	otherInstrumentsWithSongs = [],
 	selectedSongId = null,
-	playingSongId,
-	cuedSongId = null,
-	songPositionMs = 0,
-	playbackSpeed = 1,
-	activeChordStepIndex,
-	activeNoteLabel,
-	selectedPreviewStepId,
-	loopRange = null,
-	initialCoachCollapsed = true,
 	onSelectSong,
 	onSelectInstrument,
-	onRemoveLocalPreview,
-	onChangePlaybackSpeed,
-	onTogglePlaySong,
-	onStopSong,
-	onSeekSong,
-	onBeginScrubSong,
-	onSkipSongBar,
-	onPlayFromSongBar,
-	onToggleLoop,
-	onSetLoopRange,
-	onLoopSection,
-	onSelectSongChordStep,
+	...cardProps
 }: SongExamplesPanelProps) {
 	const selectId = useId();
 	const [internalSongId, setInternalSongId] = useState<string | null>(
@@ -1093,7 +1050,12 @@ export function SongExamplesPanel({
 	}
 
 	const activeSong =
-		[selectedSongId, playingSongId, cuedSongId, internalSongId]
+		[
+			selectedSongId,
+			cardProps.playingSongId,
+			cardProps.cuedSongId,
+			internalSongId,
+		]
 			.map((id) => (id ? songs.find((s) => s.id === id) : undefined))
 			.find(Boolean) ?? songs[0];
 	const activeSongIndex = songs.findIndex((s) => s.id === activeSong.id);
@@ -1132,31 +1094,7 @@ export function SongExamplesPanel({
 				</span>
 			</div>
 
-			<SongCard
-				key={activeSong.id}
-				song={activeSong}
-				playingSongId={playingSongId}
-				cuedSongId={cuedSongId}
-				songPositionMs={songPositionMs}
-				playbackSpeed={playbackSpeed}
-				activeChordStepIndex={activeChordStepIndex}
-				activeNoteLabel={activeNoteLabel}
-				selectedPreviewStepId={selectedPreviewStepId}
-				loopRange={loopRange}
-				initialCoachCollapsed={initialCoachCollapsed}
-				onRemoveLocalPreview={onRemoveLocalPreview}
-				onChangePlaybackSpeed={onChangePlaybackSpeed}
-				onTogglePlaySong={onTogglePlaySong}
-				onStopSong={onStopSong}
-				onSeekSong={onSeekSong}
-				onBeginScrubSong={onBeginScrubSong}
-				onSkipSongBar={onSkipSongBar}
-				onPlayFromSongBar={onPlayFromSongBar}
-				onToggleLoop={onToggleLoop}
-				onSetLoopRange={onSetLoopRange}
-				onLoopSection={onLoopSection}
-				onSelectSongChordStep={onSelectSongChordStep}
-			/>
+			<SongCard key={activeSong.id} song={activeSong} {...cardProps} />
 		</div>
 	);
 }
