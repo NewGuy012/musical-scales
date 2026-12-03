@@ -304,10 +304,7 @@ function transitionCost(prev: CandidateState, next: CandidateState): number {
 	return cost;
 }
 
-/**
- * Solves minimum-shift left-hand stops across an ordered sequence of onset groups
- * for Guitar, Cello, or Violin using Viterbi dynamic programming.
- */
+/** Solves minimum-shift left-hand stops via Viterbi DP. */
 export function solveInstrumentStops(
 	groups: readonly SolverOnsetGroup[],
 	instrument: InstrumentTab,

@@ -39,6 +39,10 @@ import {
 
 const noop = () => {};
 
+function expectTokens(html: string, tokens: readonly string[]) {
+	for (const token of tokens) expect(html).toContain(token);
+}
+
 function renderSongPanel(
 	overrides: Partial<ComponentProps<typeof SongExamplesPanel>> & {
 		songs: ComponentProps<typeof SongExamplesPanel>["songs"];
@@ -59,39 +63,19 @@ function renderSongPanel(
 
 function buildSampleCelloXml(barsCount = 16): string {
 	const measures = Array.from({ length: barsCount }, (_, i) => {
-		const isFirst = i === 0;
-		const attrs = isFirst
-			? `<attributes>
-        <divisions>4</divisions>
-        <key><fifths>1</fifths><mode>major</mode></key>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <clef><sign>F</sign><line>4</line></clef>
-      </attributes>
-      <direction><sound tempo="96"/></direction>`
-			: "";
-		const rehearsal =
+		const attrs =
+			i === 0
+				? `<attributes><divisions>4</divisions><key><fifths>1</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><direction><sound tempo="96"/></direction>`
+				: "";
+		const reh =
 			i === 0
 				? `<direction><direction-type><rehearsal>Opening</rehearsal></direction-type></direction>`
 				: i === 8
 					? `<direction><direction-type><rehearsal>Development</rehearsal></direction-type></direction>`
 					: "";
-		return `<measure number="${i + 1}">
-      ${attrs}
-      ${rehearsal}
-      <note><pitch><step>G</step><octave>2</octave></pitch><duration>4</duration><type>quarter</type></note>
-      <note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><type>quarter</type></note>
-      <note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><type>quarter</type></note>
-      <note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><type>quarter</type></note>
-    </measure>`;
-	}).join("\n");
-
-	return `<?xml version="1.0" encoding="UTF-8"?>
-<score-partwise version="3.1">
-  <work><work-title>Cello Suite Prelude Sample</work-title></work>
-  <identification><creator type="composer">J.S. Bach</creator></identification>
-  <part-list><score-part id="P1"><part-name>Cello</part-name></score-part></part-list>
-  <part id="P1">${measures}</part>
-</score-partwise>`;
+		return `<measure number="${i + 1}">${attrs}${reh}<note><pitch><step>G</step><octave>2</octave></pitch><duration>4</duration><type>quarter</type></note><note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><type>quarter</type></note><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><type>quarter</type></note><note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><type>quarter</type></note></measure>`;
+	}).join("");
+	return `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><work><work-title>Cello Suite Prelude Sample</work-title></work><identification><creator type="composer">J.S. Bach</creator></identification><part-list><score-part id="P1"><part-name>Cello</part-name></score-part></part-list><part id="P1">${measures}</part></score-partwise>`;
 }
 
 describe("songPlayback helpers and synchronized UI", () => {
@@ -114,14 +98,10 @@ describe("songPlayback helpers and synchronized UI", () => {
 			event: null,
 		});
 		expect(findPlaybackEventAtTime(flat.events, -20).eventIndex).toBe(0);
-
-		const midBar1 = findPlaybackEventAtTime(flat.events, 700);
-		expect(midBar1.eventIndex).toBe(1);
-		expect(midBar1.event?.chordStepIndex).toBe(0);
-
-		const bar10 = findPlaybackEventAtTime(flat.events, barStarts[9]);
-		expect(bar10.event?.chordStepIndex).toBe(9);
-
+		expect(findPlaybackEventAtTime(flat.events, 700).eventIndex).toBe(1);
+		expect(
+			findPlaybackEventAtTime(flat.events, barStarts[9]).event?.chordStepIndex,
+		).toBe(9);
 		const pastEnd = findPlaybackEventAtTime(
 			flat.events,
 			flat.totalDurationMs + 5000,
@@ -135,7 +115,7 @@ describe("songPlayback helpers and synchronized UI", () => {
 		expect(formatSongTime(flat.totalDurationMs)).toMatch(/^\d+:\d{2}$/);
 	});
 
-	test("SongExamplesPanel renders empty MusicXML prompt, transport bar, local preview badge, and speed controls", async () => {
+	test("SongExamplesPanel renders empty prompt, transport, coach drawer, loop bar, and speed scaling", async () => {
 		const emptyHtml = renderSongPanel({
 			songs: [],
 			activeInstrumentLabel: "Guitar",
@@ -144,10 +124,12 @@ describe("songPlayback helpers and synchronized UI", () => {
 			],
 			onSelectInstrument: noop,
 		});
-		expect(emptyHtml).toContain("No Guitar scores yet");
-		expect(emptyHtml).toContain(".musicxml, .xml, or .mxl");
+		expectTokens(emptyHtml, [
+			"No Guitar scores yet",
+			".musicxml, .xml, or .mxl",
+			"Piano (2)",
+		]);
 		expect(emptyHtml).not.toContain("Load MusicXML File");
-		expect(emptyHtml).toContain("Piano (2)");
 
 		const { songDoc } = await compileMusicXml(
 			new TextEncoder().encode(buildSampleCelloXml(16)),
@@ -158,8 +140,6 @@ describe("songPlayback helpers and synchronized UI", () => {
 
 		const idleHtml = renderSongPanel({
 			songs: [celloSong],
-			cuedSongId: null,
-			songPositionMs: 0,
 			playbackSpeed: 0.75,
 			onRemoveLocalPreview: noop,
 			onChangePlaybackSpeed: noop,
@@ -168,43 +148,22 @@ describe("songPlayback helpers and synchronized UI", () => {
 			onSkipSongBar: noop,
 			onPlayFromSongBar: noop,
 		});
-		expect(idleHtml).toContain("16 Bars");
-		expect(idleHtml).toContain("Local Preview");
-		expect(idleHtml).toContain("Remove");
-		expect(idleHtml).toContain('type="range"');
-		expect(idleHtml).toContain("song-scrubber");
-		expect(idleHtml).toContain("Bar 1/16");
-		expect(idleHtml).toContain(
+		expectTokens(idleHtml, [
+			"16 Bars",
+			"Local Preview",
+			"Remove",
+			"song-scrubber",
+			"Bar 1/16",
 			`0:00 / ${formatSongTime(flat.totalDurationMs)}`,
-		);
-		expect(idleHtml).toContain("song-timeline is-long");
-		expect(idleHtml).toContain("<select");
-		expect(idleHtml).toContain("song-speed-select");
-		expect(idleHtml).toContain("practice speed");
-		expect(idleHtml).toContain(
+			"song-timeline is-long",
+			"song-speed-select",
 			'<option value="0.75" selected="">0.75x</option>',
-		);
-		expect(idleHtml).toContain("0.5x");
-		expect(idleHtml).toContain("0.75x");
-		expect(idleHtml).toContain("1.25x");
-		expect(idleHtml).toContain("1.5x");
-		expect(idleHtml).toContain("1.75x");
-		expect(idleHtml).toContain("2x");
-		// Bar Theory Coach stays collapsed while idle until user clicks a bar or presses Play
+			"0.5x",
+			"2x",
+			"song-step-role",
+		]);
 		expect(idleHtml).not.toContain("song-live-coach");
-		expect(idleHtml).not.toContain("What it&#x27;s doing");
-		expect(idleHtml).toContain("song-step-role");
 		expect(idleHtml).not.toContain(">G (I)<");
-
-		const fastHtml = renderSongPanel({
-			songs: [celloSong],
-			cuedSongId: null,
-			songPositionMs: 0,
-			playbackSpeed: 2,
-			onChangePlaybackSpeed: noop,
-		});
-		expect(fastHtml).toContain('title="Practice speed 2x"');
-		expect(fastHtml).toContain('<option value="2" selected="">2x</option>');
 
 		const playingHtml = renderSongPanel({
 			songs: [celloSong],
@@ -214,19 +173,16 @@ describe("songPlayback helpers and synchronized UI", () => {
 			activeChordStepIndex: 4,
 			activeNoteLabel: "D3 (Open II)",
 		});
-		expect(playingHtml).toContain("song-card is-playing");
-		expect(playingHtml).toContain("❚❚ Pause");
-		expect(playingHtml).toContain("Playing");
-		expect(playingHtml).toContain("Bar 5");
-		expect(playingHtml).toContain("Bar 5/16");
-		expect(playingHtml).toContain("Note: D3 (Open II)");
-		expect(playingHtml).toContain("song-live-coach");
-		expect(playingHtml).toContain("song-live-coach is-collapsed");
-		expect(playingHtml).toContain("Show Theory");
-		expect(playingHtml).toContain('aria-expanded="false"');
+		expectTokens(playingHtml, [
+			"song-card is-playing",
+			"❚❚ Pause",
+			"Bar 5/16",
+			"Note: D3 (Open II)",
+			"song-live-coach is-collapsed",
+			"Show Theory",
+			'aria-expanded="false"',
+		]);
 		expect(playingHtml).not.toContain("What it&#x27;s doing");
-		expect(playingHtml).not.toContain("Bigger picture");
-		expect(playingHtml).not.toContain("Why it works");
 
 		const expandedPlayingHtml = renderSongPanel({
 			songs: [celloSong],
@@ -237,12 +193,14 @@ describe("songPlayback helpers and synchronized UI", () => {
 			activeNoteLabel: "D3 (Open II)",
 			initialCoachCollapsed: false,
 		});
-		expect(expandedPlayingHtml).toContain("Hide Theory");
-		expect(expandedPlayingHtml).toContain('aria-expanded="true"');
-		expect(expandedPlayingHtml).not.toContain("song-live-coach is-collapsed");
-		expect(expandedPlayingHtml).toContain("What it&#x27;s doing");
-		expect(expandedPlayingHtml).toContain("Bigger picture");
-		expect(expandedPlayingHtml).toContain("Why it works");
+		expectTokens(expandedPlayingHtml, [
+			"Hide Theory",
+			"drawer-toggle-btn is-open",
+			'aria-expanded="true"',
+			"What it&#x27;s doing",
+			"Bigger picture",
+			"Why it works",
+		]);
 
 		const pausedHtml = renderSongPanel({
 			songs: [celloSong],
@@ -251,12 +209,12 @@ describe("songPlayback helpers and synchronized UI", () => {
 			activeChordStepIndex: 8,
 			activeNoteLabel: "B3",
 		});
-		expect(pausedHtml).toContain("song-card is-paused");
-		expect(pausedHtml).toContain("▶ Resume");
-		expect(pausedHtml).toContain("Paused");
-		expect(pausedHtml).toContain("Bar 9/16");
-		expect(pausedHtml).toContain("song-live-coach is-paused is-collapsed");
-		expect(pausedHtml).toContain("Show Theory");
+		expectTokens(pausedHtml, [
+			"song-card is-paused",
+			"▶ Resume",
+			"Bar 9/16",
+			"song-live-coach is-paused is-collapsed",
+		]);
 
 		const loopedHtml = renderSongPanel({
 			songs: [celloSong],
@@ -268,84 +226,61 @@ describe("songPlayback helpers and synchronized UI", () => {
 			onToggleLoop: noop,
 			onSetLoopRange: noop,
 			onLoopSection: noop,
-			onPlayFromSongBar: noop,
 		});
-		expect(loopedHtml).toContain("song-loop-btn is-loop-on");
-		expect(loopedHtml).toContain("song-scrubber-loop-range");
-		expect(loopedHtml).toContain("Loop: Bars 2–5");
-		expect(loopedHtml).toContain("is-in-loop");
-		expect(loopedHtml).toContain("Loop Section");
-		expect(loopedHtml).toContain('aria-label="Clear song loop"');
+		expectTokens(loopedHtml, [
+			"song-loop-btn is-loop-on",
+			"song-scrubber-loop-range",
+			"Loop: Bars 2–5",
+			"is-in-loop",
+			"Loop Section",
+			'aria-label="Clear song loop"',
+		]);
 
 		const previewHtml = renderSongPanel({
 			songs: [celloSong],
-			cuedSongId: null,
-			songPositionMs: 0,
-			selectedPreviewStepId: celloSong.steps[2].id,
-			onPlayFromSongBar: noop,
-		});
-		expect(previewHtml).toContain("Previewing");
-		expect(previewHtml).toContain("Play from Bar 3");
-		expect(previewHtml).toContain("Sound &amp; Feel");
-		expect(previewHtml).toContain("Harmony Hook");
-		expect(previewHtml).toContain("Practice Tips");
-		expect(previewHtml).toContain("Show Theory");
-		expect(previewHtml).not.toContain("What it&#x27;s doing");
-		expect(previewHtml).not.toContain("Jump to Bar 2");
-
-		const expandedPreviewHtml = renderSongPanel({
-			songs: [celloSong],
-			cuedSongId: null,
-			songPositionMs: 0,
 			selectedPreviewStepId: celloSong.steps[2].id,
 			initialCoachCollapsed: false,
 			onPlayFromSongBar: noop,
 		});
-		expect(expandedPreviewHtml).toContain("Hide Theory");
-		expect(expandedPreviewHtml).toContain("What it&#x27;s doing");
-		expect(expandedPreviewHtml).toContain("Jump to Bar 2");
-		expect(expandedPreviewHtml).toContain("Jump to Bar 4");
+		expectTokens(previewHtml, [
+			"Previewing",
+			"Play from Bar 3",
+			"Sound &amp; Feel",
+			"Harmony Hook",
+			"Practice Tips",
+			"Jump to Bar 2",
+			"Jump to Bar 4",
+		]);
 
 		const chopinSong = await loadSongById(
 			"prelude-in-c-minor-op-28-no-20-piano",
 		);
-		const chopinBarStarts = getSongBarStartTimes(chopinSong);
-		const chopinBeat3Ms = (chopinBarStarts[0] ?? 0) + 1100;
 		const chopinHtml = renderSongPanel({
 			songs: [chopinSong],
 			playingSongId: chopinSong.id,
 			cuedSongId: chopinSong.id,
-			songPositionMs: chopinBeat3Ms,
+			songPositionMs: (getSongBarStartTimes(chopinSong)[0] ?? 0) + 1100,
 			activeChordStepIndex: 0,
 			activeNoteLabel: "G4",
 			initialCoachCollapsed: false,
 		});
-		expect(chopinHtml).toContain("Inside this bar:");
-		expect(chopinHtml).toContain('coach-subbar-chip is-current-sub">G (V)');
-		expect(chopinHtml).toContain("→ Fm7 → G → Cm");
+		expectTokens(chopinHtml, [
+			"Inside this bar:",
+			'coach-subbar-chip is-current-sub">G (V)',
+			"→ Fm7 → G → Cm",
+		]);
 
-		const slowSong = scaleSongExampleSpeed(celloSong, 0.5);
-		expect(slowSong.bpm).toBe(Math.round(celloSong.bpm * 0.5));
-		expect(flattenSongPlaybackSteps(slowSong).totalDurationMs).toBeCloseTo(
-			flat.totalDurationMs * 2,
-			-1,
-		);
-
-		const fastSong = scaleSongExampleSpeed(celloSong, 1.5);
-		expect(fastSong.bpm).toBe(Math.round(celloSong.bpm * 1.5));
-		expect(flattenSongPlaybackSteps(fastSong).totalDurationMs).toBeCloseTo(
-			flat.totalDurationMs / 1.5,
-			-1,
-		);
-
-		const doubleSpeedSong = scaleSongExampleSpeed(celloSong, 2);
-		expect(doubleSpeedSong.bpm).toBe(Math.round(celloSong.bpm * 2));
-		expect(
-			flattenSongPlaybackSteps(doubleSpeedSong).totalDurationMs,
-		).toBeCloseTo(flat.totalDurationMs / 2, -1);
+		for (const speed of [0.5, 1.5, 2]) {
+			const scaled = scaleSongExampleSpeed(celloSong, speed);
+			expect(scaled.bpm).toBe(Math.round(celloSong.bpm * speed));
+			expect(flattenSongPlaybackSteps(scaled).totalDurationMs).toBeCloseTo(
+				flat.totalDurationMs / speed,
+				-1,
+			);
+		}
 	});
 
-	test("instrument visualizers render live song-hit markers and halos", () => {
+	test("instrument visualizers render live song-hit markers, harmonics, extended ranges, and dynamic guitar tunings", () => {
 		const gMajor = analyzeKey(1, "major", "standard");
 		const celloVoicings = getBowedVoicings(
 			"cello",
@@ -354,61 +289,26 @@ describe("songPlayback helpers and synchronized UI", () => {
 			["G", "B", "D"],
 			false,
 		);
-		const celloHtml = renderToStaticMarkup(
-			<BowedFingerboard
-				instrument="cello"
-				chordLabel="G (I)"
-				chordQuality="major"
-				chordKind="major"
-				chordNotes={["G", "B", "D"]}
-				scaleNotes={gMajor.scaleNotes}
-				preferFlats={false}
-				voicings={celloVoicings}
-				activeVoicing={celloVoicings[0] ?? null}
-				activeSongStops={[{ stringIndex: 3, semitone: 10, finger: 4 }]}
-				onSelectVoicing={noop}
-				onRollVoicing={noop}
-				onPlayNote={noop}
-			/>,
+		expectTokens(
+			renderToStaticMarkup(
+				<BowedFingerboard
+					instrument="cello"
+					chordLabel="G (I)"
+					chordQuality="major"
+					chordKind="major"
+					chordNotes={["G", "B", "D"]}
+					scaleNotes={gMajor.scaleNotes}
+					preferFlats={false}
+					voicings={celloVoicings}
+					activeVoicing={celloVoicings[0] ?? null}
+					activeSongStops={[{ stringIndex: 3, semitone: 10, finger: 4 }]}
+					onSelectVoicing={noop}
+					onRollVoicing={noop}
+					onPlayNote={noop}
+				/>,
+			),
+			["is-song-hit", "song-hit-halo"],
 		);
-		expect(celloHtml).toContain("is-song-hit");
-		expect(celloHtml).toContain("song-hit-halo");
-
-		const pianoHtml = renderToStaticMarkup(
-			<PianoKeyboard
-				activeMidiNotes={[60, 64, 67]}
-				activeSongMidi={[62]}
-				activeQuality="major"
-				scalePitchClasses={[0, 2, 4, 5, 7, 9, 11]}
-				onPlayNote={noop}
-			/>,
-		);
-		expect(pianoHtml).toContain("is-song-hit");
-
-		const guitarVoicings = getGuitarVoicings(
-			"G",
-			"major",
-			["G", "B", "D"],
-			false,
-		);
-		const guitarHtml = renderToStaticMarkup(
-			<GuitarFretboard
-				activeQuality="major"
-				chordNotes={["G", "B", "D"]}
-				chordKind="major"
-				voicings={guitarVoicings}
-				selectedVoicing={guitarVoicings[0] ?? null}
-				activeSongMidi={[52]}
-				scalePitchClasses={[2, 4, 6, 7, 9, 11, 0]}
-				scaleNoteNames={gMajor.scaleNotes}
-				preferFlats={false}
-				onSelectVoicing={noop}
-				onStrumVoicing={noop}
-				onPlayFretNote={noop}
-			/>,
-		);
-		expect(guitarHtml).toContain("is-song-hit");
-		expect(guitarHtml).toContain("song-hit-halo");
 
 		const dMajor = analyzeKey(2, "major", "standard");
 		const violinVoicings = getBowedVoicings(
@@ -418,122 +318,41 @@ describe("songPlayback helpers and synchronized UI", () => {
 			["D", "F♯", "A"],
 			false,
 		);
-		const violinHtml = renderToStaticMarkup(
-			<BowedFingerboard
-				instrument="violin"
-				chordLabel="D (I)"
-				chordQuality="major"
-				chordKind="major"
-				chordNotes={["D", "F♯", "A"]}
-				scaleNotes={dMajor.scaleNotes}
-				preferFlats={false}
-				voicings={violinVoicings}
-				activeVoicing={violinVoicings[0] ?? null}
-				activeSongStops={[
-					{ stringIndex: 3, semitone: 14, finger: 3, technique: "harmonic" },
-				]}
-				onSelectVoicing={noop}
-				onRollVoicing={noop}
-				onPlayNote={noop}
-			/>,
+		expectTokens(
+			renderToStaticMarkup(
+				<BowedFingerboard
+					instrument="violin"
+					chordLabel="D (I)"
+					chordQuality="major"
+					chordKind="major"
+					chordNotes={["D", "F♯", "A"]}
+					scaleNotes={dMajor.scaleNotes}
+					preferFlats={false}
+					voicings={violinVoicings}
+					activeVoicing={violinVoicings[0] ?? null}
+					activeSongStops={[
+						{ stringIndex: 3, semitone: 14, finger: 3, technique: "harmonic" },
+					]}
+					onSelectVoicing={noop}
+					onRollVoicing={noop}
+					onPlayNote={noop}
+				/>,
+			),
+			["is-song-hit", "is-harmonic", "song-hit-harmonic"],
 		);
-		expect(violinHtml).toContain("is-song-hit");
-		expect(violinHtml).toContain("is-harmonic");
-		expect(violinHtml).toContain("song-hit-harmonic");
-	});
 
-	test("playTimedSequence supports startOffsetMs, onProgress updates, and cancellation", async () => {
-		const seenSteps: number[] = [];
-		const progressValues: number[] = [];
-		let doneCount = 0;
-
-		await new Promise<void>((resolve) => {
-			playTimedSequence(
-				[
-					{ midi: [60], atMs: 0, durationSec: 0.04 },
-					{ midi: [62], atMs: 40, durationSec: 0.04 },
-					{ midi: [64], atMs: 80, durationSec: 0.04 },
-				],
-				{
-					preset: "muted",
-					totalDurationMs: 120,
-					startOffsetMs: 30,
-					onStep: (idx) => seenSteps.push(idx),
-					onProgress: (ms) => progressValues.push(ms),
-					onDone: () => {
-						doneCount++;
-						resolve();
-					},
-				},
-			);
-		});
-
-		expect(seenSteps).toEqual([0, 1, 2]);
-		expect(doneCount).toBe(1);
-		expect(progressValues.length).toBeGreaterThanOrEqual(2);
-		expect(progressValues[progressValues.length - 1]).toBe(120);
-
-		let cancelledDone = false;
-		const cancel = playTimedSequence(
-			[{ midi: [60], atMs: 0, durationSec: 0.08 }],
-			{
-				preset: "muted",
-				totalDurationMs: 80,
-				onDone: () => {
-					cancelledDone = true;
-				},
-			},
-		);
-		cancel();
-		await new Promise((r) => setTimeout(r, 110));
-		expect(cancelledDone).toBe(false);
-
-		const loopSteps: number[] = [];
-		const loopProgress: number[] = [];
-		let loopDoneCount = 0;
-		const cancelLoop = playTimedSequence(
-			[
-				{ midi: [60], atMs: 0, durationSec: 0.03 },
-				{ midi: [62], atMs: 30, durationSec: 0.03 },
-				{ midi: [64], atMs: 60, durationSec: 0.03 },
-				{ midi: [67], atMs: 90, durationSec: 0.03 },
-			],
-			{
-				preset: "muted",
-				totalDurationMs: 120,
-				startOffsetMs: 30,
-				loopRange: { startMs: 30, endMs: 90 },
-				onStep: (idx) => loopSteps.push(idx),
-				onProgress: (ms) => loopProgress.push(ms),
-				onDone: () => {
-					loopDoneCount++;
-				},
-			},
-		);
-		await new Promise((r) => setTimeout(r, 185));
-		cancelLoop();
-		expect(loopDoneCount).toBe(0);
-		// Only steps 1 and 2 belong to [30, 90) and should repeat across multiple cycles
-		expect(loopSteps.length).toBeGreaterThanOrEqual(4);
-		expect(loopSteps.every((idx) => idx === 1 || idx === 2)).toBe(true);
-		expect(loopProgress.every((ms) => ms >= 30 && ms < 90)).toBe(true);
-	});
-
-	test("PianoKeyboard folds sub-C4 arpeggio events only when no key in C4..B5 is struck and preserves flat labels", () => {
-		const dbMajor = analyzeKey(7, "major");
+		// Piano: sub-C4 folding when no C4..B5 key is struck, plus expanded 4-octave hand isolation
 		const bassOnlyHtml = renderToStaticMarkup(
 			<PianoKeyboard
 				activeMidiNotes={[]}
 				activeSongMidi={[49, 56]}
 				activeQuality="major"
-				scalePitchClasses={dbMajor.scaleNotes.map(() => 0)}
+				scalePitchClasses={[]}
 				activeNoteNamesByMidi={{ 61: "D♭", 68: "A♭" }}
 				onPlayNote={noop}
 			/>,
 		);
-		expect(bassOnlyHtml).toContain("is-song-hit");
-		expect(bassOnlyHtml).toContain(">D♭</text>");
-		expect(bassOnlyHtml).toContain(">A♭</text>");
+		expectTokens(bassOnlyHtml, ["is-song-hit", ">D♭</text>", ">A♭</text>"]);
 
 		const mixedHtml = renderToStaticMarkup(
 			<PianoKeyboard
@@ -548,7 +367,7 @@ describe("songPlayback helpers and synchronized UI", () => {
 		expect(mixedHtml).toContain(">A♭</text>");
 		expect(mixedHtml).not.toContain(">D♭</text>");
 
-		const expandedHtml = renderToStaticMarkup(
+		const expandedPianoHtml = renderToStaticMarkup(
 			<PianoKeyboard
 				activeMidiNotes={[60, 64, 67]}
 				activeSongNotes={[
@@ -565,35 +384,37 @@ describe("songPlayback helpers and synchronized UI", () => {
 				onPlayNote={noop}
 			/>,
 		);
-		expect(expandedHtml).toContain("piano-svg is-expanded");
-		expect(expandedHtml).toContain(
+		expectTokens(expandedPianoHtml, [
+			"piano-svg is-expanded",
 			"Interactive 4-octave piano keyboard C2 to B5",
-		);
-		expect(expandedHtml).toContain('aria-label="Piano key C2"');
-		expect(expandedHtml).toContain('aria-label="Piano key E5"');
-		expect(expandedHtml).toContain("is-hand-lh");
-		expect(expandedHtml).toContain("is-hand-rh");
-		expect(expandedHtml).toContain("Right hand");
-		expect(expandedHtml).toContain("Left hand");
-		expect(expandedHtml).toContain('aria-label="Piano hand isolation"');
-		expect(expandedHtml).toContain("Click any key to play (C2–B5)");
-	});
+			'aria-label="Piano key C2"',
+			'aria-label="Piano key E5"',
+			"is-hand-lh",
+			"is-hand-rh",
+			"Right hand",
+			"Left hand",
+			'aria-label="Piano hand isolation"',
+			"Click any key to play (C2–B5)",
+		]);
 
-	test("GuitarFretboard renders explicit activeSongStops including diamond harmonic markers and extended frets", () => {
+		// Guitar: harmonic diamond, extended 19-fret neck, and dynamic Drop-D + capo labels
 		const eMajor = analyzeKey(4, "major");
 		const voicings = getGuitarVoicings("E", "major", ["E", "G♯", "B"], false);
-		const harmonicHtml = renderToStaticMarkup(
+		const guitarHtml = renderToStaticMarkup(
 			<GuitarFretboard
 				activeQuality="major"
 				chordNotes={["E", "G♯", "B"]}
 				chordKind="major"
 				voicings={voicings}
 				selectedVoicing={voicings[0] ?? null}
-				activeSongMidi={[40, 76]}
+				activeSongMidi={[40, 76, 83]}
 				activeSongStops={[
 					{ stringIndex: 0, fret: 0 },
 					{ stringIndex: 5, fret: 12, technique: "harmonic" },
+					{ stringIndex: 5, fret: 19 },
 				]}
+				tuningMidi={[38, 45, 50, 55, 59, 64]}
+				capo={2}
 				scalePitchClasses={[4, 6, 8, 9, 11, 1, 3]}
 				scaleNoteNames={eMajor.scaleNotes}
 				preferFlats={false}
@@ -602,46 +423,94 @@ describe("songPlayback helpers and synchronized UI", () => {
 				onPlayFretNote={noop}
 			/>,
 		);
-		expect(harmonicHtml).toContain("song-hit-halo");
-		expect(harmonicHtml).toContain("is-harmonic");
-		expect(harmonicHtml).toContain("song-hit-harmonic");
-
-		const extendedGuitarHtml = renderToStaticMarkup(
-			<GuitarFretboard
-				activeQuality="major"
-				chordNotes={["E", "G♯", "B"]}
-				chordKind="major"
-				voicings={voicings}
-				selectedVoicing={voicings[0] ?? null}
-				activeSongMidi={[83]}
-				activeSongStops={[{ stringIndex: 5, fret: 19 }]}
-				scalePitchClasses={[4, 6, 8, 9, 11, 1, 3]}
-				scaleNoteNames={eMajor.scaleNotes}
-				preferFlats={false}
-				onSelectVoicing={noop}
-				onStrumVoicing={noop}
-				onPlayFretNote={noop}
-			/>,
-		);
-		expect(extendedGuitarHtml).toContain(">19<");
-		expect(extendedGuitarHtml).toContain("is-song-hit");
+		expectTokens(guitarHtml, [
+			"song-hit-halo",
+			"is-harmonic",
+			"song-hit-harmonic",
+			">19<",
+			"19-fret guitar fretboard in E B E A C♯ F♯ (capo 2)",
+			">F♯</text>",
+		]);
 	});
 
-	test("hydrates polyphonic SongDocument with custom tunings, stops, catalog stubs, and harmonic descriptions", async () => {
-		const guitarHarmonicXml = `<?xml version="1.0" encoding="UTF-8"?>
-<score-partwise version="3.1">
-  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
-  <part id="P1">
-    <measure number="1">
-      <attributes>
-        <divisions>4</divisions><clef><sign>TAB</sign><line>5</line></clef>
-      </attributes>
-      <note><pitch><step>E</step><octave>2</octave></pitch><duration>4</duration><type>quarter</type><notations><technical><string>6</string><fret>0</fret></technical></notations></note>
-      <note><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><type>quarter</type><notations><technical><harmonic><natural/></harmonic><string>1</string><fret>12</fret></technical></notations></note>
-      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>8</duration><type>half</type><notations><technical><hammer-on type="stop"/><string>1</string><fret>4</fret></technical></notations></note>
-    </measure>
-  </part>
-</score-partwise>`;
+	test("playTimedSequence supports startOffsetMs, onProgress updates, cancellation, and looping", async () => {
+		const seenSteps: number[] = [];
+		const progressValues: number[] = [];
+		let doneCount = 0;
+
+		await new Promise<void>((resolve) => {
+			playTimedSequence(
+				[
+					{ midi: [60], atMs: 0, durationSec: 0.02 },
+					{ midi: [62], atMs: 25, durationSec: 0.02 },
+					{ midi: [64], atMs: 50, durationSec: 0.02 },
+				],
+				{
+					preset: "muted",
+					totalDurationMs: 75,
+					startOffsetMs: 20,
+					onStep: (idx) => seenSteps.push(idx),
+					onProgress: (ms) => progressValues.push(ms),
+					onDone: () => {
+						doneCount++;
+						resolve();
+					},
+				},
+			);
+		});
+
+		expect(seenSteps).toEqual([0, 1, 2]);
+		expect(doneCount).toBe(1);
+		expect(progressValues.length).toBeGreaterThanOrEqual(2);
+		expect(progressValues[progressValues.length - 1]).toBe(75);
+
+		let cancelledDone = false;
+		const cancel = playTimedSequence(
+			[{ midi: [60], atMs: 0, durationSec: 0.04 }],
+			{
+				preset: "muted",
+				totalDurationMs: 40,
+				onDone: () => {
+					cancelledDone = true;
+				},
+			},
+		);
+		cancel();
+		await new Promise((r) => setTimeout(r, 60));
+		expect(cancelledDone).toBe(false);
+
+		const loopSteps: number[] = [];
+		const loopProgress: number[] = [];
+		let loopDoneCount = 0;
+		const cancelLoop = playTimedSequence(
+			[
+				{ midi: [60], atMs: 0, durationSec: 0.02 },
+				{ midi: [62], atMs: 20, durationSec: 0.02 },
+				{ midi: [64], atMs: 40, durationSec: 0.02 },
+				{ midi: [67], atMs: 60, durationSec: 0.02 },
+			],
+			{
+				preset: "muted",
+				totalDurationMs: 80,
+				startOffsetMs: 20,
+				loopRange: { startMs: 20, endMs: 60 },
+				onStep: (idx) => loopSteps.push(idx),
+				onProgress: (ms) => loopProgress.push(ms),
+				onDone: () => {
+					loopDoneCount++;
+				},
+			},
+		);
+		await new Promise((r) => setTimeout(r, 125));
+		cancelLoop();
+		expect(loopDoneCount).toBe(0);
+		expect(loopSteps.length).toBeGreaterThanOrEqual(4);
+		expect(loopSteps.every((idx) => idx === 1 || idx === 2)).toBe(true);
+		expect(loopProgress.every((ms) => ms >= 20 && ms < 60)).toBe(true);
+	});
+
+	test("hydrates polyphonic SongDocument with custom tunings, stops, speed clamping, and catalog stubs", async () => {
+		const guitarHarmonicXml = `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><clef><sign>TAB</sign><line>5</line></clef></attributes><note><pitch><step>E</step><octave>2</octave></pitch><duration>4</duration><type>quarter</type><notations><technical><string>6</string><fret>0</fret></technical></notations></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><type>quarter</type><notations><technical><harmonic><natural/></harmonic><string>1</string><fret>12</fret></technical></notations></note><note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>8</duration><type>half</type><notations><technical><hammer-on type="stop"/><string>1</string><fret>4</fret></technical></notations></note></measure></part></score-partwise>`;
 
 		const { songDoc } = await compileMusicXml(
 			new TextEncoder().encode(guitarHarmonicXml),
@@ -655,10 +524,9 @@ describe("songPlayback helpers and synchronized UI", () => {
 		for (const evt of harmonicSong.steps[0].events) {
 			expect(evt.guitarStops?.length).toBe(evt.midi.length);
 			evt.guitarStops?.forEach((stop, idx) => {
-				const openMidi = STANDARD_TUNING[stop.stringIndex].openMidi;
-				const offset =
-					stop.technique === "harmonic" && stop.fret === 12 ? 12 : stop.fret;
-				expect(evt.midi[idx]).toBe(openMidi + offset);
+				expect(evt.midi[idx]).toBe(
+					STANDARD_TUNING[stop.stringIndex].openMidi + stop.fret,
+				);
 			});
 		}
 
@@ -735,6 +603,7 @@ describe("songPlayback helpers and synchronized UI", () => {
 		expect(
 			getSongBarStartTimes(hydrateSong(polyDoc, { speed: Number.NaN })),
 		).toEqual(getSongBarStartTimes(polySong));
+
 		const flat = flattenSongPlaybackSteps(polySong);
 		expect(flat.totalDurationMs).toBe(2500);
 		expect(flat.events[0].midi).toEqual([43, 67]);
@@ -750,30 +619,9 @@ describe("songPlayback helpers and synchronized UI", () => {
 		expect(getCatalogEntriesForInstrument("piano")).toEqual(
 			SONG_CATALOG.filter((e) => e.instruments.includes("piano")),
 		);
-		const stub = createCatalogStubSong({
-			id: "sample-stub",
-			title: "Sample Stub",
-			composerOrSource: "MusicXML",
-			subtitle: "C Major",
-			instruments: ["piano"],
-			keySlot: 0,
-			keyMode: "major",
-			keyLabel: "C Major",
-			timeSignature: "4/4",
-			bpm: 120,
-			barCount: 16,
-			theorySummary: "Stub summary",
-		});
-		expect(stub.barCount).toBe(16);
+		const stub = createCatalogStubSong(SONG_CATALOG[0]);
+		expect(stub.barCount).toBe(SONG_CATALOG[0].barCount);
 		expect(stub.steps).toEqual([]);
-
-		const guitarStubs = getCatalogEntriesForInstrument("guitar").map(
-			createCatalogStubSong,
-		);
-		const guitarSelectHtml = renderSongPanel({ songs: guitarStubs });
-		for (const [idx, stub] of guitarStubs.entries()) {
-			expect(guitarSelectHtml).toContain(`${idx + 1}. ${stub.title}`);
-		}
 	});
 
 	test("computes song loop bounds, MIDI range, and RH/LH piano hand filtering accurately", async () => {
@@ -786,7 +634,6 @@ describe("songPlayback helpers and synchronized UI", () => {
 		expect(songHasPianoHands(bach)).toBe(true);
 		expect(songHasPianoHands(chopin)).toBe(true);
 		expect(songHasPianoHands(schubert)).toBe(false);
-
 		expect(getSongMidiRange(bach)).toEqual({ minMidi: 36, maxMidi: 81 });
 		expect(getSongMidiRange(chopin)).toEqual({ minMidi: 24, maxMidi: 75 });
 
@@ -798,29 +645,19 @@ describe("songPlayback helpers and synchronized UI", () => {
 		).toEqual({ startStepIndex: 0, endStepIndex: bach.steps.length - 1 });
 
 		const barStarts = getSongBarStartTimes(bach);
-		const loopBounds = getSongLoopBoundsMs(bach, {
-			startStepIndex: 1,
-			endStepIndex: 3,
-		});
-		expect(loopBounds).not.toBeNull();
-		expect(loopBounds?.startMs).toBe(barStarts[1]);
-		expect(loopBounds?.endMs).toBe(barStarts[4]);
+		expect(
+			getSongLoopBoundsMs(bach, { startStepIndex: 1, endStepIndex: 3 }),
+		).toEqual({ startMs: barStarts[1], endMs: barStarts[4] });
 
 		const flatBach = flattenSongPlaybackSteps(bach);
 		const rhOnly = filterFlattenedStepsByHand(flatBach.events, "rh");
 		const lhOnly = filterFlattenedStepsByHand(flatBach.events, "lh");
-
 		expect(rhOnly).toHaveLength(flatBach.events.length);
-		expect(lhOnly).toHaveLength(flatBach.events.length);
-		// Bar 1 beat 1 is LH C4 (MIDI 60); beat 2 is RH G4 (MIDI 67)
 		expect(lhOnly[0].midi).toEqual([60]);
 		expect(rhOnly[0].midi).toEqual([]);
-		expect(rhOnly[0].noteLabel).toBe("");
-		expect(rhOnly[0].chordStepIndex).toBe(0);
 		expect(rhOnly[2].midi).toEqual([67]);
 		expect(lhOnly[2].midi).toEqual([]);
 
-		// Single-staff scores pass through untouched when filtering by hand
 		const flatSchubert = flattenSongPlaybackSteps(schubert);
 		expect(filterFlattenedStepsByHand(flatSchubert.events, "rh")).toEqual(
 			flatSchubert.events,

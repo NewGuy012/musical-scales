@@ -411,9 +411,7 @@ function dedupeBarsToForm(bars: readonly SongBar[]): {
 		: { uniqueBars };
 }
 
-/**
- * Compiles canonical `ScoreTrackIR` into a normalized tick-based `SongDocument`.
- */
+/** Compiles `ScoreTrackIR` into a normalized tick-based `SongDocument`. */
 export function compileScoreTrackToSongDocument(
 	track: ScoreTrackIR,
 	options: CompileScoreOptions = {},

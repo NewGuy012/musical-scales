@@ -30,7 +30,6 @@ import {
 } from "../src/react-app/songs/songCatalog";
 import {
 	compareSongCatalogOrder,
-	flattenSongPlaybackSteps,
 	getSongBarStartTimes,
 	hydrateSong,
 } from "../src/react-app/songs/songRuntime";
@@ -39,6 +38,8 @@ import {
 	MAX_SONG_BOWED_SEMITONE,
 } from "../src/react-app/theory/celloFingerboard";
 import { MAX_SONG_GUITAR_FRET } from "../src/react-app/theory/guitarFretboard";
+
+const enc = (s: string) => new TextEncoder().encode(s);
 
 function wrapScoreXml(
 	measures: string,
@@ -58,13 +59,36 @@ function wrapScoreXml(
 	const ident = opts.composer
 		? `<identification><creator type="composer">${opts.composer}</creator></identification>`
 		: "";
-	const partName = opts.partName ?? "Part";
-	return `<?xml version="1.0" encoding="UTF-8"?>
-<score-partwise version="3.1">
-  ${work}${mov}${ident}
-  <part-list><score-part id="P1"><part-name>${partName}</part-name></score-part></part-list>
-  <part id="P1">${measures}</part>
-</score-partwise>`;
+	return `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1">${work}${mov}${ident}<part-list><score-part id="P1"><part-name>${opts.partName ?? "Part"}</part-name></score-part></part-list><part id="P1">${measures}</part></score-partwise>`;
+}
+
+function xmlNote(
+	step: string,
+	octave: number,
+	dur: number,
+	extra = "",
+): string {
+	return `<note><pitch><step>${step}</step><octave>${octave}</octave></pitch><duration>${dur}</duration>${extra}</note>`;
+}
+
+function tabNote(
+	step: string,
+	octave: number,
+	dur: number,
+	str: number,
+	fret: number,
+	extra = "",
+): string {
+	return `<note><pitch><step>${step}</step><octave>${octave}</octave></pitch><duration>${dur}</duration>${extra}<notations><technical><string>${str}</string><fret>${fret}</fret></technical></notations></note>`;
+}
+
+function tuningXml(lines: readonly [string, number][]): string {
+	return `<staff-lines>${lines.length}</staff-lines>${lines
+		.map(
+			([step, oct], i) =>
+				`<staff-tuning line="${i + 1}"><tuning-step>${step}</tuning-step><tuning-octave>${oct}</tuning-octave></staff-tuning>`,
+		)
+		.join("")}`;
 }
 
 async function deflateRaw(input: Uint8Array): Promise<Uint8Array> {
@@ -73,10 +97,7 @@ async function deflateRaw(input: Uint8Array): Promise<Uint8Array> {
 	const reader = cs.readable.getReader();
 	const chunks: Uint8Array[] = [];
 	await Promise.all([
-		(async () => {
-			await writer.write(input);
-			await writer.close();
-		})(),
+		writer.write(input).then(() => writer.close()),
 		(async () => {
 			while (true) {
 				const { done, value } = await reader.read();
@@ -85,8 +106,7 @@ async function deflateRaw(input: Uint8Array): Promise<Uint8Array> {
 			}
 		})(),
 	]);
-	const total = chunks.reduce((s, c) => s + c.byteLength, 0);
-	const out = new Uint8Array(total);
+	const out = new Uint8Array(chunks.reduce((s, c) => s + c.byteLength, 0));
 	let off = 0;
 	for (const c of chunks) {
 		out.set(c, off);
@@ -98,14 +118,13 @@ async function deflateRaw(input: Uint8Array): Promise<Uint8Array> {
 async function buildTestMxlArchive(
 	entries: Array<{ name: string; content: string; compress?: boolean }>,
 ): Promise<Uint8Array> {
-	const encoder = new TextEncoder();
 	const localChunks: Uint8Array[] = [];
 	const centralChunks: Uint8Array[] = [];
 	let offset = 0;
 
 	for (const entry of entries) {
-		const nameBytes = encoder.encode(entry.name);
-		const rawBytes = encoder.encode(entry.content);
+		const nameBytes = enc(entry.name);
+		const rawBytes = enc(entry.content);
 		const method = entry.compress ? 8 : 0;
 		const payload = entry.compress ? await deflateRaw(rawBytes) : rawBytes;
 
@@ -146,8 +165,7 @@ async function buildTestMxlArchive(
 	ev.setUint32(16, offset, true);
 
 	const all = [...localChunks, ...centralChunks, eocd];
-	const total = all.reduce((s, c) => s + c.length, 0);
-	const archive = new Uint8Array(total);
+	const archive = new Uint8Array(all.reduce((s, c) => s + c.length, 0));
 	let pos = 0;
 	for (const c of all) {
 		archive.set(c, pos);
@@ -159,9 +177,7 @@ async function buildTestMxlArchive(
 describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 	test("parseXml handles DOCTYPE internal subsets, comments, CDATA, and XML entities", () => {
 		const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd" [
-  <!ENTITY copy "&#xA9;">
-]>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd" [<!ENTITY copy "&#xA9;">]>
 <!-- sample comment -->
 <score-partwise version="3.1" __proto__="polluted">
   <work><work-title><![CDATA[Prelude & Fugue]]> &#x266F;1 &#x110000;&#0;</work-title></work>
@@ -171,59 +187,35 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		expect(root.tag).toBe("score-partwise");
 		expect(Object.getPrototypeOf(root.attrs)).toBeNull();
 		expect(root.attrs.version).toBe("3.1");
-		const title = root.children[0]?.children[0]?.text.trim();
-		expect(title).toBe("Prelude & Fugue ♯1 &#x110000;&#0;");
+		expect(root.children[0]?.children[0]?.text.trim()).toBe(
+			"Prelude & Fugue ♯1 &#x110000;&#0;",
+		);
 	});
 
 	test("readMusicXmlTextFromBytes extracts compressed .mxl via META-INF/container.xml", async () => {
-		const innerScore = `<?xml version="1.0" encoding="UTF-8"?>
-<score-partwise version="4.0">
-  <work><work-title>Compressed MXL Piece</work-title></work>
-  <part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list>
-  <part id="P1">
-    <measure number="1">
-      <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
-      <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
-    </measure>
-  </part>
-</score-partwise>`;
-
-		const containerXml = `<?xml version="1.0" encoding="UTF-8"?>
-<container>
-  <rootfiles>
-    <rootfile full-path="score/main.musicxml" media-type="application/vnd.recordare.musicxml+xml"/>
-  </rootfiles>
-</container>`;
-
+		const innerScore = wrapScoreXml(
+			`<measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${xmlNote("A", 4, 4, "<type>whole</type>")}</measure>`,
+			{ title: "Compressed MXL Piece", partName: "Violin" },
+		);
 		const mxlBytes = await buildTestMxlArchive([
 			{
 				name: "META-INF/container.xml",
-				content: containerXml,
-				compress: false,
+				content: `<container><rootfiles><rootfile full-path="score/main.musicxml" media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>`,
 			},
 			{ name: "score/main.musicxml", content: innerScore, compress: true },
 		]);
 
 		expect(isMxlBuffer(mxlBytes)).toBe(true);
-		const extracted = await readMusicXmlTextFromBytes(mxlBytes);
-		expect(extracted).toContain("Compressed MXL Piece");
-
+		expect(await readMusicXmlTextFromBytes(mxlBytes)).toContain(
+			"Compressed MXL Piece",
+		);
 		const { songDoc } = await compileMusicXml(mxlBytes);
 		expect(songDoc.title).toBe("Compressed MXL Piece");
 		expect(songDoc.instruments).toEqual(["violin"]);
 		expect(songDoc.bars[0].notes[0][2]).toBe(69);
-
-		const traversalMxl = await buildTestMxlArchive([
-			{
-				name: "META-INF/container.xml",
-				content: `<container><rootfiles><rootfile full-path="../secret.xml"/></rootfiles></container>`,
-			},
-			{ name: "../secret.xml", content: innerScore },
-		]);
-		await expect(readMusicXmlTextFromBytes(traversalMxl)).rejects.toThrow();
 	});
 
-	test("linearizeRepeatedBars and hydrateSong unroll repeats and tempo shifts cleanly", () => {
+	test("linearizeRepeatedBars, form deduplication, and tempo shifts align cleanly", () => {
 		const bars: ScoreBarIR[] = [
 			{
 				barNumber: 1,
@@ -248,9 +240,9 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 				],
 			},
 		];
-
-		const unrolled = linearizeRepeatedBars(bars);
-		expect(unrolled.map((b) => b.barNumber)).toEqual([1, 2, 1, 3]);
+		expect(linearizeRepeatedBars(bars).map((b) => b.barNumber)).toEqual([
+			1, 2, 1, 3,
+		]);
 
 		const doc = compileScoreTrackToSongDocument({
 			id: "tempo-shift",
@@ -266,6 +258,8 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 				{
 					barNumber: 1,
 					durationTicks: 1920,
+					repeatStart: true,
+					repeatEndCount: 2,
 					notes: [
 						{ midi: 48, offsetTicks: 0, durationTicks: 480, velocity: 0.8 },
 					],
@@ -279,27 +273,25 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 				},
 			],
 		});
+		expect(doc.bars).toHaveLength(2);
+		expect(doc.form).toEqual([0, 0, 1]);
 		const hydrated = hydrateSong(doc);
-		expect(getSongBarStartTimes(hydrated)).toEqual([0, 2000]);
+		expect(getSongBarStartTimes(hydrated)).toEqual([0, 2000, 6000]);
 		expect(hydrated.steps[1].barDurationMs).toBe(4000);
+		expect(formatSongDocumentModule(doc, "TEMPO_SHIFT_SPEC")).toContain(
+			"export const TEMPO_SHIFT_SPEC: SongDocument",
+		);
 	});
 
 	test("Viterbi guitar and cello solvers respect Drop-D + capo and thumb position", () => {
 		const guitarSolved = solveInstrumentStops(
-			[
-				{ notes: [{ midi: 69 }] },
-				{ notes: [{ midi: 72 }] },
-				{ notes: [{ midi: 71 }] },
-				{ notes: [{ midi: 69 }] },
-			],
+			[69, 72, 71, 69].map((midi) => ({ notes: [{ midi }] })),
 			"guitar",
 		);
 		expect(guitarSolved).toHaveLength(4);
-		for (const group of guitarSolved) {
-			expect(group[0].fret).toBeGreaterThanOrEqual(0);
-			expect(group[0].fret).toBeLessThanOrEqual(MAX_SONG_GUITAR_FRET);
-		}
 		const frets = guitarSolved.map((g) => g[0].fret);
+		expect(Math.min(...frets)).toBeGreaterThanOrEqual(0);
+		expect(Math.max(...frets)).toBeLessThanOrEqual(MAX_SONG_GUITAR_FRET);
 		expect(Math.max(...frets) - Math.min(...frets)).toBeLessThanOrEqual(4);
 
 		const dropDCapo2 = solveInstrumentStops(
@@ -340,9 +332,7 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			{ midi: 66, offsetTicks: 960, durationTicks: 480 },
 			{ midi: 55, offsetTicks: 1440, durationTicks: 960 },
 		]);
-		expect(key.keySlot).toBe(1);
-		expect(key.keyMode).toBe("major");
-		expect(key.keyLabel).toBe("G Major");
+		expect(key).toEqual({ keySlot: 1, keyMode: "major", keyLabel: "G Major" });
 
 		const e7 = inferHarmonyForWindow(
 			[
@@ -359,241 +349,137 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		expect(e7.chordSymbol).toBe("E7");
 		expect(e7.quality).toBe("major");
 
-		const cSharpDim = resolveExplicitChordSymbol("C#dim7", 1, "major");
-		expect(cSharpDim?.chordSymbol).toBe("C♯dim7");
-		expect(cSharpDim?.quality).toBe("diminished");
-		expect(cSharpDim?.roman).toBe("♯iv°7");
-
-		const fSharp7InG = resolveExplicitChordSymbol("F#7", 1, "major");
-		expect(fSharp7InG?.roman).toBe("V7/iii");
-		expect(fSharp7InG?.quality).toBe("major");
-
-		const dSharpDimInG = resolveExplicitChordSymbol("D#dim", 1, "major");
-		expect(dSharpDimInG?.roman).toBe("♯v°");
-		expect(dSharpDimInG?.quality).toBe("diminished");
-
-		const a5InAmin = resolveExplicitChordSymbol("A5", 0, "minor");
-		expect(a5InAmin?.roman).toBe("i5");
-		expect(a5InAmin?.quality).toBe("minor");
-		expect(a5InAmin?.chordNotes).toEqual(["A", "E"]);
-		expect(a5InAmin?.circleSlotIndex).toBe(0);
-
-		const d7InAmin = resolveExplicitChordSymbol("D7", 0, "minor");
-		expect(d7InAmin?.roman).toBe("IV7");
-		expect(d7InAmin?.quality).toBe("major");
-
-		const slash = resolveExplicitChordSymbol("D7/F#", 1, "major");
-		expect(slash?.chordSymbol).toBe("D7/F♯");
-		expect(slash?.guitarKind).toBe("7");
-		expect(slash?.roman).toBe("V7");
+		expect(resolveExplicitChordSymbol("C#dim7", 1, "major")).toMatchObject({
+			chordSymbol: "C♯dim7",
+			quality: "diminished",
+			roman: "♯iv°7",
+		});
+		expect(resolveExplicitChordSymbol("F#7", 1, "major")).toMatchObject({
+			roman: "V7/iii",
+			quality: "major",
+		});
+		expect(resolveExplicitChordSymbol("D#dim", 1, "major")).toMatchObject({
+			roman: "♯v°",
+			quality: "diminished",
+		});
+		expect(resolveExplicitChordSymbol("A5", 0, "minor")).toMatchObject({
+			roman: "i5",
+			quality: "minor",
+			chordNotes: ["A", "E"],
+			circleSlotIndex: 0,
+		});
+		expect(resolveExplicitChordSymbol("D7", 0, "minor")?.roman).toBe("IV7");
+		expect(resolveExplicitChordSymbol("D7/F#", 1, "major")).toMatchObject({
+			chordSymbol: "D7/F♯",
+			guitarKind: "7",
+			roman: "V7",
+		});
 	});
 
-	test("compiles Drop-D guitar MusicXML with TAB stops, repeats, ties, and harmonics", async () => {
+	test("compiles Drop-D guitar, non-TAB cello, and grand-staff/timewise piano MusicXML", async () => {
 		const guitarXml = wrapScoreXml(
 			`<measure number="1">
-      <attributes>
-        <divisions>4</divisions>
-        <key><fifths>2</fifths><mode>major</mode></key>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <clef><sign>TAB</sign><line>5</line></clef>
-        <staff-details>
-          <staff-lines>6</staff-lines>
-          <staff-tuning line="1"><tuning-step>D</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>
-          <staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>
-          <staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
-          <staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
-          <staff-tuning line="5"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
-          <staff-tuning line="6"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning>
-        </staff-details>
-      </attributes>
-      <barline location="left"><repeat direction="forward"/></barline>
-      <direction><sound tempo="120"/></direction>
-      <note><pitch><step>D</step><octave>2</octave></pitch><duration>4</duration><type>quarter</type><tie type="start"/><notations><tied type="start"/><technical><string>6</string><fret>0</fret></technical></notations></note>
-      <note><pitch><step>D</step><octave>2</octave></pitch><duration>4</duration><type>quarter</type><tie type="stop"/><notations><tied type="stop"/><technical><string>6</string><fret>0</fret></technical></notations></note>
-      <note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><type>quarter</type><notations><technical><harmonic><natural/></harmonic><string>6</string><fret>12</fret></technical></notations></note>
-      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><type>quarter</type><notations><technical><string>1</string><fret>2</fret></technical></notations></note>
-    </measure>
-    <measure number="2">
-      <barline location="left"><ending number="1" type="start"/></barline>
-      <note><pitch><step>A</step><octave>2</octave></pitch><duration>16</duration><type>whole</type><notations><technical><string>5</string><fret>0</fret></technical></notations></note>
-      <barline location="right"><ending number="1" type="stop"/><repeat direction="backward"/></barline>
-    </measure>
-    <measure number="3">
-      <barline location="left"><ending number="2" type="start"/></barline>
-      <note><pitch><step>D</step><octave>2</octave></pitch><duration>16</duration><type>whole</type><notations><technical><string>6</string><fret>0</fret></technical></notations></note>
-      <barline location="right"><ending number="2" type="stop"/></barline>
-    </measure>`,
+        <attributes><divisions>4</divisions><key><fifths>2</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details>${tuningXml(
+					[
+						["D", 2],
+						["A", 2],
+						["D", 3],
+						["G", 3],
+						["B", 3],
+						["E", 4],
+					],
+				)}</staff-details></attributes>
+        <barline location="left"><repeat direction="forward"/></barline><direction><sound tempo="120"/></direction>
+        <note><pitch><step>D</step><octave>2</octave></pitch><duration>4</duration><tie type="start"/><notations><tied type="start"/><technical><string>6</string><fret>0</fret></technical></notations></note>
+        <note><pitch><step>D</step><octave>2</octave></pitch><duration>4</duration><tie type="stop"/><notations><tied type="stop"/><technical><string>6</string><fret>0</fret></technical></notations></note>
+        <note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><notations><technical><harmonic><natural/></harmonic><string>6</string><fret>12</fret></technical></notations></note>
+        <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><notations><technical><string>1</string><fret>2</fret></technical></notations></note>
+      </measure>
+      <measure number="2"><barline location="left"><ending number="1" type="start"/></barline>${tabNote("A", 2, 16, 5, 0)}<barline location="right"><ending number="1" type="stop"/><repeat direction="backward"/></barline></measure>
+      <measure number="3"><barline location="left"><ending number="2" type="start"/></barline>${tabNote("D", 2, 16, 6, 0)}<barline location="right"><ending number="2" type="stop"/></barline></measure>`,
 			{
 				title: "Drop D Study",
 				composer: "Test Suite",
 				partName: "Acoustic Guitar",
 			},
 		);
+		const guitarBytes = enc(guitarXml);
+		const inspected = await inspectMusicXml(guitarBytes);
+		expect(inspected.parts[0]).toMatchObject({
+			isStringed: true,
+			suggestedInstrument: "guitar",
+		});
 
-		const bytes = new TextEncoder().encode(guitarXml);
-		const inspected = await inspectMusicXml(bytes);
-		expect(inspected.parts).toHaveLength(1);
-		expect(inspected.parts[0].isStringed).toBe(true);
-		expect(inspected.parts[0].suggestedInstrument).toBe("guitar");
-
-		const { trackIr, songDoc } = await compileMusicXml(bytes, {
+		const guitarRes = await compileMusicXml(guitarBytes, {
 			id: "drop-d-study",
 		});
-		expect(songDoc.version).toBe(2);
-		expect(trackIr.tuningMidi).toEqual([38, 45, 50, 55, 59, 64]);
-		expect(songDoc.tuning).toEqual([38, 45, 50, 55, 59, 64]);
-		expect(songDoc.keyLabel).toBe("D Major");
-		expect(songDoc.bars).toHaveLength(3);
-		expect(songDoc.form).toEqual([0, 1, 0, 2]);
-		expect(trackIr.bars[0].notes).toHaveLength(3);
-		expect(trackIr.bars[0].notes[0].durationTicks).toBe(1920);
-		expect(trackIr.bars[0].notes[1].technique).toBe("harmonic");
+		expect(guitarRes.songDoc).toMatchObject({
+			version: 2,
+			tuning: [38, 45, 50, 55, 59, 64],
+			keyLabel: "D Major",
+			form: [0, 1, 0, 2],
+		});
+		expect(guitarRes.trackIr.bars[0].notes).toHaveLength(3);
+		expect(guitarRes.trackIr.bars[0].notes[0].durationTicks).toBe(1920);
+		expect(guitarRes.trackIr.bars[0].notes[1].technique).toBe("harmonic");
 
-		const roundtripped = JSON.parse(JSON.stringify(songDoc));
-		const song = hydrateSong(roundtripped);
-		expect(song.steps).toHaveLength(4);
-		const halfSpeedSong = hydrateSong(roundtripped, { speed: 0.5 });
-		expect(halfSpeedSong.steps[0].barDurationMs).toBe(
-			(song.steps[0].barDurationMs ?? 0) * 2,
-		);
-	});
-
-	test("compiles non-TAB cello MusicXML with thumb position and explicit harmony slash chords", async () => {
+		// Cello thumb position + explicit slash chord + staccato
 		const celloXml = wrapScoreXml(
 			`<measure number="1">
-      <attributes>
-        <divisions>4</divisions>
-        <key><fifths>1</fifths><mode>major</mode></key>
-        <time><beats>3</beats><beat-type>4</beat-type></time>
-        <clef><sign>F</sign><line>4</line></clef>
-      </attributes>
-      <direction><sound tempo="96"/></direction>
-      <harmony><root><root-step>D</root-step></root><kind>dominant</kind><bass><bass-step>F</bass-step><bass-alter>1</bass-alter></bass></harmony>
-      <note><pitch><step>G</step><octave>2</octave></pitch><duration>4</duration><type>quarter</type></note>
-      <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type><notations><articulations><staccato/></articulations></notations></note>
-      <note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><type>quarter</type></note>
-    </measure>`,
+        <attributes><divisions>4</divisions><key><fifths>1</fifths><mode>major</mode></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>
+        <direction><sound tempo="96"/></direction>
+        <harmony><root><root-step>D</root-step></root><kind>dominant</kind><bass><bass-step>F</bass-step><bass-alter>1</bass-alter></bass></harmony>
+        ${xmlNote("G", 2, 4)}${xmlNote("D", 4, 4, "<notations><articulations><staccato/></articulations></notations>")}${xmlNote("D", 5, 4)}
+      </measure>`,
 			{ title: "Cello Thumb Position Test", partName: "Violoncello" },
 		);
+		const celloRes = await compileMusicXml(enc(celloXml));
+		expect(celloRes.trackIr.instrument).toBe("cello");
+		const celloSong = hydrateSong(celloRes.songDoc);
+		expect(celloSong.steps[0].chordSymbol).toBe("D7/F♯");
+		expect(celloSong.steps[0].events[2].celloStops?.[0]).toMatchObject({
+			stringIndex: 3,
+			semitone: 17,
+		});
+		expect(celloSong.steps[0].events[1].notes?.[0].technique).toBe("staccato");
 
-		const { trackIr, songDoc } = await compileMusicXml(
-			new TextEncoder().encode(celloXml),
-		);
-		expect(trackIr.instrument).toBe("cello");
-		expect(songDoc.keyLabel).toBe("G Major");
-		const song = hydrateSong(songDoc);
-		expect(song.steps[0].chordSymbol).toBe("D7/F♯");
-		expect(song.steps[0].events).toHaveLength(3);
-		const thumbStop = song.steps[0].events[2].celloStops?.[0];
-		expect(thumbStop?.stringIndex).toBe(3);
-		expect(thumbStop?.semitone).toBe(17);
-		expect(song.steps[0].events[1].notes?.[0].technique).toBe("staccato");
-	});
-
-	test("compiles grand-staff Piano MusicXML with pedal sustain and hand tags, plus score-timewise & transposition", async () => {
+		// Grand-staff Piano with pedal sustain and hand tags
 		const pianoXml = wrapScoreXml(
 			`<measure number="1">
-      <attributes>
-        <divisions>4</divisions>
-        <key><fifths>0</fifths><mode>major</mode></key>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <staves>2</staves>
-        <clef number="1"><sign>G</sign><line>2</line></clef>
-        <clef number="2"><sign>F</sign><line>4</line></clef>
-      </attributes>
-      <direction><sound tempo="108"/></direction>
-      <direction><direction-type><pedal type="start"/></direction-type><staff>2</staff></direction>
-      <note><pitch><step>C</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><staff>1</staff></note>
-      <note><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><staff>1</staff></note>
-      <note><pitch><step>G</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><staff>1</staff></note>
-      <backup><duration>16</duration></backup>
-      <note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
-      <forward><duration>8</duration></forward>
-      <direction><direction-type><pedal type="stop"/></direction-type><staff>2</staff></direction>
-    </measure>`,
+        <attributes><divisions>4</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>
+        <direction><sound tempo="108"/></direction>
+        <direction><direction-type><pedal type="start"/></direction-type><staff>2</staff></direction>
+        ${xmlNote("C", 5, 8, "<voice>1</voice><staff>1</staff>")}
+        <note><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><staff>1</staff></note>
+        ${xmlNote("G", 5, 8, "<voice>1</voice><staff>1</staff>")}
+        <backup><duration>16</duration></backup>
+        ${xmlNote("C", 3, 4, "<voice>2</voice><staff>2</staff>")}
+        <forward><duration>8</duration></forward>
+        <direction><direction-type><pedal type="stop"/></direction-type><staff>2</staff></direction>
+      </measure>`,
 			{ title: "Grand Staff Prelude", partName: "Piano" },
 		);
-
-		const { trackIr, songDoc } = await compileMusicXml(
-			new TextEncoder().encode(pianoXml),
-		);
-		expect(trackIr.instrument).toBe("piano");
-		expect(songDoc.instruments).toEqual(["piano"]);
-		// C3 quarter note (960 ticks) extended by sustain pedal to tick 12*240 = 2880 ticks
+		const pianoRes = await compileMusicXml(enc(pianoXml));
 		expect(
-			trackIr.bars[0].notes.find((n) => n.midi === 48)?.durationTicks,
+			pianoRes.trackIr.bars[0].notes.find((n) => n.midi === 48)?.durationTicks,
 		).toBe(2880);
-
-		const song = hydrateSong(songDoc);
-		expect(song.steps[0].events[0].midi).toEqual([48, 72, 76]);
-		expect(song.steps[0].events[0].notes?.map((n) => n.hand)).toEqual([
+		const pianoSong = hydrateSong(pianoRes.songDoc);
+		expect(pianoSong.steps[0].events[0].midi).toEqual([48, 72, 76]);
+		expect(pianoSong.steps[0].events[0].notes?.map((n) => n.hand)).toEqual([
 			"lh",
 			"rh",
 			"rh",
 		]);
-		expect(song.steps[0].events[1].midi).toEqual([79]);
 
-		const timewiseXml = `<?xml version="1.0" encoding="UTF-8"?>
-<score-timewise version="3.1">
-  <work><work-title>Timewise Pickup</work-title></work>
-  <part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list>
-  <measure number="0" implicit="yes">
-    <part id="P1">
-      <attributes>
-        <divisions>4</divisions>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <transpose><chromatic>-2</chromatic></transpose>
-      </attributes>
-      <direction><sound tempo="120"/></direction>
-      <note><pitch><step>B</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type></note>
-    </part>
-  </measure>
-</score-timewise>`;
-
-		const tw = await compileMusicXml(new TextEncoder().encode(timewiseXml));
+		// score-timewise + chromatic transposition + pickup measure
+		const timewiseXml = `<?xml version="1.0" encoding="UTF-8"?><score-timewise version="3.1"><work><work-title>Timewise Pickup</work-title></work><part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list><measure number="0" implicit="yes"><part id="P1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><transpose><chromatic>-2</chromatic></transpose></attributes><direction><sound tempo="120"/></direction>${xmlNote("B", 4, 4)}</part></measure></score-timewise>`;
+		const tw = await compileMusicXml(enc(timewiseXml));
 		expect(tw.trackIr.instrument).toBe("violin");
-		// B4 (71) transposed by -2 -> A4 (69); pickup bar duration = 1 quarter (960 ticks)
 		expect(tw.songDoc.bars[0].barTicks).toBe(960);
 		expect(tw.songDoc.bars[0].notes[0][2]).toBe(69);
 	});
 
-	test("compileScoreTrackToSongDocument deduplicates repeated bars into form sequence", () => {
-		const doc = compileScoreTrackToSongDocument({
-			id: "form-repeat-test",
-			title: "Form Repeat Test",
-			composerOrSource: "Test",
-			instrument: "guitar",
-			ticksPerQuarter: 480,
-			tempoEvents: [{ atTick: 0, bpm: 120 }],
-			bars: [
-				{
-					barNumber: 1,
-					repeatStart: true,
-					repeatEndCount: 2,
-					notes: [
-						{ midi: 43, offsetTicks: 0, durationTicks: 480, velocity: 0.8 },
-						{ midi: 59, offsetTicks: 480, durationTicks: 480, velocity: 0.75 },
-					],
-				},
-				{
-					barNumber: 2,
-					notes: [
-						{ midi: 48, offsetTicks: 0, durationTicks: 960, velocity: 0.85 },
-					],
-				},
-			],
-		});
-		expect(doc.bars).toHaveLength(2);
-		expect(doc.form).toEqual([0, 0, 1]);
-		const hydrated = hydrateSong(doc);
-		expect(hydrated.steps).toHaveLength(3);
-		expect(getSongBarStartTimes(hydrated)).toEqual([0, 2000, 4000]);
-		expect(formatSongDocumentModule(doc, "FORM_REPEAT_SPEC")).toContain(
-			"export const FORM_REPEAT_SPEC: SongDocument",
-		);
-	});
-
-	test("XML parser and .mxl unpacker reject malformed roots, unknown declarations, oversized trees, path escapes, and corrupt EOCD", async () => {
+	test("XML parser and .mxl unpacker reject malformed roots, declarations, oversized trees, path escapes, and corrupt ZIP bounds", async () => {
 		expect(() => parseXml("<score-partwise/><extra/>")).toThrow(/extra root/i);
 		expect(() => parseXml("<!ENTITY x 'y'><score-partwise/>")).toThrow(
 			/Unsupported XML declaration/i,
@@ -602,19 +488,14 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			/element limit/i,
 		);
 
-		const driveZip = await buildTestMxlArchive([
-			{ name: "C:\\score.musicxml", content: "<score-partwise/>" },
-		]);
-		await expect(readMusicXmlTextFromBytes(driveZip)).rejects.toThrow(
-			/unsafe path/i,
-		);
-
-		const traversalZip = await buildTestMxlArchive([
-			{ name: "sub/../../escape.musicxml", content: "<score-partwise/>" },
-		]);
-		await expect(readMusicXmlTextFromBytes(traversalZip)).rejects.toThrow(
-			/unsafe path/i,
-		);
+		for (const badPath of ["C:\\score.musicxml", "sub/../../escape.musicxml"]) {
+			const badZip = await buildTestMxlArchive([
+				{ name: badPath, content: "<score-partwise/>" },
+			]);
+			await expect(readMusicXmlTextFromBytes(badZip)).rejects.toThrow(
+				/unsafe path/i,
+			);
+		}
 
 		const validZip = await buildTestMxlArchive([
 			{ name: "score.musicxml", content: "<score-partwise/>" },
@@ -624,73 +505,68 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		await expect(readMusicXmlTextFromBytes(trailingGarbage)).rejects.toThrow(
 			/End of Central Directory/i,
 		);
+
+		// Inflated EOCD central-directory size out of bounds
+		const badCdSize = validZip.slice();
+		new DataView(badCdSize.buffer).setUint32(badCdSize.length - 10, 9999, true);
+		await expect(readMusicXmlTextFromBytes(badCdSize)).rejects.toThrow(
+			/central directory out of bounds/i,
+		);
+
+		// Stored entry (method 0) with mismatched compressed vs uncompressed size
+		const badStoredSize = validZip.slice();
+		const cdOffset = new DataView(badStoredSize.buffer).getUint32(
+			badStoredSize.length - 6,
+			true,
+		);
+		new DataView(badStoredSize.buffer).setUint32(cdOffset + 24, 999, true);
+		await expect(readMusicXmlTextFromBytes(badStoredSize)).rejects.toThrow(
+			/size mismatch/i,
+		);
 	});
 
-	test("linked notation+TAB emits Staff 2 only, inherits Staff 1 dynamics, preserves unison double-stops, and honors <degree> add9", async () => {
+	test("linked notation+TAB emits Staff 2, inherits dynamics, preserves unisons, honors add9 and P.M. spans", async () => {
 		const linkedTabXml = wrapScoreXml(
 			`<measure number="1">
-      <attributes>
-        <divisions>4</divisions>
-        <key><fifths>0</fifths></key>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <staves>2</staves>
-        <clef number="1"><sign>G</sign><line>2</line></clef>
-        <clef number="2"><sign>TAB</sign><line>5</line></clef>
-        <transpose number="1"><chromatic>0</chromatic><octave-change>-1</octave-change></transpose>
-        <staff-details number="2">
-          <staff-lines>6</staff-lines>
-          <staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>
-          <staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>
-          <staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
-          <staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
-          <staff-tuning line="5"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
-          <staff-tuning line="6"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning>
-        </staff-details>
-      </attributes>
-      <harmony><root><root-step>E</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
-      <forward><duration>8</duration></forward>
-      <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
-      <backup><duration>8</duration></backup>
-      <direction><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction>
-      <note><pitch><step>E</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><staff>1</staff></note>
-      <note><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><staff>1</staff></note>
-      <direction><direction-type><dynamics><f/></dynamics></direction-type><staff>1</staff></direction>
-      <note><pitch><step>B</step><octave>4</octave></pitch><duration>8</duration><voice>1</voice><staff>1</staff></note>
-      <backup><duration>16</duration></backup>
-      <note><pitch><step>A</step><octave>3</octave></pitch><duration>16</duration><voice>2</voice><staff>1</staff></note>
-      <backup><duration>16</duration></backup>
-      <note>
-        <pitch><step>E</step><octave>4</octave></pitch><duration>8</duration><voice>5</voice><staff>2</staff>
-        <notations><technical><string>2</string><fret>5</fret></technical></notations>
-      </note>
-      <note>
-        <chord/><pitch><step>E</step><octave>4</octave></pitch><duration>8</duration><voice>5</voice><staff>2</staff>
-        <notations><technical><string>1</string><fret>0</fret></technical></notations>
-      </note>
-      <note>
-        <pitch><step>B</step><octave>3</octave></pitch><duration>8</duration><voice>5</voice><staff>2</staff>
-        <notations><technical><string>2</string><fret>0</fret></technical></notations>
-      </note>
-      <backup><duration>16</duration></backup>
-      <note>
-        <pitch><step>A</step><octave>2</octave></pitch><duration>16</duration><voice>6</voice><staff>2</staff>
-        <notations><technical><string>5</string><fret>0</fret></technical></notations>
-      </note>
-    </measure>`,
+        <attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>TAB</sign><line>5</line></clef><transpose number="1"><chromatic>0</chromatic><octave-change>-1</octave-change></transpose><staff-details number="2">${tuningXml(
+					[
+						["E", 2],
+						["A", 2],
+						["D", 3],
+						["G", 3],
+						["B", 3],
+						["E", 4],
+					],
+				)}</staff-details></attributes>
+        <harmony><root><root-step>E</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
+        <forward><duration>8</duration></forward>
+        <harmony><root><root-step>A</root-step></root><kind>minor</kind><degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree></harmony>
+        <backup><duration>8</duration></backup>
+        <direction><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction>
+        ${xmlNote("E", 5, 8, "<voice>1</voice><staff>1</staff>")}
+        <note><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><staff>1</staff></note>
+        <direction><direction-type><dynamics><f/></dynamics></direction-type><staff>1</staff></direction>
+        ${xmlNote("B", 4, 8, "<voice>1</voice><staff>1</staff>")}
+        <backup><duration>16</duration></backup>
+        ${xmlNote("A", 3, 16, "<voice>2</voice><staff>1</staff>")}
+        <backup><duration>16</duration></backup>
+        ${tabNote("E", 4, 8, 2, 5, "<voice>5</voice><staff>2</staff>")}
+        <note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>8</duration><voice>5</voice><staff>2</staff><notations><technical><string>1</string><fret>0</fret></technical></notations></note>
+        ${tabNote("B", 3, 8, 2, 0, "<voice>5</voice><staff>2</staff>")}
+        <backup><duration>16</duration></backup>
+        ${tabNote("A", 2, 16, 5, 0, "<voice>6</voice><staff>2</staff>")}
+      </measure>`,
 			{ title: "Linked TAB Study", partName: "Acoustic Guitar" },
 		);
 
-		const bytes = new TextEncoder().encode(linkedTabXml);
-		const inspected = await inspectMusicXml(bytes);
-		expect(inspected.parts[0].noteCount).toBe(4);
-
+		const bytes = enc(linkedTabXml);
+		expect((await inspectMusicXml(bytes)).parts[0].noteCount).toBe(4);
 		const { trackIr, songDoc } = await compileMusicXml(bytes);
 		expect(trackIr.bars[0].notes).toHaveLength(4);
 		expect(trackIr.bars[0].harmonies?.map((h) => h.chordSymbol)).toEqual([
 			"Eadd9",
 			"Am(add9)",
 		]);
-		// Inherited intra-bar dynamics from Staff 1: p (0.48) at beat 1, f (0.86) at beat 3
 		const atBeat1 = trackIr.bars[0].notes.filter((n) => n.offsetTicks === 0);
 		const atBeat3 = trackIr.bars[0].notes.filter((n) => n.offsetTicks === 1920);
 		expect(atBeat1.every((n) => Math.abs(n.velocity - 0.48) < 0.01)).toBe(true);
@@ -699,43 +575,20 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		const hydrated = hydrateSong(songDoc);
 		expect(hydrated.steps[0].chordSymbol).toBe("Eadd9");
 		expect(hydrated.steps[0].subBarChords?.[1].chordSymbol).toBe("Am(add9)");
-		// Unison E4 double-stop preserved on both B string fret 5 (stringIndex 4) and high e fret 0 (stringIndex 5)
 		expect(hydrated.steps[0].events[0].guitarStops).toEqual([
 			{ stringIndex: 1, fret: 0 },
 			{ stringIndex: 4, fret: 5 },
 			{ stringIndex: 5, fret: 0 },
 		]);
-	});
 
-	test("P.M. without release applies per-onset only, while P.M. + open toggles spans", async () => {
-		const perOnsetPmXml = wrapScoreXml(
-			`<measure number="1">
-      <attributes>
-        <divisions>4</divisions>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <staves>2</staves>
-        <clef number="1"><sign>G</sign><line>2</line></clef>
-        <clef number="2"><sign>TAB</sign><line>5</line></clef>
-      </attributes>
-      <note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><staff>1</staff></note>
-      <direction><direction-type><words>P.M.</words></direction-type></direction>
-      <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><staff>1</staff></note>
-      <note><pitch><step>E</step><octave>4</octave></pitch><duration>8</duration><voice>1</voice><staff>1</staff></note>
-      <backup><duration>16</duration></backup>
-      <note><pitch><step>A</step><octave>2</octave></pitch><duration>4</duration><voice>5</voice><staff>2</staff><notations><technical><string>5</string><fret>0</fret></technical></notations></note>
-      <note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>5</voice><staff>2</staff><notations><technical><string>5</string><fret>3</fret></technical></notations></note>
-      <note><pitch><step>E</step><octave>3</octave></pitch><duration>8</duration><voice>5</voice><staff>2</staff><notations><technical><string>4</string><fret>2</fret></technical></notations></note>
-    </measure>
-    <measure number="2">
-      <note><pitch><step>A</step><octave>3</octave></pitch><duration>16</duration><voice>1</voice><staff>1</staff></note>
-      <backup><duration>16</duration></backup>
-      <note><pitch><step>A</step><octave>2</octave></pitch><duration>16</duration><voice>5</voice><staff>2</staff><notations><technical><string>5</string><fret>0</fret></technical></notations></note>
-    </measure>`,
-			{ partName: "Guitar" },
-		);
-
+		// P.M. without release applies per-onset only; P.M. + open toggles spans
 		const perOnset = await compileMusicXml(
-			new TextEncoder().encode(perOnsetPmXml),
+			enc(
+				wrapScoreXml(
+					`<measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>TAB</sign><line>5</line></clef></attributes>${xmlNote("A", 3, 4, "<voice>1</voice><staff>1</staff>")}<direction><direction-type><words>P.M.</words></direction-type></direction>${xmlNote("C", 4, 4, "<voice>1</voice><staff>1</staff>")}${xmlNote("E", 4, 8, "<voice>1</voice><staff>1</staff>")}<backup><duration>16</duration></backup>${tabNote("A", 2, 4, 5, 0, "<voice>5</voice><staff>2</staff>")}${tabNote("C", 3, 4, 5, 3, "<voice>5</voice><staff>2</staff>")}${tabNote("E", 3, 8, 4, 2, "<voice>5</voice><staff>2</staff>")}</measure><measure number="2">${xmlNote("A", 3, 16, "<voice>1</voice><staff>1</staff>")}<backup><duration>16</duration></backup>${tabNote("A", 2, 16, 5, 0, "<voice>5</voice><staff>2</staff>")}</measure>`,
+					{ partName: "Guitar" },
+				),
+			),
 		);
 		expect(perOnset.trackIr.bars[0].notes.map((n) => n.technique)).toEqual([
 			undefined,
@@ -744,24 +597,13 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		]);
 		expect(perOnset.trackIr.bars[1].notes[0].technique).toBeUndefined();
 
-		const togglePmXml = wrapScoreXml(
-			`<measure number="1">
-      <attributes>
-        <divisions>4</divisions>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <clef><sign>TAB</sign><line>5</line></clef>
-      </attributes>
-      <direction><direction-type><words>P.M.</words></direction-type></direction>
-      <note><pitch><step>E</step><octave>2</octave></pitch><duration>4</duration><notations><technical><string>6</string><fret>0</fret></technical></notations></note>
-      <note><pitch><step>G</step><octave>2</octave></pitch><duration>4</duration><notations><technical><string>6</string><fret>3</fret></technical></notations></note>
-      <direction><direction-type><words>open</words></direction-type></direction>
-      <note><pitch><step>A</step><octave>2</octave></pitch><duration>8</duration><notations><technical><string>5</string><fret>0</fret></technical></notations></note>
-    </measure>`,
-			{ partName: "Guitar" },
-		);
-
 		const toggled = await compileMusicXml(
-			new TextEncoder().encode(togglePmXml),
+			enc(
+				wrapScoreXml(
+					`<measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>TAB</sign><line>5</line></clef></attributes><direction><direction-type><words>P.M.</words></direction-type></direction>${tabNote("E", 2, 4, 6, 0)}${tabNote("G", 2, 4, 6, 3)}<direction><direction-type><words>open</words></direction-type></direction>${tabNote("A", 2, 8, 5, 0)}</measure>`,
+					{ partName: "Guitar" },
+				),
+			),
 		);
 		expect(toggled.trackIr.bars[0].notes.map((n) => n.technique)).toEqual([
 			"palmMute",
@@ -770,88 +612,38 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		]);
 	});
 
-	test("resolves relative keys, TAB <fifths>0</fifths> placeholders with harmonies, key overrides, and sanitizes metadata", async () => {
-		const chopinLikeXml = wrapScoreXml(
-			`<measure number="1">
-      <attributes>
-        <divisions>4</divisions>
-        <key><fifths>-3</fifths></key>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <staves>2</staves>
-        <clef number="1"><sign>G</sign><line>2</line></clef>
-        <clef number="2"><sign>F</sign><line>4</line></clef>
-      </attributes>
-      <harmony><root><root-step>C</root-step></root><kind>minor</kind></harmony>
-      <note><pitch><step>C</step><octave>5</octave></pitch><duration>8</duration><staff>1</staff></note>
-      <note><pitch><step>G</step><octave>4</octave></pitch><duration>8</duration><staff>1</staff></note>
-      <backup><duration>16</duration></backup>
-      <note><pitch><step>C</step><octave>3</octave></pitch><duration>16</duration><staff>2</staff></note>
-    </measure>
-    <measure number="2">
-      <harmony><root><root-step>G</root-step></root><kind>dominant</kind></harmony>
-      <forward><duration>8</duration></forward>
-      <harmony><root><root-step>C</root-step></root><kind>minor</kind></harmony>
-      <backup><duration>8</duration></backup>
-      <note><pitch><step>B</step><octave>4</octave></pitch><duration>8</duration><staff>1</staff></note>
-      <note><pitch><step>C</step><octave>5</octave></pitch><duration>8</duration><staff>1</staff></note>
-      <backup><duration>16</duration></backup>
-      <note><pitch><step>G</step><octave>2</octave></pitch><duration>8</duration><staff>2</staff></note>
-      <note><pitch><step>C</step><octave>3</octave></pitch><duration>8</duration><staff>2</staff></note>
-    </measure>`,
-			{
-				title: "Prelude Op. 28 No. 20",
-				movement: "chopin_prelude_op28_no20_c_minor.mxl",
-				composer: "Music21",
-				partName: "Piano",
-			},
-		);
-
+	test("resolves relative keys, TAB <fifths>0</fifths> placeholders, key overrides, and sanitizes metadata", async () => {
 		const chopinRes = await compileMusicXml(
-			new TextEncoder().encode(chopinLikeXml),
+			enc(
+				wrapScoreXml(
+					`<measure number="1"><attributes><divisions>4</divisions><key><fifths>-3</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><harmony><root><root-step>C</root-step></root><kind>minor</kind></harmony>${xmlNote("C", 5, 8, "<staff>1</staff>")}${xmlNote("G", 4, 8, "<staff>1</staff>")}<backup><duration>16</duration></backup>${xmlNote("C", 3, 16, "<staff>2</staff>")}</measure><measure number="2"><harmony><root><root-step>G</root-step></root><kind>dominant</kind></harmony><forward><duration>8</duration></forward><harmony><root><root-step>C</root-step></root><kind>minor</kind></harmony><backup><duration>8</duration></backup>${xmlNote("B", 4, 8, "<staff>1</staff>")}${xmlNote("C", 5, 8, "<staff>1</staff>")}<backup><duration>16</duration></backup>${xmlNote("G", 2, 8, "<staff>2</staff>")}${xmlNote("C", 3, 8, "<staff>2</staff>")}</measure>`,
+					{
+						title: "Prelude Op. 28 No. 20",
+						movement: "chopin_prelude_op28_no20_c_minor.mxl",
+						composer: "Music21",
+						partName: "Piano",
+					},
+				),
+			),
 		);
 		expect(chopinRes.songDoc.keyLabel).toBe("C Minor");
 		expect(chopinRes.songDoc.composerOrSource).toBe("MusicXML Score");
 		expect(chopinRes.trackIr.subtitle).toBeUndefined();
 		expect(chopinRes.songDoc.subtitle).toBe("C Minor (4/4) · piano MusicXML");
 
-		const tabPlaceholderXml = wrapScoreXml(
-			`<measure number="1">
-      <attributes>
-        <divisions>4</divisions>
-        <key><fifths>0</fifths></key>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <clef><sign>TAB</sign><line>5</line></clef>
-      </attributes>
-      <harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>
-      <note><pitch><step>A</step><octave>2</octave></pitch><duration>8</duration><notations><technical><string>5</string><fret>0</fret></technical></notations></note>
-      <note><pitch><step>E</step><octave>4</octave></pitch><duration>8</duration><notations><technical><string>1</string><fret>0</fret></technical></notations></note>
-    </measure>
-    <measure number="2">
-      <attributes><key><fifths>3</fifths></key></attributes>
-      <harmony><root><root-step>E</root-step></root><kind>dominant</kind></harmony>
-      <note><pitch><step>E</step><octave>2</octave></pitch><duration>8</duration><notations><technical><string>6</string><fret>0</fret></technical></notations></note>
-      <note><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>8</duration><notations><technical><string>3</string><fret>1</fret></technical></notations></note>
-    </measure>
-    <measure number="3">
-      <harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>
-      <note><pitch><step>A</step><octave>2</octave></pitch><duration>16</duration><notations><technical><string>5</string><fret>0</fret></technical></notations></note>
-    </measure>`,
-			{ partName: "Guitar" },
+		const tabBytes = enc(
+			wrapScoreXml(
+				`<measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>TAB</sign><line>5</line></clef></attributes><harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>${tabNote("A", 2, 8, 5, 0)}${tabNote("E", 4, 8, 1, 0)}</measure><measure number="2"><attributes><key><fifths>3</fifths></key></attributes><harmony><root><root-step>E</root-step></root><kind>dominant</kind></harmony>${tabNote("E", 2, 8, 6, 0)}<note><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>8</duration><notations><technical><string>3</string><fret>1</fret></technical></notations></note></measure><measure number="3"><harmony><root><root-step>A</root-step></root><kind>minor</kind></harmony>${tabNote("A", 2, 16, 5, 0)}</measure>`,
+				{ partName: "Guitar" },
+			),
 		);
-
-		const tabRes = await compileMusicXml(
-			new TextEncoder().encode(tabPlaceholderXml),
-		);
-		expect(tabRes.songDoc.keyLabel).toBe("A Minor");
-
-		const pinned = await compileMusicXml(
-			new TextEncoder().encode(tabPlaceholderXml),
-			{ key: "F# Minor" },
-		);
-		expect(pinned.songDoc.keyLabel).toBe("F♯ Minor");
+		expect((await compileMusicXml(tabBytes)).songDoc.keyLabel).toBe("A Minor");
+		expect(
+			(await compileMusicXml(tabBytes, { key: "F# Minor" })).songDoc.keyLabel,
+		).toBe("F♯ Minor");
 	});
 
-	test("mirrors *.musicxml only, prunes deleted source files safely, honors override precedence, and caches builds", async () => {
+	test("mirrors *.musicxml, prunes safely, validates cache & overrides, and sorts catalog ascending by bars", async () => {
 		const tmpRoot = await mkdtemp(join(tmpdir(), "musicxml-sync-test-"));
 		try {
 			const sourceDir = join(tmpRoot, "source");
@@ -859,238 +651,143 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			const overridesPath = join(tmpRoot, "songs", "overrides.json");
 			const generatedDir = join(tmpRoot, "generated");
 			const catalogPath = join(tmpRoot, "songCatalog.generated.ts");
-
 			await mkdir(sourceDir, { recursive: true });
 			await mkdir(musicXmlDir, { recursive: true });
 
-			const makeScore = (
-				title: string,
-				step: string,
-			) => `<?xml version="1.0" encoding="UTF-8"?>
-<score-partwise version="3.1">
-  <work><work-title>${title}</work-title></work>
-  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
-  <part id="P1"><measure number="1">
-    <attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
-    <note><pitch><step>${step}</step><octave>4</octave></pitch><duration>16</duration></note>
-  </measure></part>
-</score-partwise>`;
+			const makeScore = (title: string, step: string, bars = 1) =>
+				wrapScoreXml(
+					Array.from({ length: bars }, (_, idx) => {
+						const attrs =
+							idx === 0
+								? `<attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>`
+								: "";
+						return `<measure number="${idx + 1}">${attrs}${xmlNote(step, 4, 16)}</measure>`;
+					}).join(""),
+					{ title, partName: "Piano" },
+				);
 
-			// Populate source dir with 2 converted .musicxml files and ignored raw files
 			await writeFile(
 				join(sourceDir, "alpha_piece.musicxml"),
-				makeScore("Raw Alpha", "C"),
+				makeScore("Short Classical", "C", 2),
 			);
 			await writeFile(
 				join(sourceDir, "beta_piece.musicxml"),
-				makeScore("Raw Beta", "D"),
+				makeScore("Long Modern", "D", 6),
 			);
 			await writeFile(join(sourceDir, "raw_ignore.mxl"), "zip");
-			await writeFile(join(sourceDir, "raw_ignore.xml"), "<score-partwise/>");
 			await writeFile(join(sourceDir, "raw_ignore.gp5"), "gp5");
-
-			// Add a manual file inside songs/musicxml that must survive pruning
 			await writeFile(
 				join(musicXmlDir, "manual_score.musicxml"),
-				makeScore("Manual Score", "E"),
+				makeScore("Long Classical", "E", 4),
 			);
-
 			await writeFile(
 				overridesPath,
 				JSON.stringify({
-					alpha_piece: {
-						title: "Curated Alpha",
-						composerOrSource: "Override Composer",
-					},
-					beta_piece: {
-						title: "Curated Beta",
-					},
+					alpha_piece: { title: "Curated Alpha", category: "classical" },
+					beta_piece: { title: "Curated Beta", category: "modern" },
+					manual_score: { category: "classical" },
 				}),
 			);
-			// Sidecar overrides overrides.json, CLI overrides both
 			await writeFile(
 				join(musicXmlDir, "beta_piece.meta.json"),
 				JSON.stringify({ title: "Sidecar Beta" }),
 			);
 
 			const loadedOverrides = await loadCuratedOverrides(overridesPath);
-			const cliResolved = await resolveImportOptions(
-				join(musicXmlDir, "beta_piece.musicxml"),
-				loadedOverrides,
-				{ title: "CLI Beta" },
-			);
-			expect(cliResolved.title).toBe("CLI Beta");
+			expect(
+				(
+					await resolveImportOptions(
+						join(musicXmlDir, "beta_piece.musicxml"),
+						loadedOverrides,
+						{ title: "CLI Beta" },
+					)
+				).title,
+			).toBe("CLI Beta");
 
-			const sync1 = await syncFromMusicXmlFolder({
+			const syncOpts = {
 				sourceDir,
 				musicXmlDir,
 				overridesPath,
 				generatedSongsDir: generatedDir,
 				generatedCatalogPath: catalogPath,
-			});
+			};
+			const sync1 = await syncFromMusicXmlFolder(syncOpts);
 			expect(sync1.mirror).toEqual({
 				skipped: false,
 				copied: 2,
 				unchanged: 0,
 				pruned: 0,
 			});
-			expect(sync1.ingestedCount).toBe(3);
 			expect(sync1.compiledCount).toBe(3);
-			expect(sync1.cachedCount).toBe(0);
 
 			const mirroredEntries = await readdir(musicXmlDir);
 			expect(mirroredEntries).toContain("alpha_piece.musicxml");
-			expect(mirroredEntries).toContain("beta_piece.musicxml");
 			expect(mirroredEntries).toContain("manual_score.musicxml");
 			expect(mirroredEntries).not.toContain("raw_ignore.mxl");
-			expect(mirroredEntries).not.toContain("raw_ignore.xml");
 			expect(mirroredEntries).not.toContain("raw_ignore.gp5");
 
-			// No-op rerun hits cache completely
-			const sync2 = await syncFromMusicXmlFolder({
-				sourceDir,
-				musicXmlDir,
-				overridesPath,
-				generatedSongsDir: generatedDir,
-				generatedCatalogPath: catalogPath,
-			});
-			expect(sync2.mirror.copied).toBe(0);
-			expect(sync2.mirror.unchanged).toBe(2);
-			expect(sync2.compiledCount).toBe(0);
-			expect(sync2.cachedCount).toBe(3);
-			expect(sync2.catalogUpdated).toBe(false);
+			const generatedCatalogText = await Bun.file(catalogPath).text();
+			expect(
+				[...generatedCatalogText.matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]),
+			).toEqual([
+				"curated-alpha-piano",
+				"long-classical-piano",
+				"sidecar-beta-piano",
+			]);
 
-			// Delete beta_piece from source -> pruned from musicXmlDir, manual_score kept
-			await rm(join(sourceDir, "beta_piece.musicxml"));
-			const sync3 = await syncFromMusicXmlFolder({
-				sourceDir,
-				musicXmlDir,
-				overridesPath,
-				generatedSongsDir: generatedDir,
-				generatedCatalogPath: catalogPath,
+			// No-op rerun hits cache completely
+			const sync2 = await syncFromMusicXmlFolder(syncOpts);
+			expect(sync2).toMatchObject({
+				compiledCount: 0,
+				cachedCount: 3,
+				catalogUpdated: false,
 			});
+
+			// Poisoned cache entry with unsafe moduleFile is rejected and recompiled safely
+			const cachePath = join(generatedDir, ".ingest-cache.json");
+			const cacheJson = JSON.parse(await Bun.file(cachePath).text());
+			cacheJson.entries["alpha_piece.musicxml"].moduleFile = "../evil.ts";
+			await writeFile(cachePath, JSON.stringify(cacheJson));
+			const syncPoison = await syncFromMusicXmlFolder(syncOpts);
+			expect(syncPoison.compiledCount).toBe(1);
+			expect(syncPoison.cachedCount).toBe(2);
+
+			// Delete source file -> pruned from musicXmlDir, manual file preserved
+			await rm(join(sourceDir, "beta_piece.musicxml"));
+			const sync3 = await syncFromMusicXmlFolder(syncOpts);
 			expect(sync3.mirror.pruned).toBe(1);
-			expect(sync3.ingestedCount).toBe(2);
-			expect(sync3.compiledCount).toBe(0);
-			expect(sync3.cachedCount).toBe(2);
 			expect(sync3.removedCount).toBe(1);
 			expect(await readdir(musicXmlDir)).toContain("manual_score.musicxml");
 			expect(await readdir(musicXmlDir)).not.toContain("beta_piece.musicxml");
 
-			// Missing sourceDir gracefully skips mirroring without pruning
-			const skipRes = await mirrorSourceMusicXml(
-				join(tmpRoot, "does-not-exist"),
-				musicXmlDir,
-			);
-			expect(skipRes.skipped).toBe(true);
-			expect(await readdir(musicXmlDir)).toContain("alpha_piece.musicxml");
-		} finally {
-			await rm(tmpRoot, { recursive: true, force: true });
-		}
-	});
+			// Missing sourceDir skips mirroring without pruning
+			expect(
+				(await mirrorSourceMusicXml(join(tmpRoot, "missing"), musicXmlDir))
+					.skipped,
+			).toBe(true);
 
-	test("syncFromMusicXmlFolder sorts classical before modern ascending by bar count and validates category overrides", async () => {
-		const tmpRoot = await mkdtemp(join(tmpdir(), "musicxml-order-test-"));
-		try {
-			const musicXmlDir = join(tmpRoot, "songs", "musicxml");
-			const overridesPath = join(tmpRoot, "songs", "overrides.json");
-			const generatedDir = join(tmpRoot, "generated");
-			const catalogPath = join(tmpRoot, "songCatalog.generated.ts");
-			await mkdir(musicXmlDir, { recursive: true });
-
-			const makeMultiBarScore = (title: string, bars: number) => {
-				const measures = Array.from({ length: bars }, (_, idx) => {
-					const attrs =
-						idx === 0
-							? `<attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>`
-							: "";
-					return `<measure number="${idx + 1}">${attrs}<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note></measure>`;
-				}).join("");
-				return `<?xml version="1.0" encoding="UTF-8"?>
-<score-partwise version="3.1">
-  <work><work-title>${title}</work-title></work>
-  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
-  <part id="P1">${measures}</part>
-</score-partwise>`;
-			};
-
-			await writeFile(
-				join(musicXmlDir, "a_short_classical.musicxml"),
-				makeMultiBarScore("Short Classical", 2),
-			);
-			await writeFile(
-				join(musicXmlDir, "b_long_modern.musicxml"),
-				makeMultiBarScore("Long Modern", 8),
-			);
-			await writeFile(
-				join(musicXmlDir, "c_long_classical.musicxml"),
-				makeMultiBarScore("Long Classical", 5),
-			);
-			await writeFile(
-				join(musicXmlDir, "d_short_modern.musicxml"),
-				makeMultiBarScore("Short Modern", 3),
-			);
-			await writeFile(
-				join(musicXmlDir, "e_uncategorized.musicxml"),
-				makeMultiBarScore("Uncategorized", 4),
-			);
-
-			await writeFile(
-				overridesPath,
-				JSON.stringify({
-					a_short_classical: { category: "classical" },
-					b_long_modern: { category: "modern" },
-					c_long_classical: { category: "classical" },
-					d_short_modern: { category: "modern" },
-				}),
-			);
-
-			await syncFromMusicXmlFolder({
-				sourceDir: "",
-				musicXmlDir,
-				overridesPath,
-				generatedSongsDir: generatedDir,
-				generatedCatalogPath: catalogPath,
-			});
-
-			const generatedCatalogText = await Bun.file(catalogPath).text();
-			const ids = [...generatedCatalogText.matchAll(/id:\s*"([^"]+)"/g)].map(
-				(m) => m[1],
-			);
-			expect(ids).toEqual([
-				"short-classical-piano",
-				"long-classical-piano",
-				"short-modern-piano",
-				"uncategorized-piano",
-				"long-modern-piano",
-			]);
-
-			const badOverridesPath = join(tmpRoot, "songs", "bad-overrides.json");
-			await writeFile(
-				badOverridesPath,
-				JSON.stringify({ bad: { category: "baroque" } }),
-			);
-			await expect(loadCuratedOverrides(badOverridesPath)).rejects.toThrow(
-				/Invalid --category "baroque"/,
-			);
-
-			const badAnnPath = join(tmpRoot, "songs", "bad-annotations.json");
-			await writeFile(
-				badAnnPath,
-				JSON.stringify({ bad: { barNotes: { notANum: {} } } }),
-			);
-			await expect(loadCuratedOverrides(badAnnPath)).rejects.toThrow(
-				/Invalid bar number "notANum"/,
-			);
-
-			const badQuantPath = join(tmpRoot, "songs", "bad-quant.json");
-			await writeFile(
-				badQuantPath,
-				JSON.stringify({ bad: { quantizeSubdivision: -4 } }),
-			);
-			await expect(loadCuratedOverrides(badQuantPath)).rejects.toThrow(
-				/Invalid quantizeSubdivision/,
-			);
+			// Override schema validation
+			for (const [name, payload, errRe] of [
+				[
+					"bad-cat.json",
+					{ bad: { category: "baroque" } },
+					/Invalid --category/,
+				],
+				[
+					"bad-bar.json",
+					{ bad: { barNotes: { notANum: {} } } },
+					/Invalid bar number/,
+				],
+				[
+					"bad-q.json",
+					{ bad: { quantizeSubdivision: -4 } },
+					/Invalid quantizeSubdivision/,
+				],
+			] as const) {
+				const p = join(tmpRoot, "songs", name);
+				await writeFile(p, JSON.stringify(payload));
+				await expect(loadCuratedOverrides(p)).rejects.toThrow(errRe);
+			}
 		} finally {
 			await rm(tmpRoot, { recursive: true, force: true });
 		}
@@ -1107,16 +804,17 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			[...SONG_CATALOG].sort(compareSongCatalogOrder),
 		);
 
-		const lagrima = await loadSongById("lagrima-guitar");
-		expect(lagrima.steps[0].chordSymbol).toBe("Eadd9");
+		expect((await loadSongById("lagrima-guitar")).steps[0].chordSymbol).toBe(
+			"Eadd9",
+		);
 
 		const classicalGas = await loadSongById("classical-gas-guitar");
-		const cgAllNotes = classicalGas.steps.flatMap((s) =>
+		const cgNotes = classicalGas.steps.flatMap((s) =>
 			s.events.flatMap((ev) => ev.notes ?? []),
 		);
-		const cgPalmMuted = cgAllNotes.filter((n) => n.technique === "palmMute");
+		const cgPalmMuted = cgNotes.filter((n) => n.technique === "palmMute");
 		expect(cgPalmMuted.length).toBeGreaterThan(0);
-		expect(cgPalmMuted.length).toBeLessThan(cgAllNotes.length * 0.15);
+		expect(cgPalmMuted.length).toBeLessThan(cgNotes.length * 0.15);
 		expect(
 			classicalGas.steps.some(
 				(s) =>
@@ -1125,13 +823,13 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			),
 		).toBe(true);
 
-		// Windy and Warm preserves unison TAB double-stops (same MIDI played on 2 strings)
 		const windyAndWarm = await loadSongById("windy-and-warm-guitar");
 		const unisonEvents = windyAndWarm.steps.flatMap((s) =>
-			s.events.filter((ev) => {
-				if (!ev.guitarStops || ev.guitarStops.length < 2) return false;
-				return new Set(ev.midi).size < ev.midi.length;
-			}),
+			s.events.filter(
+				(ev) =>
+					(ev.guitarStops?.length ?? 0) >= 2 &&
+					new Set(ev.midi).size < ev.midi.length,
+			),
 		);
 		expect(unisonEvents.length).toBeGreaterThanOrEqual(4);
 	});

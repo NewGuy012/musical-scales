@@ -85,10 +85,7 @@ export interface ColorHarmonyAnalysis {
 	};
 }
 
-/**
- * Picks a clean chord root without double-accidentals (or impractical B♯/E♯/F♭/C♭ roots
- * on chromatic substitutions so Piano/Guitar/Cello chord voicings stay easy to read).
- */
+/** Picks a clean chord root without double-accidentals or awkward enharmonics. */
 function cleanRoot(
 	pc: number,
 	bias: "sharp" | "flat" | "readable-sharp",

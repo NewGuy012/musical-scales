@@ -515,10 +515,7 @@ function stripUndefinedOptions(
 	return out as MusicXmlImportOptions;
 }
 
-/**
- * Resolves import options with precedence:
- * CLI flags > `<stem>.meta.json` > `songs/overrides.json` > MusicXML tags.
- */
+/** Precedence: CLI flags > `<stem>.meta.json` > `songs/overrides.json` > MusicXML tags. */
 export async function resolveImportOptions(
 	filePath: string,
 	overrides: CuratedOverridesMap,
@@ -599,12 +596,7 @@ async function readMirrorManifest(manifestPath: string): Promise<string[]> {
 	return [];
 }
 
-/**
- * Mirrors converted `*.musicxml` files 1-to-1 from `sourceDir` into `musicXmlDir`.
- * Uses SHA-256 comparison to copy only changed files and tracks mirrored filenames
- * in `.mirror-manifest.json` so deleted source files are pruned cleanly without
- * touching manually added scores.
- */
+/** Mirrors `*.musicxml` 1-to-1 from `sourceDir` into `musicXmlDir`, pruning only tracked files. */
 export async function mirrorSourceMusicXml(
 	sourceDirRaw?: string,
 	musicXmlDir = MUSICXML_DIR,
@@ -671,9 +663,7 @@ export async function mirrorSourceMusicXml(
 			try {
 				await rm(stalePath, { force: true });
 				pruned++;
-			} catch {
-				// Ignore already-deleted files
-			}
+			} catch {}
 		}
 	}
 
@@ -786,9 +776,7 @@ async function readIngestCache(
 			}
 			return clean;
 		}
-	} catch {
-		// Cache missing or invalid
-	}
+	} catch {}
 	return {};
 }
 

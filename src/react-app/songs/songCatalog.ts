@@ -107,10 +107,7 @@ if (import.meta.hot) {
 	});
 }
 
-/**
- * Dynamically imports and hydrates a single ingested song on demand so Bun
- * code-splits each MusicXML-derived score out of the main application bundle.
- */
+/** Dynamically imports and hydrates a song chunk on demand. */
 export function loadSongById(id: string): Promise<SongExample> {
 	const cached = songCache.get(id);
 	if (cached) return cached;

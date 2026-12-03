@@ -17,25 +17,11 @@ import {
 function createMemoryStorage(): Storage {
 	const map = new Map<string, string>();
 	return {
-		get length() {
-			return map.size;
-		},
-		clear() {
-			map.clear();
-		},
-		getItem(key: string) {
-			return map.get(key) ?? null;
-		},
-		key(index: number) {
-			return [...map.keys()][index] ?? null;
-		},
-		removeItem(key: string) {
-			map.delete(key);
-		},
-		setItem(key: string, value: string) {
+		getItem: (key: string) => map.get(key) ?? null,
+		setItem: (key: string, value: string) => {
 			map.set(key, value);
 		},
-	};
+	} as unknown as Storage;
 }
 
 describe("studioState URL & localStorage persistence", () => {
@@ -71,6 +57,7 @@ describe("studioState URL & localStorage persistence", () => {
 		});
 		expect(parseUrlKeyParam("G#", "major")).toEqual({ slot: 8 });
 		expect(parseUrlKeyParam("invalid", "major")).toBeNull();
+		expect(parseUrlKeyParam("C".repeat(20), "major")).toBeNull();
 		expect(parseUrlKeyParam("", "major")).toBeNull();
 	});
 

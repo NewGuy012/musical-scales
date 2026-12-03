@@ -33,10 +33,7 @@ function songCategoryRank(category?: SongCategory): number {
 	return category === "classical" ? 0 : 1;
 }
 
-/**
- * Sorts catalog songs with classical pieces first, followed by modern pieces,
- * each group ordered ascending by total bar count.
- */
+/** Sorts classical before modern, each ascending by bar count. */
 export function compareSongCatalogOrder(
 	a: { category?: SongCategory; barCount: number; title: string; id: string },
 	b: { category?: SongCategory; barCount: number; title: string; id: string },
@@ -450,10 +447,7 @@ export function scaleSongExampleSpeed(
 	};
 }
 
-/**
- * Hydrates a canonical tick-based `SongDocument` into a timed `SongExample`
- * ready for Web Audio playback and instrument visualizer highlighting.
- */
+/** Hydrates a tick-based `SongDocument` into a timed `SongExample`. */
 export function hydrateSong(
 	doc: SongDocument,
 	options?: { speed?: number },
@@ -930,7 +924,6 @@ export function findSongSectionForBar(
 	);
 }
 
-/** Clamps an inclusive bar-index loop range within a song's playable bars. */
 export function clampSongLoopRange(
 	song: SongExample,
 	range: SongLoopRange,
@@ -951,7 +944,6 @@ export function clampSongLoopRange(
 	};
 }
 
-/** Resolves inclusive bar loop bounds into `[startMs, endMs)` playback timestamps. */
 export function getSongLoopBoundsMs(
 	song: SongExample,
 	range: SongLoopRange,
@@ -968,7 +960,6 @@ export function getSongLoopBoundsMs(
 	return { startMs, endMs };
 }
 
-/** Computes the full MIDI pitch span played across all bars of a song. */
 export function getSongMidiRange(
 	song: SongExample,
 ): { minMidi: number; maxMidi: number } | null {
@@ -987,7 +978,6 @@ export function getSongMidiRange(
 	return minMidi <= maxMidi ? { minMidi, maxMidi } : null;
 }
 
-/** Returns true when a song contains explicit right-hand and left-hand piano tags. */
 export function songHasPianoHands(song: SongExample): boolean {
 	let hasRh = false;
 	let hasLh = false;
@@ -1004,7 +994,6 @@ export function songHasPianoHands(song: SongExample): boolean {
 	return false;
 }
 
-/** Filters flattened song playback events to the requested piano hand while keeping bar timing intact. */
 export function filterFlattenedStepsByHand(
 	events: FlattenedSongStep[],
 	handFilter: PianoHandFilter,

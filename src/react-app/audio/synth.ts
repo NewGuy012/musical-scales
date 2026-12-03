@@ -1479,7 +1479,6 @@ function getDroneFilterCutoff(rootMidi: number): number {
 	return clamp(midiToFrequency(rootMidi) * 3.2, 320, 760);
 }
 
-/** Stops any active continuous tonic drone with a smooth release envelope. */
 export function stopTonicDrone(): void {
 	const drone = activeTonicDrone;
 	if (!drone) return;
@@ -1502,7 +1501,6 @@ export function stopTonicDrone(): void {
 	});
 }
 
-/** Starts a warm continuous tonic drone (root + gentle fifth) for scale and intonation practice. */
 export function startTonicDrone(midiNotes: readonly number[]): void {
 	const validMidi = midiNotes.filter(isValidMidi);
 	if (validMidi.length === 0) {
@@ -1559,7 +1557,6 @@ export function startTonicDrone(midiNotes: readonly number[]): void {
 	activeTonicDrone = { ctx, masterGain, filter, voices };
 }
 
-/** Glides an active tonic drone smoothly to a new pitch set, or starts it if inactive. */
 export function updateTonicDrone(midiNotes: readonly number[]): void {
 	const validMidi = midiNotes.filter(isValidMidi);
 	if (validMidi.length === 0) {

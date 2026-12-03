@@ -433,10 +433,7 @@ export function inferGuitarChordKind(
 	return quality;
 }
 
-/**
- * Resolves any pitch class to a spelled note name, preferring chord tones first,
- * then scale degrees, then chromatic sharp/flat fallback.
- */
+/** Resolves pitch classes preferring chord tones, then scale tones, then chromatic fallback. */
 export function createPitchClassNameResolver(
 	chordNotes: string[],
 	scaleNotes: string[],

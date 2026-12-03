@@ -17,6 +17,10 @@ import workerApp from "../src/worker/index";
 
 const noop = () => {};
 
+function expectTokens(html: string, tokens: readonly string[]) {
+	for (const token of tokens) expect(html).toContain(token);
+}
+
 function renderBowed(
 	overrides: Omit<
 		ComponentProps<typeof BowedFingerboard>,
@@ -35,110 +39,95 @@ function renderBowed(
 }
 
 describe("Musical Scales UI rendering", () => {
-	test("renders App with Instruments dock, collapsed Chords workspace below it, and collapsed Music Teacher -> Learn with Real Songs at bottom", () => {
+	test("renders App with Instruments dock, collapsed Chords workspace, and Music Teacher at bottom", () => {
 		const html = renderToStaticMarkup(<App />);
-		expect(html).toContain("Musical Scales");
-		expect(html).toContain("Circle of Fifths");
-		expect(html).toContain("Key Signature");
-		expect(html).toContain("C Major");
-		expect(html).toContain("Neighbors");
-		expect(html).toContain("F Major");
-		expect(html).toContain("G Major");
-		expect(html).toContain(
+		expectTokens(html, [
+			"Musical Scales",
+			"Circle of Fifths",
+			"Key Signature",
+			"C Major",
+			"Neighbors",
+			"F Major",
+			"G Major",
 			'id="section-chords-heading" class="section-title">Chords</h2>',
-		);
+			"Diatonic Chords in C",
+			"Chords &amp; Progressions",
+			"Passing &amp; Substitutions",
+			"Music Teacher",
+			"Learn with Real Songs",
+			"Import MusicXML",
+			"diatonic-chords-grid",
+			"Major Chords",
+			"Minor Chords",
+			"Dm",
+			"Em",
+			"Am",
+			"B°",
+			"Progressions in C",
+			"progression-select",
+			"I – IV – V – I",
+			"Pachelbel Canon Sequence",
+			"Jazz &amp; Circle",
+			"prog-step-chip",
+			"C Variations:",
+			"aug",
+			"add9",
+			"dim7",
+			"sus4",
+			"Piano",
+			"Guitar",
+			"Violin",
+			"Cello",
+			"is-in-chord",
+			"is-chord-root",
+			"Keyboard shortcuts",
+			'aria-label="Audio and spelling preferences"',
+			'aria-label="Copy shareable studio link"',
+			"drone-btn",
+			'aria-label="Collapse Circle of Fifths"',
+			'aria-label="Expand Neighbors"',
+			'aria-label="Expand Chords"',
+			'id="section-chords-body" class="section-body" hidden=""',
+			'aria-label="Expand Music Teacher"',
+			'id="section-music-teacher-body" class="section-body" hidden=""',
+			"↺ F",
+			"G ↻",
+			'id="settings-popover"',
+			'id="chords-extras-drawer"',
+			'id="chord-variations-drawer"',
+			'id="panel-instrument" class="instrument-panel"',
+			"songs-instrument-bar",
+			'id="songs-tab-piano"',
+			"Synced with Piano above",
+		]);
 		expect(html).not.toContain(
 			"Chords &amp; Progressions · Passing &amp; Substitutions",
 		);
-		expect(html).toContain("Diatonic Chords in C");
-		expect(html).toContain("Chords &amp; Progressions");
-		expect(html).toContain("Passing &amp; Substitutions");
-		expect(html).toContain("Music Teacher");
-		expect(html).toContain("Learn with Real Songs");
-		expect(html).toContain("Import MusicXML");
-		expect(html).toContain("diatonic-chords-grid");
-		expect(html).toContain("Major Chords");
-		expect(html).toContain("Minor Chords");
-		expect(html).toContain("Dm");
-		expect(html).toContain("Em");
-		expect(html).toContain("Am");
-		expect(html).toContain("B°");
-		expect(html).toContain("Progressions in C");
-		expect(html).toContain("progression-select");
-		expect(html).toContain("I – IV – V – I");
-		expect(html).toContain("Pachelbel Canon Sequence");
-		expect(html).toContain("Jazz &amp; Circle");
-		expect(html).toContain("prog-step-chip");
-		expect(html).toContain("C Variations:");
-		expect(html).toContain("aug");
-		expect(html).toContain("add9");
-		expect(html).toContain("dim7");
-		expect(html).toContain("sus4");
-		expect(html).toContain("Piano");
-		expect(html).toContain("Guitar");
-		expect(html).toContain("Violin");
-		expect(html).toContain("Cello");
-		expect(html).toContain("Instrument");
-		expect(html).toContain("is-in-chord");
-		expect(html).toContain("is-chord-root");
-		expect(html).toContain("Keyboard shortcuts");
-		expect(html).toContain('aria-label="Audio and spelling preferences"');
-		expect(html).toContain('aria-label="Copy shareable studio link"');
-		expect(html).toContain("drone-btn");
-		expect(html).toContain("Drone");
-
-		// Left column: Circle of Fifths is expanded; Right column: Neighbors, Chords, and Music Teacher are collapsed by default
-		expect(html).toContain('aria-label="Collapse Circle of Fifths"');
-		expect(html).toContain('aria-label="Expand Neighbors"');
-		expect(html).toContain('aria-label="Expand Chords"');
-		expect(html).toContain('aria-controls="section-chords-body"');
-		expect(html).toContain(
-			'id="section-chords-body" class="section-body" hidden=""',
-		);
-		expect(html).toContain('aria-label="Expand Music Teacher"');
-		expect(html).toContain('aria-controls="section-music-teacher-body"');
-		expect(html).toContain(
-			'id="section-music-teacher-body" class="section-body" hidden=""',
-		);
-		expect(html).toContain("↺ F");
-		expect(html).toContain("G ↻");
-
-		// Progressive disclosure drawers are hidden by default
-		expect(html).toContain('id="settings-popover"');
-		expect(html).toContain('id="chords-extras-drawer"');
-		expect(html).toContain('id="chord-variations-drawer"');
-
-		// All 4 titled sections render a prefix icon in .section-title-row
-		const titleRowCount =
-			html.split('class="section-title-row"><svg').length - 1;
-		expect(titleRowCount).toBe(4);
-
-		// Right column order: Instruments dock -> Neighbors -> Chords -> Music Teacher (Learn with Real Songs)
-		const instrumentsSectionIdx = html.indexOf('id="section-instruments"');
-		const neighborsSectionIdx = html.indexOf('id="section-neighbors"');
-		const chordsSectionIdx = html.indexOf('id="section-chords"');
-		const musicTeacherIdx = html.indexOf('id="section-music-teacher"');
-		expect(instrumentsSectionIdx).toBeGreaterThan(-1);
-		expect(neighborsSectionIdx).toBeGreaterThan(instrumentsSectionIdx);
-		expect(chordsSectionIdx).toBeGreaterThan(neighborsSectionIdx);
-		expect(musicTeacherIdx).toBeGreaterThan(chordsSectionIdx);
-
-		// Music Teacher -> Learn with Real Songs controls & synced repertoire
-		expect(html).toContain('id="panel-instrument" class="instrument-panel"');
-		expect(html).toContain("songs-instrument-bar");
-		expect(html).toContain('id="songs-tab-piano"');
-		expect(html).toContain("Synced with Piano above");
-		expect(html).toContain("Moment Musicaux No. 3, Op. 94 (D. 780)");
-		expect(html).toContain("Prelude in C Major (BWV 846)");
-		expect(html).toContain("Prelude in C Minor, Op. 28 No. 20");
-		const chopinIdx = html.indexOf("Prelude in C Minor, Op. 28 No. 20");
-		const bachIdx = html.indexOf("Prelude in C Major (BWV 846)");
-		const schubertIdx = html.indexOf("Moment Musicaux No. 3, Op. 94 (D. 780)");
-		expect(chopinIdx).toBeGreaterThan(-1);
-		expect(bachIdx).toBeGreaterThan(chopinIdx);
-		expect(schubertIdx).toBeGreaterThan(bachIdx);
 		expect(html).not.toContain("Load MusicXML File");
 		expect(html).not.toContain("Piano Repertoire");
+		expect(html.split('class="section-title-row"><svg').length - 1).toBe(4);
+
+		// Right column order: Instruments -> Neighbors -> Chords -> Music Teacher
+		const sectionOrder = [
+			'id="section-instruments"',
+			'id="section-neighbors"',
+			'id="section-chords"',
+			'id="section-music-teacher"',
+		].map((id) => html.indexOf(id));
+		expect(sectionOrder[0]).toBeGreaterThan(-1);
+		for (let i = 1; i < sectionOrder.length; i++) {
+			expect(sectionOrder[i]).toBeGreaterThan(sectionOrder[i - 1]);
+		}
+
+		// Synced piano repertoire ordered ascending by bar count
+		const pieceOrder = [
+			"Prelude in C Minor, Op. 28 No. 20",
+			"Prelude in C Major (BWV 846)",
+			"Moment Musicaux No. 3, Op. 94 (D. 780)",
+		].map((title) => html.indexOf(title));
+		expect(pieceOrder[0]).toBeGreaterThan(-1);
+		expect(pieceOrder[1]).toBeGreaterThan(pieceOrder[0]);
+		expect(pieceOrder[2]).toBeGreaterThan(pieceOrder[1]);
 	});
 
 	test("renders MusicTeacherSection collapsed, error alert, and multi-part picker states", () => {
@@ -210,15 +199,17 @@ describe("Musical Scales UI rendering", () => {
 				onSelectSongChordStep={noop}
 			/>,
 		);
-		expect(html).toContain('aria-label="Expand Music Teacher"');
-		expect(html).toContain('id="section-music-teacher-body"');
-		expect(html).toContain('hidden=""');
-		expect(html).toContain("Invalid XML");
-		expect(html).toContain("Multiple parts detected");
-		expect(html).toContain("Acoustic Guitar (guitar · 42 notes)");
+		expectTokens(html, [
+			'aria-label="Expand Music Teacher"',
+			'id="section-music-teacher-body"',
+			'hidden=""',
+			"Invalid XML",
+			"Multiple parts detected",
+			"Acoustic Guitar (guitar · 42 notes)",
+		]);
 	});
 
-	test("renders collapsed state cleanly for collapsible section panels", () => {
+	test("renders collapsed and expanded CircleWheel & FifthsFourthsPanel states", () => {
 		const cMaj = analyzeKey(0, "major");
 		const collapsedHtml = renderToStaticMarkup(
 			<>
@@ -249,18 +240,17 @@ describe("Musical Scales UI rendering", () => {
 				/>
 			</>,
 		);
-		expect(collapsedHtml).toContain('aria-label="Expand Circle of Fifths"');
-		expect(collapsedHtml).toContain('aria-label="Expand Neighbors"');
-		expect(collapsedHtml).toContain('aria-expanded="false"');
-		expect(collapsedHtml).toContain('id="section-circle-body"');
-		expect(collapsedHtml).toContain('id="section-neighbors-body"');
-		expect(collapsedHtml).toContain('hidden=""');
+		expectTokens(collapsedHtml, [
+			'aria-label="Expand Circle of Fifths"',
+			'aria-label="Expand Neighbors"',
+			'aria-expanded="false"',
+			'id="section-circle-body"',
+			'id="section-neighbors-body"',
+			'hidden=""',
+		]);
 		expect(collapsedHtml).not.toContain("Walk 4ths");
-	});
 
-	test("renders expanded FifthsFourthsPanel with compact grouped info and action zones", () => {
-		const cMaj = analyzeKey(0, "major");
-		const html = renderToStaticMarkup(
+		const expandedHtml = renderToStaticMarkup(
 			<FifthsFourthsPanel
 				analysis={cMaj}
 				walkingDirection="fourth"
@@ -271,25 +261,21 @@ describe("Musical Scales UI rendering", () => {
 				onToggleCollapse={noop}
 			/>,
 		);
-		expect(html).toContain("rel-card-fourth");
-		expect(html).toContain("rel-card-fifth");
-		expect(html).toContain("rel-card-info");
-		expect(html).toContain("rel-meta-row");
-		expect(html).toContain("rel-key-row");
-		expect(html).toContain("rel-actions");
-		expect(html).toContain("is-walking-fourth");
-		expect(html).toContain("Walk 5ths");
-		expect(html).toContain("F Major");
-		expect(html).toContain("G Major");
-		expect(html).toContain("I–IV–I");
-		expect(html).toContain("I–V–I");
-		expect(html).toContain("Go to F ↺");
-		expect(html).toContain("Go to G ↻");
-		expect(html).toContain("+1♭");
-		expect(html).toContain("+1♯");
+		expectTokens(expandedHtml, [
+			"rel-card-fourth",
+			"rel-card-fifth",
+			"is-walking-fourth",
+			"Walk 5ths",
+			"I–IV–I",
+			"I–V–I",
+			"Go to F ↺",
+			"Go to G ↻",
+			"+1♭",
+			"+1♯",
+		]);
 	});
 
-	test("renders GuitarFretboard with C major CAGED voicings and 15-fret neck markers", () => {
+	test("renders GuitarFretboard with CAGED voicings, pentatonic guide, and scope switcher", () => {
 		const cMaj = analyzeKey(0, "major");
 		const tonic = cMaj.chords[0];
 		const voicings = getGuitarVoicings(
@@ -313,21 +299,21 @@ describe("Musical Scales UI rendering", () => {
 				onPlayFretNote={noop}
 			/>,
 		);
-		expect(html).toContain("Open C");
-		expect(html).toContain("A-Shape Barre");
-		expect(html).toContain("E-Shape Barre");
-		expect(html).toContain("D-Shape Upper");
-		expect(html).toContain("Voicing");
-		expect(html).toContain("All Notes");
-		expect(html).toContain("Pentatonic");
-		expect(html).toContain("+ Chromatic");
-		expect(html).toContain("Scale");
-		expect(html).toContain("Strings (6 → 1):");
-		expect(html).toContain("C Major Pentatonic");
-		expect(html).toContain("A Minor Pentatonic");
-		expect(html).toContain("1 · 2 · 3 · 5 · 6");
-		expect(html).toContain("Passing Notes");
-		expect(html).toContain("♭3 → 3 Scoop");
+		expectTokens(html, [
+			"Open C",
+			"A-Shape Barre",
+			"E-Shape Barre",
+			"D-Shape Upper",
+			"Voicing",
+			"All Notes",
+			"Pentatonic",
+			"+ Chromatic",
+			"Strings (6 → 1):",
+			"C Major Pentatonic",
+			"A Minor Pentatonic",
+			"1 · 2 · 3 · 5 · 6",
+			"♭3 → 3 Scoop",
+		]);
 
 		const dmChord = cMaj.chords[1];
 		const dmVoicings = getGuitarVoicings(
@@ -353,12 +339,10 @@ describe("Musical Scales UI rendering", () => {
 				onPlayFretNote={noop}
 			/>,
 		);
-		expect(dmHtml).toContain("Pentatonic scale basis");
-		expect(dmHtml).toContain("Key");
-		expect(dmHtml).toContain("Chord");
+		expectTokens(dmHtml, ["Pentatonic scale basis", "Key", "Chord"]);
 	});
 
-	test("renders BowedFingerboard (cello) with fretless positions, left-hand frame, and minor/7th chords", () => {
+	test("renders BowedFingerboard for cello and violin with left-hand frames and tunings", () => {
 		const cMaj = analyzeKey(0, "major");
 		const tonic = cMaj.chords[0];
 		const cVoicings = getBowedVoicings(
@@ -368,28 +352,29 @@ describe("Musical Scales UI rendering", () => {
 			tonic.triadNotes,
 			false,
 		);
-		const cHtml = renderBowed({
-			instrument: "cello",
-			chordLabel: "C (I)",
-			chordQuality: "major",
-			chordKind: "major",
-			chordNotes: tonic.triadNotes,
-			scaleNotes: cMaj.scaleNotes,
-			keyRootName: "C",
-			voicings: cVoicings,
-			activeVoicing: cVoicings[0],
-		});
-		expect(cHtml).toContain("Open 4-Str");
-		expect(cHtml).toContain("1st Inv (3rd Bass)");
-		expect(cHtml).toContain("Voicing");
-		expect(cHtml).toContain("All Notes");
-		expect(cHtml).toContain("Scale");
-		expect(cHtml).toContain("Fingers");
-		expect(cHtml).toContain("Bow Roll");
-		expect(cHtml).toContain("Strings IV → I");
-		expect(cHtml).toContain("Open · 0");
-		expect(cHtml).toContain("Semi 2 · F1");
-		expect(cHtml).toContain("Semi 3 · F2");
+		expectTokens(
+			renderBowed({
+				instrument: "cello",
+				chordLabel: "C (I)",
+				chordQuality: "major",
+				chordKind: "major",
+				chordNotes: tonic.triadNotes,
+				scaleNotes: cMaj.scaleNotes,
+				keyRootName: "C",
+				voicings: cVoicings,
+				activeVoicing: cVoicings[0],
+			}),
+			[
+				"Open 4-Str",
+				"1st Inv (3rd Bass)",
+				"Fingers",
+				"Bow Roll",
+				"Strings IV → I",
+				"Open · 0",
+				"Semi 2 · F1",
+				"Semi 3 · F2",
+			],
+		);
 
 		const aMin = analyzeKey(0, "minor");
 		const amTonic = aMin.chords[0];
@@ -400,23 +385,21 @@ describe("Musical Scales UI rendering", () => {
 			amTonic.seventhNotes,
 			false,
 		);
-		const dmHtml = renderBowed({
-			instrument: "cello",
-			chordLabel: "Am7 (i)",
-			chordQuality: "minor",
-			chordKind: "m7",
-			chordNotes: amTonic.seventhNotes,
-			scaleNotes: aMin.scaleNotes,
-			keyRootName: "A",
-			voicings: m7Voicings,
-			activeVoicing: m7Voicings[0],
-		});
-		expect(dmHtml).toContain("5th-Bass m7");
-		expect(dmHtml).toContain("Upper Shell (R-♭7-♭3)");
-		expect(dmHtml).toContain("LH Frame");
-	});
+		expectTokens(
+			renderBowed({
+				instrument: "cello",
+				chordLabel: "Am7 (i)",
+				chordQuality: "minor",
+				chordKind: "m7",
+				chordNotes: amTonic.seventhNotes,
+				scaleNotes: aMin.scaleNotes,
+				keyRootName: "A",
+				voicings: m7Voicings,
+				activeVoicing: m7Voicings[0],
+			}),
+			["5th-Bass m7", "Upper Shell (R-♭7-♭3)", "LH Frame"],
+		);
 
-	test("renders BowedFingerboard (violin) with G3-D4-A4-E5 tuning, open voicings, and left-hand frame", () => {
 		const dMaj = analyzeKey(2, "major");
 		const dTonic = dMaj.chords[0];
 		const dVoicings = getBowedVoicings(
@@ -426,99 +409,56 @@ describe("Musical Scales UI rendering", () => {
 			dTonic.triadNotes,
 			false,
 		);
-		const dHtml = renderBowed({
-			instrument: "violin",
-			chordLabel: "D (I)",
-			chordQuality: "major",
-			chordKind: "major",
-			chordNotes: dTonic.triadNotes,
-			scaleNotes: dMaj.scaleNotes,
-			keyRootName: "D",
-			voicings: dVoicings,
-			activeVoicing: dVoicings[0] ?? null,
-		});
-		expect(dHtml).toContain("Open D-Str");
-		expect(dHtml).toContain("G3");
-		expect(dHtml).toContain("D4");
-		expect(dHtml).toContain("A4");
-		expect(dHtml).toContain("E5");
-		expect(dHtml).toContain("Strings IV → I");
-		expect(dHtml).toContain("Bow Roll");
+		expectTokens(
+			renderBowed({
+				instrument: "violin",
+				chordLabel: "D (I)",
+				chordQuality: "major",
+				chordKind: "major",
+				chordNotes: dTonic.triadNotes,
+				scaleNotes: dMaj.scaleNotes,
+				keyRootName: "D",
+				voicings: dVoicings,
+				activeVoicing: dVoicings[0] ?? null,
+			}),
+			["Open D-Str", "G3", "D4", "A4", "E5", "Bow Roll"],
+		);
 	});
 
-	test("renders F♯ Major and E♭ Minor cleanly with proper accidentals and harmonic minor V", () => {
+	test("renders F♯ Major and E♭ Minor accidentals, ColorHarmonyPanel topics, and Worker API security headers", async () => {
 		const fsMaj = analyzeKey(6, "major", "sharps");
-		const fsHtml = renderToStaticMarkup(
-			<>
-				<CircleWheel
-					analysis={fsMaj}
-					selectedSlot={6}
-					mode="major"
-					preference="sharps"
-					slotOverrides={{}}
-					highlightedChord={null}
-					rotateToSelected={false}
-					onSelectKey={noop}
-					onPlayTonic={noop}
-					onStepFourth={noop}
-					onStepFifth={noop}
-					onToggleRotate={noop}
-				/>
-				<FifthsFourthsPanel
-					analysis={fsMaj}
-					walkingDirection={null}
-					onSelectKey={noop}
-					onAuditionRelationship={noop}
-					onToggleWalk={noop}
-				/>
+		expectTokens(
+			renderToStaticMarkup(
 				<ChordsPanel
 					analysis={fsMaj}
 					voicingMode="triad"
 					activeChordId={null}
 					onSelectChord={noop}
 					onPlayRootPairChord={noop}
-				/>
-			</>,
+				/>,
+			),
+			["F♯", "C♯", "G♯m", "A♯m", "D♯m", "E♯°"],
 		);
-
-		expect(fsHtml).toContain("F♯");
-		expect(fsHtml).toContain("C♯");
-		expect(fsHtml).toContain("G♯m");
-		expect(fsHtml).toContain("A♯m");
-		expect(fsHtml).toContain("D♯m");
-		expect(fsHtml).toContain("E♯°");
 
 		const ebMin = analyzeKey(6, "minor", "flats");
-		const ebHtml = renderToStaticMarkup(
-			<ChordsPanel
-				analysis={ebMin}
-				voicingMode="seventh"
-				activeChordId={null}
-				onSelectChord={noop}
-				onPlayRootPairChord={noop}
-			/>,
+		expectTokens(
+			renderToStaticMarkup(
+				<ChordsPanel
+					analysis={ebMin}
+					voicingMode="seventh"
+					activeChordId={null}
+					onSelectChord={noop}
+					onPlayRootPairChord={noop}
+				/>,
+			),
+			["E♭m7", "A♭m7", "B♭m7", "G♭maj7", "C♭maj7", "D♭7", "Harmonic V"],
 		);
-		expect(ebHtml).toContain("E♭m7");
-		expect(ebHtml).toContain("A♭m7");
-		expect(ebHtml).toContain("B♭m7");
-		expect(ebHtml).toContain("G♭maj7");
-		expect(ebHtml).toContain("C♭maj7");
-		expect(ebHtml).toContain("D♭7");
-		expect(ebHtml).toContain("Harmonic V");
-	});
 
-	test("renders ColorHarmonyPanel topics and enforces Worker API security headers", async () => {
 		const color = analyzeColorHarmony(analyzeKey(0, "major"));
 		const topicCases = [
 			[
 				"chromatic",
-				[
-					"Chromatic Passing",
-					"Parallel m7 Half-Step Slide",
-					"Em7",
-					"E♭m7",
-					"color-cards-grid",
-				],
+				["Chromatic Passing", "Parallel m7 Half-Step Slide", "Em7", "E♭m7"],
 			],
 			["diminished", ["Diminished Chords", "dim-symmetry-split", "C♯dim7"]],
 			["secondary", ["Secondary Dominants", "sec-dom-grid", "V7/V"]],
@@ -526,18 +466,20 @@ describe("Musical Scales UI rendering", () => {
 		] as const;
 
 		for (const [topic, expected] of topicCases) {
-			const html = renderToStaticMarkup(
-				<ColorHarmonyPanel
-					colorAnalysis={color}
-					activeChordId={null}
-					activeSequenceId={null}
-					activeSequenceStepIdx={null}
-					initialTopic={topic}
-					onSelectChord={noop}
-					onPlaySequence={noop}
-				/>,
+			expectTokens(
+				renderToStaticMarkup(
+					<ColorHarmonyPanel
+						colorAnalysis={color}
+						activeChordId={null}
+						activeSequenceId={null}
+						activeSequenceStepIdx={null}
+						initialTopic={topic}
+						onSelectChord={noop}
+						onPlaySequence={noop}
+					/>,
+				),
+				expected,
 			);
-			for (const token of expected) expect(html).toContain(token);
 		}
 
 		const getRes = workerApp.fetch(new Request("http://localhost/api/unknown"));

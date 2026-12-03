@@ -783,10 +783,7 @@ function buildCardSummary(ctx: BarAnalysisContext): string {
 	return `Closes on ${atom.chordSymbol} (${ctx.contextualRoman})`;
 }
 
-/**
- * Generates contextual, bar-by-bar music-teacher analysis across an entire
- * linearized song, merging optional curated `barNotes` overrides on top.
- */
+/** Generates bar-by-bar theory analysis across a song, merging optional `barNotes` overrides. */
 export function analyzeSongBarTheory(
 	input: AnalyzeSongTheoryInput,
 ): BarTheoryInsight[] {

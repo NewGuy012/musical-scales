@@ -1542,9 +1542,6 @@ async function resolveMusicXmlRoot(
 	return source instanceof Uint8Array ? parseMusicXmlDocument(source) : source;
 }
 
-/**
- * Inspects parts and header metadata of a `.musicxml`, `.xml`, or `.mxl` buffer or parsed AST.
- */
 export async function inspectMusicXml(
 	source: Uint8Array | XmlNode,
 ): Promise<MusicXmlInspection> {
@@ -1552,10 +1549,6 @@ export async function inspectMusicXml(
 	return inspectParsedMusicXmlInternal(normalizeScorePartwise(root)).inspection;
 }
 
-/**
- * Compiles a `.musicxml`, `.xml`, or `.mxl` buffer or parsed AST into canonical `ScoreTrackIR`
- * and normalized tick-based `SongDocument`.
- */
 export async function compileMusicXml(
 	source: Uint8Array | XmlNode,
 	options: MusicXmlImportOptions = {},
