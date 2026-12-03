@@ -83,6 +83,9 @@ describe("Musical Scales UI rendering", () => {
 		expect(html).toContain("is-chord-root");
 		expect(html).toContain("Keyboard shortcuts");
 		expect(html).toContain('aria-label="Audio and spelling preferences"');
+		expect(html).toContain('aria-label="Copy shareable studio link"');
+		expect(html).toContain("drone-btn");
+		expect(html).toContain("Drone");
 
 		// Left column: Circle of Fifths is expanded; Right column: Neighbors, Chords, and Music Teacher are collapsed by default
 		expect(html).toContain('aria-label="Collapse Circle of Fifths"');

@@ -9,11 +9,14 @@ import {
 import {
 	SoundPreset,
 	getDefaultChordSpread,
+	getTonicDroneMidi,
 	playChordNotes,
 	playSingleNote,
 	playStepSequence,
 	playTimedSequence,
 	stopAllAudio,
+	stopTonicDrone,
+	updateTonicDrone,
 } from "./audio/synth";
 import { BowedFingerboard } from "./components/BowedFingerboard";
 import { ChordVoicingMode, ChordsPanel } from "./components/ChordsPanel";
@@ -22,15 +25,18 @@ import { ColorHarmonyPanel } from "./components/ColorHarmonyPanel";
 import { FifthsFourthsPanel } from "./components/FifthsFourthsPanel";
 import { GuitarFretboard } from "./components/GuitarFretboard";
 import {
+	IconCheck,
 	IconChevronDown,
 	IconChords,
 	IconKeyboard,
+	IconLink,
 	IconMoon,
 	IconSliders,
 	IconSun,
 	IconSwap,
 	IconVolume,
 	IconVolumeMute,
+	IconWave,
 	SegmentedControl,
 	SequencePlayButton,
 	getQualityClass,
@@ -53,17 +59,31 @@ import {
 	FlattenedSongStep,
 	INSTRUMENT_TABS,
 	InstrumentTab,
+	PianoHandFilter,
 	SongChordStep,
 	SongExample,
+	SongLoopRange,
+	SongSectionGuide,
 	SongSubBarChord,
 	clampPlaybackSpeed,
+	clampSongLoopRange,
+	filterFlattenedStepsByHand,
 	findPlaybackEventAtTime,
 	flattenSongPlaybackSteps,
 	getSongBarStartTimes,
+	getSongLoopBoundsMs,
+	getSongMidiRange,
 	hydrateSong,
 	scaleSongExampleSpeed,
 	slugifyId,
+	songHasPianoHands,
 } from "./songs/songRuntime";
+import {
+	buildExplicitShareUrl,
+	buildStudioUrlSearch,
+	loadInitialStudioState,
+	saveStudioPreferences,
+} from "./state/studioState";
 import { BowedVoicing, getBowedVoicings } from "./theory/celloFingerboard";
 import {
 	HarmonyChordSpec,
@@ -212,24 +232,42 @@ function getInstrumentVoicings(
 }
 
 export function App() {
-	const [selectedSlot, setSelectedSlot] = useState<number>(0);
-	const [mode, setMode] = useState<KeyMode>("major");
-	const [preference, setPreference] =
-		useState<AccidentalPreference>("standard");
+	const [initialStudioState] = useState(() => loadInitialStudioState());
+	const [selectedSlot, setSelectedSlot] = useState<number>(
+		initialStudioState.selectedSlot,
+	);
+	const [mode, setMode] = useState<KeyMode>(initialStudioState.mode);
+	const [preference, setPreference] = useState<AccidentalPreference>(
+		initialStudioState.preference,
+	);
 	const [slotOverrides, setSlotOverrides] = useState<
 		Partial<Record<number, EnharmonicSide>>
-	>({});
-	const [voicingMode, setVoicingMode] = useState<ChordVoicingMode>("triad");
-	const [arpeggiate, setArpeggiate] = useState<boolean>(false);
-	const [soundMode, setSoundMode] = useState<"auto" | "pad" | "muted">("auto");
+	>(initialStudioState.slotOverrides);
+	const [voicingMode, setVoicingMode] = useState<ChordVoicingMode>(
+		initialStudioState.voicingMode,
+	);
+	const [arpeggiate, setArpeggiate] = useState<boolean>(
+		initialStudioState.arpeggiate,
+	);
+	const [soundMode, setSoundMode] = useState<"auto" | "pad" | "muted">(
+		initialStudioState.soundMode,
+	);
 	const [lastUnmutedSoundMode, setLastUnmutedSoundMode] = useState<
 		"auto" | "pad"
-	>("auto");
-	const [rotateToSelected, setRotateToSelected] = useState<boolean>(false);
-	const [theme, setTheme] = useState<"dark" | "light">("dark");
-	const [instrumentView, setInstrumentView] = useState<InstrumentTab>("piano");
+	>(initialStudioState.lastUnmutedSoundMode);
+	const [rotateToSelected, setRotateToSelected] = useState<boolean>(
+		initialStudioState.rotateToSelected,
+	);
+	const [theme, setTheme] = useState<"dark" | "light">(
+		initialStudioState.theme,
+	);
+	const [instrumentView, setInstrumentView] = useState<InstrumentTab>(
+		initialStudioState.instrumentView,
+	);
 	const [harmonyTab, setHarmonyTab] = useState<WorkspaceTab>("chords");
 	const [variationsOpen, setVariationsOpen] = useState<boolean>(false);
+	const [droneActive, setDroneActive] = useState<boolean>(false);
+	const [shareCopied, setShareCopied] = useState<boolean>(false);
 	const [openPopover, setOpenPopover] = useState<
 		"settings" | "shortcuts" | null
 	>(null);
@@ -244,8 +282,9 @@ export function App() {
 
 	const [auditionOverride, setAuditionOverride] =
 		useState<ActiveVoicing | null>(null);
-	const [selectedProgressionId, setSelectedProgressionId] =
-		useState<string>("maj-1451");
+	const [selectedProgressionId, setSelectedProgressionId] = useState<string>(
+		initialStudioState.selectedProgressionId,
+	);
 	const [activeSequence, setActiveSequence] =
 		useState<ActiveSequenceState>(null);
 	const activeScaleIndex =
@@ -298,6 +337,11 @@ export function App() {
 		localId: string;
 	} | null>(null);
 	const [songPlaybackSpeed, setSongPlaybackSpeed] = useState<number>(1);
+	const [songLoopRange, setSongLoopRange] = useState<SongLoopRange | null>(
+		null,
+	);
+	const [pianoHandFilter, setPianoHandFilter] =
+		useState<PianoHandFilter>("both");
 	const [collapsedSections, setCollapsedSections] = useState<
 		Partial<Record<MainSectionId, boolean>>
 	>({
@@ -307,6 +351,7 @@ export function App() {
 	});
 
 	const cancelSequenceRef = useRef<(() => void) | null>(null);
+	const shareResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const songPositionMsRef = useRef<number>(0);
 	const lastUiProgressMsRef = useRef<number>(-100);
 	const songPlayRequestIdRef = useRef<number>(0);
@@ -379,8 +424,69 @@ export function App() {
 	}, [theme]);
 
 	useEffect(() => {
+		saveStudioPreferences({
+			theme,
+			instrumentView,
+			preference,
+			soundMode,
+			rotateToSelected,
+			voicingMode,
+			arpeggiate,
+		});
+	}, [
+		theme,
+		instrumentView,
+		preference,
+		soundMode,
+		rotateToSelected,
+		voicingMode,
+		arpeggiate,
+	]);
+
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		const nextSearch = buildStudioUrlSearch({
+			selectedSlot,
+			mode,
+			preference,
+			slotOverrides,
+			instrumentView,
+			selectedProgressionId,
+		});
+		if (window.location.search !== nextSearch) {
+			const url = new URL(window.location.href);
+			url.search = nextSearch;
+			window.history.replaceState(null, "", url.toString());
+		}
+	}, [
+		selectedSlot,
+		mode,
+		preference,
+		slotOverrides,
+		instrumentView,
+		selectedProgressionId,
+	]);
+
+	const tonicRootPc = useMemo(
+		() => noteToPitchClass(analysis.root),
+		[analysis.root],
+	);
+
+	useEffect(() => {
+		if (!droneActive || soundMode === "muted") {
+			stopTonicDrone();
+			return;
+		}
+		updateTonicDrone(getTonicDroneMidi(tonicRootPc, instrumentView));
+	}, [droneActive, soundMode, tonicRootPc, instrumentView]);
+
+	useEffect(() => {
 		return () => {
 			cancelSequenceRef.current?.();
+			stopTonicDrone();
+			if (shareResetTimerRef.current) {
+				clearTimeout(shareResetTimerRef.current);
+			}
 		};
 	}, []);
 
@@ -529,7 +635,7 @@ export function App() {
 			analysis.scaleNotes,
 			preferFlats,
 		);
-		for (let m = 60; m <= 83; m++) {
+		for (let m = 24; m <= 95; m++) {
 			map[m] = resolvePitchName(mod12(m));
 		}
 		activeVoicing.midi.forEach((m, i) => {
@@ -1134,12 +1240,45 @@ export function App() {
 		[],
 	);
 
+	const buildSongPlaybackPlan = useCallback(
+		(song: SongExample, handFilter: PianoHandFilter) => {
+			const basePlan = flattenSongPlaybackSteps(song);
+			if (handFilter === "both" || !song.instruments.includes("piano")) {
+				return basePlan;
+			}
+			const songAnalysis = analyzeSongKey(song);
+			return {
+				...basePlan,
+				events: filterFlattenedStepsByHand(
+					basePlan.events,
+					handFilter,
+					songAnalysis.accidentalsCount < 0,
+				),
+			};
+		},
+		[analyzeSongKey],
+	);
+
+	const resolveActiveSongById = useCallback(
+		(songId: string): SongExample | null => {
+			const baseSong =
+				localPreviewSongs.find((s) => s.id === songId) ??
+				(Object.hasOwn(loadedSongsById, songId)
+					? loadedSongsById[songId]
+					: undefined);
+			return baseSong
+				? scaleSongExampleSpeed(baseSong, songPlaybackSpeed)
+				: null;
+		},
+		[localPreviewSongs, loadedSongsById, songPlaybackSpeed],
+	);
+
 	const syncSongStateAtTime = useCallback(
 		(
 			song: SongExample,
 			timeMs: number,
 			songAnalysis: KeyAnalysis,
-			plan = flattenSongPlaybackSteps(song),
+			plan = buildSongPlaybackPlan(song, pianoHandFilter),
 		) => {
 			const clampedMs = Math.max(0, Math.min(timeMs, plan.totalDurationMs));
 			const { event } = findPlaybackEventAtTime(plan.events, clampedMs);
@@ -1165,11 +1304,14 @@ export function App() {
 			}
 			return clampedMs;
 		},
-		[applySongStepHighlight],
+		[applySongStepHighlight, buildSongPlaybackPlan, pianoHandFilter],
 	);
 
 	const prepareSongContext = useCallback(
 		(song: SongExample, isPlaying: boolean) => {
+			if (isPlaying) {
+				setDroneActive(false);
+			}
 			cancelActivePlaybackEngine();
 			clearTransientSequences();
 			setSelectedVoicingByInstrument({});
@@ -1185,13 +1327,34 @@ export function App() {
 	);
 
 	const startSongPlaybackFrom = useCallback(
-		(song: SongExample, startMs: number) => {
+		(
+			song: SongExample,
+			startMs: number,
+			overrides?: {
+				loopRange?: SongLoopRange | null;
+				handFilter?: PianoHandFilter;
+			},
+		) => {
 			prepareSongContext(song, true);
 
+			const effectiveLoopRange =
+				overrides && "loopRange" in overrides
+					? (overrides.loopRange ?? null)
+					: songLoopRange;
+			const effectiveHandFilter = overrides?.handFilter ?? pianoHandFilter;
+
 			const songAnalysis = analyzeSongKey(song);
-			const plan = flattenSongPlaybackSteps(song);
-			const offsetMs =
-				startMs >= plan.totalDurationMs - 25 ? 0 : Math.max(0, startMs);
+			const plan = buildSongPlaybackPlan(song, effectiveHandFilter);
+			const loopBounds = effectiveLoopRange
+				? getSongLoopBoundsMs(song, effectiveLoopRange)
+				: null;
+			const offsetMs = loopBounds
+				? startMs >= loopBounds.startMs && startMs < loopBounds.endMs
+					? startMs
+					: loopBounds.startMs
+				: startMs >= plan.totalDurationMs - 25
+					? 0
+					: Math.max(0, startMs);
 
 			syncSongStateAtTime(song, offsetMs, songAnalysis, plan);
 
@@ -1200,6 +1363,7 @@ export function App() {
 				arpeggiate: false,
 				totalDurationMs: plan.totalDurationMs,
 				startOffsetMs: offsetMs,
+				loopRange: loopBounds ?? undefined,
 				onStep: (idx) => {
 					const ev = plan.events[idx];
 					if (!ev) return;
@@ -1228,7 +1392,10 @@ export function App() {
 		},
 		[
 			prepareSongContext,
+			songLoopRange,
+			pianoHandFilter,
 			analyzeSongKey,
+			buildSongPlaybackPlan,
 			syncSongStateAtTime,
 			soundPreset,
 			applySongStepHighlight,
@@ -1412,7 +1579,97 @@ export function App() {
 			setAuditionOverride(null);
 		}
 		setSelectedSongPreviewId(null);
+		setSongLoopRange(null);
+		setPianoHandFilter("both");
 	}, [playingSongId, cuedSongId, stopActiveSequence]);
+
+	const handleSetSongLoopRange = useCallback(
+		(song: SongExample, nextRange: SongLoopRange | null) => {
+			const clamped = nextRange ? clampSongLoopRange(song, nextRange) : null;
+			setSongLoopRange(clamped);
+
+			const bounds = clamped ? getSongLoopBoundsMs(song, clamped) : null;
+			if (playingSongId === song.id) {
+				const curPos = songPositionMsRef.current;
+				const nextStartMs = bounds
+					? curPos >= bounds.startMs && curPos < bounds.endMs
+						? curPos
+						: bounds.startMs
+					: curPos;
+				startSongPlaybackFrom(song, nextStartMs, { loopRange: clamped });
+			} else if (cuedSongId === song.id && bounds) {
+				const curPos = songPositionMsRef.current;
+				if (curPos < bounds.startMs || curPos >= bounds.endMs) {
+					syncSongStateAtTime(song, bounds.startMs, analyzeSongKey(song));
+				}
+			}
+		},
+		[
+			playingSongId,
+			cuedSongId,
+			startSongPlaybackFrom,
+			syncSongStateAtTime,
+			analyzeSongKey,
+		],
+	);
+
+	const handleToggleSongLoop = useCallback(
+		(song: SongExample, defaultRange: SongLoopRange) => {
+			if (songLoopRange) {
+				handleSetSongLoopRange(song, null);
+			} else {
+				handleSetSongLoopRange(song, defaultRange);
+			}
+		},
+		[songLoopRange, handleSetSongLoopRange],
+	);
+
+	const handleLoopSongSection = useCallback(
+		(song: SongExample, section: SongSectionGuide) => {
+			const clamped = clampSongLoopRange(song, {
+				startStepIndex: section.startStepIndex,
+				endStepIndex: section.endStepIndex,
+			});
+			setSongLoopRange(clamped);
+			const barStarts = getSongBarStartTimes(song);
+			const targetMs =
+				barStarts[clamped?.startStepIndex ?? section.startStepIndex] ?? 0;
+			startSongPlaybackFrom(song, targetMs, { loopRange: clamped });
+		},
+		[startSongPlaybackFrom],
+	);
+
+	const handleChangePianoHandFilter = useCallback(
+		(nextFilter: PianoHandFilter) => {
+			setPianoHandFilter(nextFilter);
+			const activeId = playingSongId ?? cuedSongId;
+			if (!activeId) return;
+			const readySong = resolveActiveSongById(activeId);
+			if (!readySong || readySong.steps.length === 0) return;
+
+			if (playingSongId === activeId) {
+				startSongPlaybackFrom(readySong, songPositionMsRef.current, {
+					handFilter: nextFilter,
+				});
+			} else {
+				syncSongStateAtTime(
+					readySong,
+					songPositionMsRef.current,
+					analyzeSongKey(readySong),
+					buildSongPlaybackPlan(readySong, nextFilter),
+				);
+			}
+		},
+		[
+			playingSongId,
+			cuedSongId,
+			resolveActiveSongById,
+			startSongPlaybackFrom,
+			syncSongStateAtTime,
+			analyzeSongKey,
+			buildSongPlaybackPlan,
+		],
+	);
 
 	const handleSelectInstrumentTab = useCallback(
 		(nextTab: InstrumentTab, anchorEl?: HTMLElement | null) => {
@@ -1652,13 +1909,24 @@ export function App() {
 			if (playingSongId === songId || cuedSongId === songId) {
 				stopActiveSequence();
 				setAuditionOverride(null);
+				setSongLoopRange(null);
+				setPianoHandFilter("both");
+			} else if (selectedSongByInstrument[instrumentView] === songId) {
+				setSongLoopRange(null);
+				setPianoHandFilter("both");
 			}
 			setLocalPreviewSongs((prev) => prev.filter((s) => s.id !== songId));
 			setPendingMusicXmlFile((prev) =>
 				prev?.localId === songId ? null : prev,
 			);
 		},
-		[playingSongId, cuedSongId, stopActiveSequence],
+		[
+			playingSongId,
+			cuedSongId,
+			selectedSongByInstrument,
+			instrumentView,
+			stopActiveSequence,
+		],
 	);
 
 	const handleChangePlaybackSpeed = useCallback(
@@ -1725,6 +1993,7 @@ export function App() {
 			setSoundMode(lastUnmutedSoundMode);
 		} else {
 			stopActiveSequence();
+			setDroneActive(false);
 			setLastUnmutedSoundMode(soundMode);
 			setSoundMode("muted");
 		}
@@ -1734,6 +2003,7 @@ export function App() {
 		(nextMode: "auto" | "pad" | "muted") => {
 			if (nextMode === "muted") {
 				stopActiveSequence();
+				setDroneActive(false);
 			} else {
 				setLastUnmutedSoundMode(nextMode);
 			}
@@ -1741,6 +2011,52 @@ export function App() {
 		},
 		[stopActiveSequence],
 	);
+
+	const handleToggleDrone = useCallback(() => {
+		if (droneActive) {
+			setDroneActive(false);
+			return;
+		}
+		if (soundMode === "muted") {
+			setSoundMode(lastUnmutedSoundMode);
+		}
+		setDroneActive(true);
+	}, [droneActive, soundMode, lastUnmutedSoundMode]);
+
+	const handleCopyShareLink = useCallback(async () => {
+		if (typeof window === "undefined") return;
+		const shareUrl = buildExplicitShareUrl(window.location.href, {
+			selectedSlot,
+			mode,
+			preference,
+			slotOverrides,
+			instrumentView,
+			selectedProgressionId,
+		});
+		try {
+			if (navigator.clipboard?.writeText) {
+				await navigator.clipboard.writeText(shareUrl);
+			} else {
+				window.prompt("Copy studio link:", shareUrl);
+			}
+			setShareCopied(true);
+			if (shareResetTimerRef.current) {
+				clearTimeout(shareResetTimerRef.current);
+			}
+			shareResetTimerRef.current = setTimeout(() => {
+				setShareCopied(false);
+			}, 1800);
+		} catch {
+			window.prompt("Copy studio link:", shareUrl);
+		}
+	}, [
+		selectedSlot,
+		mode,
+		preference,
+		slotOverrides,
+		instrumentView,
+		selectedProgressionId,
+	]);
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
@@ -1761,6 +2077,16 @@ export function App() {
 					setOpenPopover(null);
 					return;
 				}
+				const hasTransientSequence =
+					activeSequence !== null ||
+					playingSongId !== null ||
+					cuedSongId !== null ||
+					selectedSongPreviewId !== null ||
+					auditionOverride !== null;
+				if (!hasTransientSequence && droneActive) {
+					setDroneActive(false);
+					return;
+				}
 				stopActiveSequence();
 				setAuditionOverride(null);
 			} else if (e.key === "ArrowLeft") {
@@ -1772,6 +2098,9 @@ export function App() {
 			} else if (e.key === "m" || e.key === "M") {
 				e.preventDefault();
 				selectKey(selectedSlot, mode === "major" ? "minor" : "major");
+			} else if (e.key === "d" || e.key === "D") {
+				e.preventDefault();
+				handleToggleDrone();
 			} else if (e.key === " " && tag !== "BUTTON") {
 				e.preventDefault();
 				handlePlayTonic();
@@ -1784,8 +2113,15 @@ export function App() {
 		selectedSlot,
 		mode,
 		openPopover,
+		activeSequence,
+		playingSongId,
+		cuedSongId,
+		selectedSongPreviewId,
+		auditionOverride,
+		droneActive,
 		selectKey,
 		handlePlayTonic,
+		handleToggleDrone,
 		stopActiveSequence,
 	]);
 
@@ -1815,6 +2151,20 @@ export function App() {
 					(s) => s.id === (playingSongId ?? cuedSongId ?? selectedSongId),
 				) ?? null)
 			: null;
+	const pianoSongMidiRange = useMemo(
+		() =>
+			instrumentView === "piano" && activeSongForInstrument
+				? getSongMidiRange(activeSongForInstrument)
+				: null,
+		[instrumentView, activeSongForInstrument],
+	);
+	const pianoHasSongHands = useMemo(
+		() =>
+			instrumentView === "piano" && activeSongForInstrument
+				? songHasPianoHands(activeSongForInstrument)
+				: false,
+		[instrumentView, activeSongForInstrument],
+	);
 	const isVariationActive = Boolean(activeVoicing.id?.startsWith("var-"));
 	const showVariations = variationsOpen || isVariationActive;
 	const hasCustomSettings = preference !== "standard" || soundMode === "pad";
@@ -2000,6 +2350,10 @@ export function App() {
 										<kbd>M</kbd>
 									</li>
 									<li>
+										<span>Tonic drone</span>
+										<kbd>D</kbd>
+									</li>
+									<li>
 										<span>Stop playback</span>
 										<kbd>Esc</kbd>
 									</li>
@@ -2007,6 +2361,22 @@ export function App() {
 							</div>
 						)}
 					</div>
+
+					<button
+						type="button"
+						className={`icon-square-btn ${shareCopied ? "is-copied" : ""}`}
+						onClick={handleCopyShareLink}
+						aria-label={
+							shareCopied ? "Share link copied" : "Copy shareable studio link"
+						}
+						title={
+							shareCopied
+								? "Copied shareable studio link"
+								: "Copy shareable link to current key, mode & instrument"
+						}
+					>
+						{shareCopied ? <IconCheck size={14} /> : <IconLink size={14} />}
+					</button>
 
 					<button
 						type="button"
@@ -2072,6 +2442,22 @@ export function App() {
 								</span>
 								<button
 									type="button"
+									className={`chip-btn chip-btn-compact drone-btn ${
+										droneActive ? "is-on" : ""
+									}`}
+									aria-pressed={droneActive}
+									onClick={handleToggleDrone}
+									title={
+										droneActive
+											? `Stop ${analysis.root} tonic drone (Shortcut: D)`
+											: `Play continuous ${analysis.root} tonic drone for scale & intonation practice (Shortcut: D)`
+									}
+								>
+									<IconWave size={12} />
+									<span>Drone</span>
+								</button>
+								<button
+									type="button"
 									className={`drawer-toggle-btn ${showVariations ? "is-open" : ""}`}
 									aria-expanded={showVariations}
 									aria-controls="chord-variations-drawer"
@@ -2125,6 +2511,11 @@ export function App() {
 								<PianoKeyboard
 									activeMidiNotes={activeVoicing.midi}
 									activeSongMidi={liveSongEvent?.midi ?? null}
+									activeSongNotes={liveSongEvent?.notes ?? null}
+									songMidiRange={pianoSongMidiRange}
+									hasSongHands={pianoHasSongHands}
+									handFilter={pianoHandFilter}
+									onChangeHandFilter={handleChangePianoHandFilter}
 									activeQuality={activeVoicing.quality}
 									scalePitchClasses={scalePitchClasses}
 									activeNoteNamesByMidi={activeNoteNamesByMidi}
@@ -2560,6 +2951,7 @@ export function App() {
 						activeChordStepIndex={activeSongStepIndex}
 						activeNoteLabel={activeSongNoteLabel}
 						selectedPreviewStepId={selectedSongPreviewId}
+						loopRange={songLoopRange}
 						isCollapsed={isMusicTeacherCollapsed}
 						isImporting={isImportingMusicXml}
 						importError={musicXmlImportError}
@@ -2581,6 +2973,9 @@ export function App() {
 						onBeginScrubSong={handleBeginScrubSong}
 						onSkipSongBar={handleSkipSongBar}
 						onPlayFromSongBar={handlePlayFromSongBar}
+						onToggleLoop={handleToggleSongLoop}
+						onSetLoopRange={handleSetSongLoopRange}
+						onLoopSection={handleLoopSongSection}
 						onSelectSongChordStep={handleSelectSongChordStep}
 					/>
 				</div>

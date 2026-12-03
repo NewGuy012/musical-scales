@@ -126,6 +126,12 @@
 	background: var(--color-fifth-soft);
 }
 
+.icon-square-btn.is-copied {
+	color: var(--color-fourth);
+	border-color: var(--color-fourth);
+	background: var(--color-fourth-soft);
+}
+
 .shortcuts-popover-anchor {
 	position: relative;
 }
@@ -261,6 +267,12 @@
 	color: var(--color-tonic);
 	border-color: var(--color-tonic);
 	background: var(--color-tonic-soft);
+}
+
+.chip-btn.drone-btn.is-on {
+	color: var(--color-fourth);
+	border-color: var(--color-fourth);
+	background: var(--color-fourth-soft);
 }
 
 .pill-action-btn.is-walking-fourth {
