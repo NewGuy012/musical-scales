@@ -107,6 +107,7 @@ bun dev       # open http://localhost:5173
 | `bun deploy`           | Deploy client bundle and Cloudflare Worker via Wrangler              |
 | `bun run ingest-songs` | Mirror `SONGS_SOURCE_DIR` & compile `songs/musicxml/` chunks         |
 
+- New to the codebase? Start with [`docs/onboarding.md`](./docs/onboarding.md) for a high-level, diagram-driven architecture overview.
 - See [`docs/architecture.md`](./docs/architecture.md) for module details, Karplus-Strong guitar DSP notes, data-flow diagrams, and the complete MusicXML ingestion specification.
 
 </details>

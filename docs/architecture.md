@@ -1,5 +1,7 @@
 # Architecture & MusicXML Ingestion Overview
 
+> New to the codebase? Start with the [Onboarding Architecture Overview](./onboarding.md) for a high-level visual tour before diving into the module specs below.
+
 **Musical Scales** (`musical-scales`) is an interactive music theory, chord voicing, synthesis, and MusicXML repertoire studio built with React 19, TypeScript, Bun, Web Audio API, and Cloudflare Workers.
 
 ---
