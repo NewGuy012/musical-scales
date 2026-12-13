@@ -244,6 +244,36 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			1, 2, 1, 3,
 		]);
 
+		// Subsequent volta sections must reset to pass 1 rather than keeping pass 2
+		const twoVoltaSections: ScoreBarIR[] = [
+			...bars,
+			{
+				barNumber: 4,
+				repeatStart: true,
+				notes: [
+					{ midi: 60, offsetTicks: 0, durationTicks: 480, velocity: 0.8 },
+				],
+			},
+			{
+				barNumber: 5,
+				endingNumbers: [1],
+				repeatEndCount: 2,
+				notes: [
+					{ midi: 62, offsetTicks: 0, durationTicks: 480, velocity: 0.8 },
+				],
+			},
+			{
+				barNumber: 6,
+				endingNumbers: [2],
+				notes: [
+					{ midi: 64, offsetTicks: 0, durationTicks: 480, velocity: 0.8 },
+				],
+			},
+		];
+		expect(
+			linearizeRepeatedBars(twoVoltaSections).map((b) => b.barNumber),
+		).toEqual([1, 2, 1, 3, 4, 5, 4, 6]);
+
 		const doc = compileScoreTrackToSongDocument({
 			id: "tempo-shift",
 			title: "Tempo Shift",
@@ -322,6 +352,9 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		expect(celloSolved[5][0].stringIndex).not.toBe(
 			celloSolved[5][1].stringIndex,
 		);
+		expect(
+			solveInstrumentStops([{ notes: [{ midi: 36 }] }], "cello", []),
+		).toEqual([[{ stringIndex: 0, fret: 0, finger: 0 }]]);
 	});
 
 	test("harmonic analyzer detects keys, bar chords, and explicit slash symbols", () => {
@@ -422,6 +455,30 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		expect(guitarRes.trackIr.bars[0].notes).toHaveLength(3);
 		expect(guitarRes.trackIr.bars[0].notes[0].durationTicks).toBe(1920);
 		expect(guitarRes.trackIr.bars[0].notes[1].technique).toBe("harmonic");
+
+		// Retargeting 6-string Drop-D TAB to cello or piano drops incompatible guitar tuning, capo & string hints
+		const celloRetarget = await compileMusicXml(guitarBytes, {
+			id: "drop-d-as-cello",
+			instrument: "cello",
+		});
+		expect(celloRetarget.songDoc.tuning).toBeUndefined();
+		expect(celloRetarget.songDoc.capo).toBeUndefined();
+		const celloRetargetSong = hydrateSong(celloRetarget.songDoc);
+		expect(celloRetargetSong.steps[0].events[0].celloStops?.[0]).toEqual({
+			stringIndex: 0,
+			semitone: 2,
+			finger: 2,
+		});
+		const capoGuitarXml = wrapScoreXml(
+			`<measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details><capo>2</capo></staff-details></attributes>${tabNote("F", 2, 16, 6, 0)}</measure>`,
+			{ partName: "Acoustic Guitar" },
+		);
+		const pianoRetarget = await compileMusicXml(enc(capoGuitarXml), {
+			id: "capo-as-piano",
+			instrument: "piano",
+		});
+		expect(pianoRetarget.songDoc.tuning).toBeUndefined();
+		expect(pianoRetarget.songDoc.capo).toBeUndefined();
 
 		// Cello thumb position + explicit slash chord + staccato
 		const celloXml = wrapScoreXml(

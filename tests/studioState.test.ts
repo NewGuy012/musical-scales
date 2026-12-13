@@ -57,6 +57,8 @@ describe("studioState URL & localStorage persistence", () => {
 		});
 		expect(parseUrlKeyParam("G#", "major")).toEqual({ slot: 8 });
 		expect(parseUrlKeyParam("invalid", "major")).toBeNull();
+		expect(parseUrlKeyParam("Cat", "major")).toBeNull();
+		expect(parseUrlKeyParam("garbage", "major")).toBeNull();
 		expect(parseUrlKeyParam("C".repeat(20), "major")).toBeNull();
 		expect(parseUrlKeyParam("", "major")).toBeNull();
 	});

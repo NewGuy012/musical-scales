@@ -8,6 +8,7 @@ import { CircleWheel } from "../src/react-app/components/CircleWheel";
 import { ColorHarmonyPanel } from "../src/react-app/components/ColorHarmonyPanel";
 import { FifthsFourthsPanel } from "../src/react-app/components/FifthsFourthsPanel";
 import { GuitarFretboard } from "../src/react-app/components/GuitarFretboard";
+import { handleSvgButtonKeyDown } from "../src/react-app/components/Icons";
 import { MusicTeacherSection } from "../src/react-app/components/MusicTeacherSection";
 import { getBowedVoicings } from "../src/react-app/theory/celloFingerboard";
 import { analyzeColorHarmony } from "../src/react-app/theory/chromaticHarmony";
@@ -92,6 +93,8 @@ describe("Musical Scales UI rendering", () => {
 			'id="section-music-teacher-body" class="section-body" hidden=""',
 			"↺ F",
 			"G ↻",
+			'role="button" tabindex="0" aria-label="Step counter-clockwise to 4th"',
+			'role="button" tabindex="0" aria-label="Step clockwise to 5th"',
 			'id="settings-popover"',
 			'id="chords-extras-drawer"',
 			'id="chord-variations-drawer"',
@@ -128,6 +131,30 @@ describe("Musical Scales UI rendering", () => {
 		expect(pieceOrder[0]).toBeGreaterThan(-1);
 		expect(pieceOrder[1]).toBeGreaterThan(pieceOrder[0]);
 		expect(pieceOrder[2]).toBeGreaterThan(pieceOrder[1]);
+
+		// SVG buttons prevent default & stop bubbling so Space doesn't double-fire tonic chord
+		let prevented = 0;
+		let stopped = 0;
+		let acted = 0;
+		handleSvgButtonKeyDown(
+			{
+				key: " ",
+				preventDefault: () => {
+					prevented++;
+				},
+				stopPropagation: () => {
+					stopped++;
+				},
+			},
+			() => {
+				acted++;
+			},
+		);
+		expect({ prevented, stopped, acted }).toEqual({
+			prevented: 1,
+			stopped: 1,
+			acted: 1,
+		});
 	});
 
 	test("renders MusicTeacherSection collapsed, error alert, and multi-part picker states", () => {

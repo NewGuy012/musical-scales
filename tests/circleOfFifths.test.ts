@@ -201,7 +201,12 @@ describe("Circle of Fifths music theory engine", () => {
 		expect(normalizeAccidentals("Bb7")).toBe("B♭7");
 		expect(tryNoteToPitchClass("F#")).toBe(6);
 		expect(tryNoteToPitchClass("C♭")).toBe(11);
+		expect(tryNoteToPitchClass("F𝄪")).toBe(7);
+		expect(tryNoteToPitchClass("C##")).toBe(2);
 		expect(tryNoteToPitchClass("invalid")).toBeNull();
+		expect(tryNoteToPitchClass("Cat")).toBeNull();
+		expect(tryNoteToPitchClass("C###")).toBeNull();
+		expect(tryNoteToPitchClass("F#b")).toBeNull();
 		expect(noteToPitchClass("G♯")).toBe(8);
 		expect(splitChordSymbol("Dm7/C")).toEqual({
 			normalized: "Dm7/C",
