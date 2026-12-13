@@ -1812,7 +1812,7 @@ export function App() {
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.metaKey || e.ctrlKey || e.altKey) return;
+			if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
 			const el = e.target as HTMLElement | null;
 			const tag = el?.tagName;
 			if (
@@ -1853,7 +1853,11 @@ export function App() {
 			} else if (e.key === "d" || e.key === "D") {
 				e.preventDefault();
 				handleToggleDrone();
-			} else if (e.key === " " && tag !== "BUTTON") {
+			} else if (
+				e.key === " " &&
+				tag !== "BUTTON" &&
+				el?.getAttribute?.("role") !== "button"
+			) {
 				e.preventDefault();
 				handlePlayTonic();
 			}

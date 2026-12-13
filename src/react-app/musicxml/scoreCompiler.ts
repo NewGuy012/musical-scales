@@ -102,6 +102,7 @@ export function linearizeRepeatedBars(
 	let repeatAnchorIdx = 0;
 	const repeatCounters = new Map<number, number>();
 	let currentPass = 1;
+	let inVoltaEnding = false;
 	let i = 0;
 	let guard = 0;
 	const maxSteps = Math.min(MAX_LINEARIZED_BARS * 2, bars.length * 6);
@@ -113,16 +114,23 @@ export function linearizeRepeatedBars(
 	) {
 		guard++;
 		const bar = bars[i];
-		if (bar.repeatStart) {
+		if (bar.repeatStart && i !== repeatAnchorIdx) {
 			repeatAnchorIdx = i;
+			currentPass = 1;
+			inVoltaEnding = false;
 		}
-		if (
-			bar.endingNumbers &&
-			bar.endingNumbers.length > 0 &&
-			!bar.endingNumbers.includes(currentPass)
-		) {
-			i++;
-			continue;
+		const hasEnding = Boolean(
+			bar.endingNumbers && bar.endingNumbers.length > 0,
+		);
+		if (hasEnding) {
+			if (!bar.endingNumbers!.includes(currentPass)) {
+				i++;
+				continue;
+			}
+			inVoltaEnding = true;
+		} else if (inVoltaEnding) {
+			currentPass = 1;
+			inVoltaEnding = false;
 		}
 		out.push(bar);
 
@@ -131,10 +139,12 @@ export function linearizeRepeatedBars(
 			repeatCounters.set(i, done);
 			if (done < bar.repeatEndCount) {
 				currentPass = done + 1;
+				inVoltaEnding = false;
 				i = repeatAnchorIdx;
 				continue;
 			}
 			currentPass = 1;
+			inVoltaEnding = false;
 		}
 		i++;
 	}

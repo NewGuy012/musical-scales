@@ -316,10 +316,12 @@ export function solveInstrumentStops(
 	}
 
 	const isBowed = instrument === "cello" || instrument === "violin";
+	const customTuning =
+		tuningMidi && tuningMidi.length > 0 ? tuningMidi : undefined;
 	const openMidiPerString = isBowed
-		? (tuningMidi ??
+		? (customTuning ??
 			BOWED_TUNINGS[instrument as BowedInstrument].map((s) => s.openMidi))
-		: (tuningMidi ?? DEFAULT_GUITAR_TUNING_MIDI).map((m) => m + capo);
+		: (customTuning ?? DEFAULT_GUITAR_TUNING_MIDI).map((m) => m + capo);
 	const maxFret = isBowed ? MAX_SONG_BOWED_SEMITONE : MAX_SONG_GUITAR_FRET;
 	const windowSpan = 3; // 4-fret / 4-semitone closed hand frame (fingers 1..4)
 

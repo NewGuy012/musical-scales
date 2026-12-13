@@ -626,9 +626,11 @@ export function splitChordSymbol(raw: string): {
 	};
 }
 
+const VALID_NOTE_NAME_RE = /^[A-G](?:[♯#]{1,2}|[♭b]{1,2}|[𝄪𝄫])?$/u;
+
 export function tryNoteToPitchClass(note: string): number | null {
+	if (!VALID_NOTE_NAME_RE.test(note)) return null;
 	const key = note[0];
-	if (!key || !Object.hasOwn(NATURAL_PC, key)) return null;
 	return mod12(NATURAL_PC[key] + noteOffset(note));
 }
 

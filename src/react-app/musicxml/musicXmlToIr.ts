@@ -838,6 +838,19 @@ function buildTrackIrFromPart(
 		selectedSummary.suggestedInstrument ??
 		options.preferredInstrument ??
 		"piano";
+	const expectedStringCount =
+		instrument === "guitar" ? 6 : instrument === "piano" ? 0 : 4;
+	const compatibleWithSuggested =
+		selectedSummary.suggestedInstrument === null ||
+		selectedSummary.suggestedInstrument === "piano" ||
+		selectedSummary.suggestedInstrument === instrument;
+	// Drop source tuning, capo, and string/fret hints when retargeted across incompatible instruments
+	const sourceStringDataCompatible =
+		expectedStringCount > 0 &&
+		compatibleWithSuggested &&
+		(selectedSummary.stringCount === 0 ||
+			selectedSummary.stringCount === expectedStringCount) &&
+		!(hasTabClef && instrument !== "guitar");
 
 	const quantizeStepTicks =
 		options.quantizeSubdivision && options.quantizeSubdivision > 0
@@ -998,12 +1011,15 @@ function buildTrackIrFromPart(
 				}
 
 				for (const sd of findChildren(child, "staff-details")) {
+					if (!sourceStringDataCompatible) continue;
 					const parsedTuning = parseStaffTuningNode(sd);
-					if (parsedTuning.length > 0 && !tuningMidi) {
+					if (parsedTuning.length === expectedStringCount && !tuningMidi) {
 						tuningMidi = parsedTuning;
 					}
-					const parsedCapo = parseIntText(getChildText(sd, "capo"));
-					if (parsedCapo !== null && parsedCapo > 0) capo = parsedCapo;
+					if (instrument === "guitar") {
+						const parsedCapo = parseIntText(getChildText(sd, "capo"));
+						if (parsedCapo !== null && parsedCapo > 0) capo = parsedCapo;
+					}
 				}
 				continue;
 			}
@@ -1221,32 +1237,32 @@ function buildTrackIrFromPart(
 				let slideFromMidi: number | undefined;
 
 				if (technical) {
-					const numStrings =
-						tuningMidi?.length ??
-						(instrument === "guitar" ? 6 : instrument === "piano" ? 0 : 4);
-					const strNum = parseIntText(getChildText(technical, "string"));
-					if (
-						strNum !== null &&
-						numStrings > 0 &&
-						strNum >= 1 &&
-						strNum <= numStrings
-					) {
-						stringIndex = numStrings - strNum;
-					}
-					const parsedFret = parseIntText(getChildText(technical, "fret"));
-					if (parsedFret !== null && parsedFret >= 0) fret = parsedFret;
-					if (findChild(technical, "open-string")) {
-						finger = 0;
-					} else {
-						const parsedFinger = parseIntText(
-							getChildText(technical, "fingering"),
-						);
+					if (sourceStringDataCompatible) {
+						const numStrings = tuningMidi?.length ?? expectedStringCount;
+						const strNum = parseIntText(getChildText(technical, "string"));
 						if (
-							parsedFinger !== null &&
-							parsedFinger >= 0 &&
-							parsedFinger <= 4
+							strNum !== null &&
+							numStrings > 0 &&
+							strNum >= 1 &&
+							strNum <= numStrings
 						) {
-							finger = parsedFinger;
+							stringIndex = numStrings - strNum;
+						}
+						const parsedFret = parseIntText(getChildText(technical, "fret"));
+						if (parsedFret !== null && parsedFret >= 0) fret = parsedFret;
+						if (findChild(technical, "open-string")) {
+							finger = 0;
+						} else {
+							const parsedFinger = parseIntText(
+								getChildText(technical, "fingering"),
+							);
+							if (
+								parsedFinger !== null &&
+								parsedFinger >= 0 &&
+								parsedFinger <= 4
+							) {
+								finger = parsedFinger;
+							}
 						}
 					}
 

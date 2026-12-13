@@ -904,11 +904,13 @@ function schedulePadVoice(
 		0.5,
 	);
 	const noteGain = ctx.createGain();
-	const stopTime = startTime + duration + 0.85;
+	const attack = Math.min(0.08, Math.max(0.005, duration * 0.6));
+	const sustainEnd = startTime + Math.max(attack, duration);
+	const stopTime = sustainEnd + 0.85;
 
 	noteGain.gain.setValueAtTime(0.0001, startTime);
-	noteGain.gain.linearRampToValueAtTime(scaledGain * 0.8, startTime + 0.08);
-	noteGain.gain.setValueAtTime(scaledGain * 0.72, startTime + duration);
+	noteGain.gain.linearRampToValueAtTime(scaledGain * 0.8, startTime + attack);
+	noteGain.gain.setValueAtTime(scaledGain * 0.72, sustainEnd);
 	noteGain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
 
 	(
@@ -939,6 +941,12 @@ function scheduleVoice(
 	preset: InstrumentVoice,
 	detail?: VoiceDetail,
 ) {
+	if (
+		!Number.isFinite(startTime) ||
+		!Number.isFinite(duration) ||
+		duration <= 0
+	)
+		return;
 	switch (preset) {
 		case "piano":
 			schedulePianoVoice(engine, midi, startTime, duration, peakGain, detail);

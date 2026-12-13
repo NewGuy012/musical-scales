@@ -270,11 +270,12 @@ export function getQualityClass(
 }
 
 export function handleSvgButtonKeyDown(
-	e: { key: string; preventDefault: () => void },
+	e: { key: string; preventDefault: () => void; stopPropagation?: () => void },
 	action: () => void,
 ): void {
 	if (e.key === "Enter" || e.key === " ") {
 		e.preventDefault();
+		e.stopPropagation?.();
 		action();
 	}
 }
