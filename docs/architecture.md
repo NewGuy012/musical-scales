@@ -23,6 +23,7 @@ musical-scales/
 ├── dist/
 ├── docs/
 │   ├── architecture.md               # System architecture & MusicXML ingestion guide
+│   ├── onboarding.md                 # High-level onboarding architecture overview
 │   └── images/                       # README showcase screenshots
 ├── public/
 │   ├── _headers                      # Static asset security headers (CSP, COOP/CORP, etc.)
@@ -143,7 +144,7 @@ flowchart TD
   - `getGuitarVoicings()` generates open and movable CAGED/shell voicings (`<= 4` fret span, rejecting out-of-range shifts) across all 15 roots and 13 chord kinds, ranked by playability.
   - `buildGuitarScalePassGuide()` derives key/chord pentatonic overlays, CAGED pockets, and playable chromatic passing phrases; `createPitchClassNameResolver()` handles enharmonic note naming across string instruments.
 - **[`celloFingerboard.ts`](../src/react-app/theory/celloFingerboard.ts)**:
-  - Shares `getBowedFifthsVoicings()` and `getBowedVoicings()` across 4-string fifths-tuned instruments (`CELLO_TUNING`: `C2–G2–D3–A3`, `VIOLIN_TUNING`: `G3–D4–A4–E5`) over `MAX_BOWED_SEMITONE = 14` (`MAX_SONG_BOWED_SEMITONE = 24`).
+  - Exports `getBowedVoicings()` across 4-string fifths-tuned instruments (`CELLO_TUNING`: `C2–G2–D3–A3`, `VIOLIN_TUNING`: `G3–D4–A4–E5`) over `MAX_BOWED_SEMITONE = 14` (`MAX_SONG_BOWED_SEMITONE = 24`).
   - Generates playable 3- and 4-string stops across all 13 chord qualities constrained to a closed 3-semitone left-hand frame (`fingers 1–4`, `0` for open string).
 
 ### 2. Song Runtime & Catalog (`src/react-app/songs/`, `songs/`)
@@ -220,7 +221,7 @@ External Python Pipeline (Video / Audio / Sheet Music)
   - **Piano (`piano`)**: Filtered hammer noise burst + fundamental triangle, warm sub-octave sine, and detuned harmonic sines.
   - **Acoustic Guitar (`guitar`)**: Extended Karplus-Strong physical string model (`synthesizeGuitarPluckSamples`) with pick-position comb filtering, one-pole + all-pass fractional delay tuning, spruce/air-cavity body resonance filters, and expressive performance articulations (`palmMute`, `harmonic`, `hammer`, `pull`, `slide`, `letRing`, `staccato`).
   - **Solo Violin (`violin`) & Solo Cello (`cello`)**: Bowed sawtooth + triangle oscillators via `scheduleBowedVoice()` with vibrato LFO, bow-rosin attack transient, instrument-specific body formant filters (`278/490/980/2450 Hz` for Violin, `78/195/490/1150 Hz` for Cello), and articulations (`pizzicato`, `portamento`, `harmonic`, `staccato`, `slur`).
-  - **Warm Pad (`pad`) & Continuous Tonic Drone**: Detuned dual-oscillator low-pass sustain voice, plus an isolated `startTonicDrone()` / `updateTonicDrone()` / `stopTonicDrone()` controller (`getTonicDroneMidi()` root + fifth per instrument register) that glides across key/instrument changes during scale and intonation practice.
+  - **Warm Pad (`pad`) & Continuous Tonic Drone**: Detuned dual-oscillator low-pass sustain voice, plus an isolated `updateTonicDrone()` / `stopTonicDrone()` controller (`getTonicDroneMidi()` root + fifth per instrument register) that glides across key/instrument changes during scale and intonation practice.
 - **Offline Audio Verification**: Pure TypeScript sample renderer (`renderTimedSequenceOfflineSamples()`, `encodeWavPcm16()`) mirrors live synthesis offline (clamping sample rates to `8000..96000 Hz` and render duration to `MAX_OFFLINE_RENDER_SEC = 600`) so ingested MusicXML scores can be audited as WAV files via `--wav`.
 - **Lifecycle & Safety**: Validates all MIDI inputs (`0..127`) via `isValidMidi()`, guards `AudioContext` initialization in `getAudioEngine()`, disconnects finished nodes on `onended`, and drives `playTimedSequence()` (including seamless sample-accurate `loopRange` wrapping and stale-event skipping / loop-cycle catch-up after background-tab throttling) via a lookahead scheduler (`LOOKAHEAD_SEC = 0.13`, `requestAnimationFrame` + `setInterval`) with immediate cancellation via `stopAllAudio()`.
 

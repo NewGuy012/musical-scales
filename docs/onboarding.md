@@ -42,7 +42,7 @@ flowchart LR
     end
 ```
 
-- **Local development (`bun dev`)**: `scripts/dev.ts` runs an initial song sync, keeps an incremental `--watch` process running on `songs/` and the compiler sources, and starts Bun's `--hot` dev server at `http://localhost:5173`.
+- **Local development (`bun dev`)**: `scripts/dev.ts` runs an initial song sync, keeps an incremental `--watch` process running on `SONGS_SOURCE_DIR` (if configured), `songs/musicxml/`, `songs/overrides.json`, and `songs/annotations.json`, and starts Bun's `--hot` dev server at `http://localhost:5173`.
 - **Production preview (`bun run preview`)**: `scripts/preview.ts` builds `dist/client/` and serves it locally via `Bun.serve` using the exact headers from `public/_headers` and route handling from `src/worker/index.ts`.
 
 ---
@@ -200,7 +200,7 @@ bun dev              # Sync songs, watch MusicXML changes, and start dev server 
 Before opening a PR or committing changes, run the standard verification commands:
 
 ```bash
-bun test             # Run all unit, theory, audio, MusicXML, and UI tests + format check
+bun test             # Run all unit, theory, audio, MusicXML, and UI tests
 bun lint             # Run strict TypeScript check (app + worker) and format check
 bun run build        # Compile songs, typecheck, and bundle production assets into dist/client/
 bun run preview      # Locally serve the production build + Worker routes (http://localhost:4173)

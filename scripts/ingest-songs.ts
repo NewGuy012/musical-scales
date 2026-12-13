@@ -117,15 +117,16 @@ function printUsage(): void {
 	console.log(`Usage: bun run ingest-songs [options]
 
 Without --input, optionally mirrors *.musicxml from --source / SONGS_SOURCE_DIR
-into songs/musicxml/, applies songs/overrides.json + *.meta.json overrides, and
-incrementally compiles lazy-loaded SongDocument chunks & songCatalog.generated.ts.
+into songs/musicxml/, applies songs/overrides.json + *.meta.json overrides and
+songs/annotations.json study guides, and incrementally compiles lazy-loaded
+SongDocument chunks & songCatalog.generated.ts.
 
 Options:
   -i, --input <path>        Single MusicXML file (.musicxml, .xml, .mxl)
   -l, --list-parts          List parts inside --input and exit
       --copy                Copy --input into songs/musicxml/ and sync catalog
       --source <dir>        External directory of *.musicxml scores to mirror (or SONGS_SOURCE_DIR)
-      --watch               Watch source dir, songs/musicxml/, and songs/overrides.json for live sync
+      --watch               Watch source dir, songs/musicxml/, overrides.json, and annotations.json
       --instrument <type>   piano | guitar | cello | violin (auto-detected if omitted)
       --category <type>     classical | modern (for catalog ordering)
       --part <idx-or-id>    Zero-based part index or MusicXML part id (e.g. P1)
