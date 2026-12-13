@@ -13,8 +13,6 @@ import type {
 	GuitarStopTechnique,
 } from "../theory/guitarFretboard";
 
-export type { GuitarSongStop, GuitarStopTechnique };
-
 export const INSTRUMENT_TABS = ["piano", "guitar", "violin", "cello"] as const;
 export type InstrumentTab = (typeof INSTRUMENT_TABS)[number];
 

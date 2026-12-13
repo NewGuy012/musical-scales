@@ -3,12 +3,10 @@ import {
 	encodeWavPcm16,
 	getDefaultChordSpread,
 	getTonicDroneMidi,
-	isTonicDroneActive,
 	midiToFrequency,
 	playChordNotes,
 	playSingleNote,
 	renderTimedSequenceOfflineSamples,
-	startTonicDrone,
 	stopAllAudio,
 	stopTonicDrone,
 	synthesizeGuitarPluckSamples,
@@ -205,10 +203,7 @@ describe("instrument synthesis engine", () => {
 		expect(getTonicDroneMidi(7, "violin")).toEqual([55, 62]);
 		expect(getTonicDroneMidi(-3, "piano")).toEqual([57, 64]);
 
-		expect(isTonicDroneActive()).toBe(false);
-		expect(() => startTonicDrone([48, 55])).not.toThrow();
 		expect(() => updateTonicDrone([50, 57])).not.toThrow();
 		expect(() => stopTonicDrone()).not.toThrow();
-		expect(isTonicDroneActive()).toBe(false);
 	});
 });

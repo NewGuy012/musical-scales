@@ -1509,7 +1509,7 @@ export function stopTonicDrone(): void {
 	});
 }
 
-export function startTonicDrone(midiNotes: readonly number[]): void {
+function startTonicDrone(midiNotes: readonly number[]): void {
 	const validMidi = midiNotes.filter(isValidMidi);
 	if (validMidi.length === 0) {
 		stopTonicDrone();
@@ -1600,10 +1600,6 @@ export function updateTonicDrone(midiNotes: readonly number[]): void {
 			20,
 		);
 	}
-}
-
-export function isTonicDroneActive(): boolean {
-	return activeTonicDrone !== null;
 }
 
 /** Offline PCM renderer mirroring live presets for WAV export/verification. */

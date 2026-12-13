@@ -8,7 +8,7 @@ import {
 	type SongExamplesPanelProps,
 } from "./SongExamplesPanel";
 
-export interface PendingMusicXmlPartChoice {
+interface PendingMusicXmlPartChoice {
 	fileName: string;
 	title: string;
 	parts: MusicXmlPartSummary[];

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import type { GuitarSongStop } from "../songs/songRuntime";
 import {
 	ChordQuality,
 	KeyMode,
@@ -9,6 +8,7 @@ import {
 import {
 	type FretboardOverlayMode,
 	GuitarChordKind,
+	type GuitarSongStop,
 	GuitarVoicing,
 	MAX_GUITAR_FRET,
 	MAX_SONG_GUITAR_FRET,

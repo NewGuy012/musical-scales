@@ -359,6 +359,9 @@ export function App() {
 		"section-chords": true,
 		"section-music-teacher": true,
 	});
+	const isMusicTeacherCollapsed = Boolean(
+		collapsedSections["section-music-teacher"],
+	);
 
 	const cancelSequenceRef = useRef<(() => void) | null>(null);
 	const shareResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1532,6 +1535,7 @@ export function App() {
 
 	useEffect(() => {
 		if (
+			isMusicTeacherCollapsed ||
 			!selectedSongId ||
 			Object.hasOwn(loadedSongsById, selectedSongId) ||
 			localPreviewSongs.some((s) => s.id === selectedSongId)
@@ -1553,7 +1557,12 @@ export function App() {
 		return () => {
 			cancelled = true;
 		};
-	}, [selectedSongId, loadedSongsById, localPreviewSongs]);
+	}, [
+		isMusicTeacherCollapsed,
+		selectedSongId,
+		loadedSongsById,
+		localPreviewSongs,
+	]);
 
 	const handleSelectSong = (nextSongId: string) => {
 		resetSongContext();
@@ -1925,9 +1934,6 @@ export function App() {
 	const showVariations = variationsOpen || isVariationActive;
 	const hasCustomSettings = preference !== "standard" || soundMode === "pad";
 	const isChordsCollapsed = Boolean(collapsedSections["section-chords"]);
-	const isMusicTeacherCollapsed = Boolean(
-		collapsedSections["section-music-teacher"],
-	);
 	const isChordsSequenceActive =
 		activeScaleIndex !== null ||
 		activeProgressionId !== null ||

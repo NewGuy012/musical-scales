@@ -112,11 +112,12 @@ export function CircleWheel({
 		cum: -selectedSlot,
 	});
 	if (rotState.slot !== selectedSlot) {
-		const delta = ((selectedSlot - rotState.slot + 18) % 12) - 6;
+		const delta = mod12(selectedSlot - rotState.slot + 6) - 6;
 		setRotState({ slot: selectedSlot, cum: rotState.cum - delta });
 	}
 
 	const wheelRotation = rotateToSelected ? rotState.cum * 30 : 0;
+	const counterRotateStyle = { transform: `rotate(${-wheelRotation}deg)` };
 	const fourthSlot = mod12(selectedSlot - 1);
 	const fifthSlot = mod12(selectedSlot + 1);
 	const dimSlot = mod12(selectedSlot + 5);
@@ -146,6 +147,7 @@ export function CircleWheel({
 			tipRot: activeCenterDeg - 29 + 180,
 			labelPos: polarToCartesian(262, activeCenterDeg - 16),
 			text: "↺ 4th",
+			ariaLabel: "Step counter-clockwise to 4th",
 			onClick: onStepFourth,
 		},
 		{
@@ -161,6 +163,7 @@ export function CircleWheel({
 			tipRot: activeCenterDeg + 29,
 			labelPos: polarToCartesian(262, activeCenterDeg + 16),
 			text: "5th ↻",
+			ariaLabel: "Step clockwise to 5th",
 			onClick: onStepFifth,
 		},
 	] as const;
@@ -273,9 +276,6 @@ export function CircleWheel({
 						>
 							{CIRCLE_SLOTS.map((slot) => {
 								const i = slot.index;
-								const counterRotateStyle = {
-									transform: `rotate(${-wheelRotation}deg)`,
-								};
 								const centerDeg = i * 30;
 								const startDeg = centerDeg - 14.3;
 								const endDeg = centerDeg + 14.3;
@@ -486,12 +486,16 @@ export function CircleWheel({
 										</g>
 										<g
 											transform={`translate(${arc.labelPos.x.toFixed(2)}, ${arc.labelPos.y.toFixed(2)})`}
+											role="button"
+											tabIndex={0}
+											aria-label={arc.ariaLabel}
 											className="arc-clickable"
 											onClick={arc.onClick}
+											onKeyDown={(e) => handleSvgButtonKeyDown(e, arc.onClick)}
 										>
 											<g
 												className="label-counter-rotator"
-												style={{ transform: `rotate(${-wheelRotation}deg)` }}
+												style={counterRotateStyle}
 											>
 												<rect
 													x="-22"

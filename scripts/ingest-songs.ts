@@ -758,7 +758,7 @@ async function readIngestCache(
 			parsed.compilerFingerprint === compilerFingerprint &&
 			isPlainRecord(parsed.entries)
 		) {
-			const clean: Record<string, CachedSongEntry> = {};
+			const clean = Object.create(null) as Record<string, CachedSongEntry>;
 			for (const [key, value] of Object.entries(parsed.entries)) {
 				if (
 					isPlainRecord(value) &&
@@ -777,7 +777,7 @@ async function readIngestCache(
 			return clean;
 		}
 	} catch {}
-	return {};
+	return Object.create(null) as Record<string, CachedSongEntry>;
 }
 
 export async function syncFromMusicXmlFolder(options?: {

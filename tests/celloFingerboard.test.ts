@@ -132,8 +132,9 @@ describe("bowed fingerboard voicings (cello & violin)", () => {
 								expect(note.pc).not.toBeNull();
 								expect(allowedPcs.has(note.pc as number)).toBe(true);
 								presentPcs.add(note.pc as number);
-								expect(note.finger).toBe(note.semitone === 0 ? 0 : note.finger);
-								if (note.semitone > 0) {
+								if (note.semitone === 0) {
+									expect(note.finger).toBe(0);
+								} else {
 									expect(note.finger).toBeGreaterThanOrEqual(1);
 									expect(note.finger).toBeLessThanOrEqual(4);
 								}

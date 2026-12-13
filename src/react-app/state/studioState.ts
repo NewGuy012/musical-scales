@@ -15,7 +15,7 @@ export type SoundMode = "auto" | "pad" | "muted";
 export type ChordVoicingMode = "triad" | "seventh";
 export type ThemeMode = "dark" | "light";
 
-export interface SavedStudioPreferences {
+interface SavedStudioPreferences {
 	theme: ThemeMode;
 	instrumentView: InstrumentTab;
 	preference: AccidentalPreference;
@@ -25,7 +25,7 @@ export interface SavedStudioPreferences {
 	arpeggiate: boolean;
 }
 
-export interface ShareableStudioState {
+interface ShareableStudioState {
 	selectedSlot: number;
 	mode: KeyMode;
 	preference: AccidentalPreference;
@@ -34,7 +34,7 @@ export interface ShareableStudioState {
 	selectedProgressionId: string;
 }
 
-export interface InitialStudioState
+interface InitialStudioState
 	extends SavedStudioPreferences, ShareableStudioState {
 	lastUnmutedSoundMode: "auto" | "pad";
 }
