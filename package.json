@@ -1,7 +1,7 @@
 {
 	"name": "musical-scales",
 	"description": "Interactive Circle of Fifths, scales, and chord voicing explorer for piano, guitar, violin, and cello",
-	"packageManager": "bun@1.4.5",
+	"packageManager": "bun@1.5.0",
 	"dependencies": {
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1"
@@ -9,7 +9,7 @@
 	"devDependencies": {
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
-		"wrangler": "^4.175.0"
+		"wrangler": "^4.176.0"
 	},
 	"trustedDependencies": [
 		"esbuild",
@@ -17,13 +17,13 @@
 	],
 	"private": true,
 	"scripts": {
-		"build": "bun run ingest-songs && bun check -b && rm -rf dist/client && bun build ./index.html --outdir=dist/client --production --splitting --public-path=/ --asset-naming=assets/[name]-[hash].[ext] --chunk-naming=assets/[name]-[hash].[ext] && cp public/_headers dist/client/_headers",
+		"build": "bun run ingest-songs && bun check --no-script -b && rm -rf dist/client && bun build ./index.html --outdir=dist/client --production --splitting --public-path=/ --asset-naming=assets/[name]-[hash].[ext] --chunk-naming=assets/[name]-[hash].[ext] && cp public/_headers dist/client/_headers",
 		"deploy": "wrangler deploy",
 		"dev": "bun scripts/dev.ts",
 		"ingest-songs": "bun scripts/ingest-songs.ts",
-		"lint": "bun check -b && bun fmt --check",
+		"lint": "bun lint --no-script",
 		"preview": "bun run build && bun scripts/preview.ts",
-		"test": "bun test && bun fmt --check"
+		"test": "bun test && bun fmt --no-script --check"
 	},
 	"type": "module"
 }

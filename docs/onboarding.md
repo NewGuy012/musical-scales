@@ -190,7 +190,7 @@ sequenceDiagram
 
 ## 5. First-Day Setup & Commands
 
-Requires [Bun](https://bun.sh/) (`bun@1.4.5` recommended per `package.json`).
+Requires [Bun](https://bun.sh/) (`bun@1.5.0` recommended per `package.json`).
 
 ```bash
 bun install          # Install dependencies
@@ -200,8 +200,9 @@ bun dev              # Sync songs, watch MusicXML changes, and start dev server 
 Before opening a PR or committing changes, run the standard verification commands:
 
 ```bash
-bun test             # Run all unit, theory, audio, MusicXML, and UI tests
-bun lint             # Run strict TypeScript check (app + worker) and format check
+bun run test         # Run all unit, theory, audio, MusicXML, UI tests, and format check
+bun check -b         # Run strict TypeScript check (app + worker)
+bun lint             # Lint JavaScript and TypeScript with Bun (--fix to autofix)
 bun run build        # Compile songs, typecheck, and bundle production assets into dist/client/
 bun run preview      # Locally serve the production build + Worker routes (http://localhost:4173)
 ```

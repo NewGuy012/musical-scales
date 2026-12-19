@@ -184,7 +184,9 @@ function formatWithBunFmt(content: string, filepath: string): string {
 		if (res.exitCode === 0 && res.stdout.length > 0) {
 			return new TextDecoder().decode(res.stdout);
 		}
-	} catch {}
+	} catch {
+		/* fall back to unformatted output */
+	}
 	return content;
 }
 
@@ -196,7 +198,9 @@ function formatFilesInPlace(filePaths: readonly string[]): void {
 			stdout: "ignore",
 			stderr: "ignore",
 		});
-	} catch {}
+	} catch {
+		/* keep written files if formatting fails */
+	}
 }
 
 async function writeIfChanged(
@@ -205,7 +209,9 @@ async function writeIfChanged(
 ): Promise<boolean> {
 	try {
 		if ((await readFile(filePath, "utf8")) === nextContent) return false;
-	} catch {}
+	} catch {
+		/* missing or unreadable; write below */
+	}
 	await writeFile(filePath, nextContent, "utf8");
 	return true;
 }
@@ -593,7 +599,9 @@ async function readMirrorManifest(manifestPath: string): Promise<string[]> {
 					!name.includes("\\"),
 			);
 		}
-	} catch {}
+	} catch {
+		/* missing or invalid manifest tracks no files */
+	}
 	return [];
 }
 
@@ -639,7 +647,7 @@ export async function mirrorSourceMusicXml(
 		const srcBytes = new Uint8Array(await readFile(srcPath));
 		const srcHash = sha256Hex(srcBytes);
 
-		let matchesExisting = false;
+		let matchesExisting: boolean;
 		try {
 			const destBytes = new Uint8Array(await readFile(destPath));
 			matchesExisting = sha256Hex(destBytes) === srcHash;
@@ -664,7 +672,9 @@ export async function mirrorSourceMusicXml(
 			try {
 				await rm(stalePath, { force: true });
 				pruned++;
-			} catch {}
+			} catch {
+				/* ignore stale file removal errors */
+			}
 		}
 	}
 
@@ -777,7 +787,9 @@ async function readIngestCache(
 			}
 			return clean;
 		}
-	} catch {}
+	} catch {
+		/* missing or corrupt cache triggers full recompile */
+	}
 	return Object.create(null) as Record<string, CachedSongEntry>;
 }
 

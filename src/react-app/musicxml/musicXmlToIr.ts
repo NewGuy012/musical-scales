@@ -905,7 +905,7 @@ function buildTrackIrFromPart(
 
 		let repeatStart = false;
 		let repeatEndCount: number | undefined;
-		let endingNumbers: number[] = [];
+		const endingNumbers: number[] = [];
 		let sectionMarker: string | undefined;
 
 		const recordTempo = (tick: number, bpm: number | null) => {

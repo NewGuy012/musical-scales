@@ -13,12 +13,12 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Bun-%3E%3D1.4.5-FBF0DF?style=flat&logo=bun&logoColor=white" alt="Bun >=1.4.5" />
+    <img src="https://img.shields.io/badge/Bun-%3E%3D1.5.0-FBF0DF?style=flat&logo=bun&logoColor=white" alt="Bun >=1.5.0" />
     <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript strict" />
     <img src="https://img.shields.io/badge/React-%3E%3D19.3.1-61DAFB?style=flat&logo=react&logoColor=white" alt="React >=19.3.1" />
     <img src="https://img.shields.io/badge/Web_Audio_API-Synth-0D9488?style=flat" alt="Web Audio API Synth" />
     <img src="https://img.shields.io/badge/MusicXML-.musicxml_%C2%B7_.mxl-7C3AED?style=flat" alt="MusicXML (.musicxml / .mxl)" />
-    <img src="https://img.shields.io/badge/Wrangler-%3E%3D4.175.0-F38020?style=flat&logo=cloudflareworkers&logoColor=white" alt="Wrangler >=4.175.0" />
+    <img src="https://img.shields.io/badge/Wrangler-%3E%3D4.176.0-F38020?style=flat&logo=cloudflareworkers&logoColor=white" alt="Wrangler >=4.176.0" />
   </p>
 
   <p>
@@ -85,7 +85,7 @@
 
 ## Run Locally
 
-Requires [Bun](https://bun.sh/) (`bun@1.4.5` recommended).
+Requires [Bun](https://bun.sh/) (`bun@1.5.0` recommended).
 
 ```bash
 git clone https://github.com/NewGuy012/musical-scales.git
@@ -102,10 +102,10 @@ bun dev       # open http://localhost:5173
 | Command                | Description                                                          |
 | :--------------------- | :------------------------------------------------------------------- |
 | `bun dev`              | Sync MusicXML songs, watch for changes, and start the Bun dev server |
-| `bun test`             | Run unit, voicing, audio, MusicXML, UI tests, and format check       |
+| `bun run test`         | Run unit, voicing, audio, MusicXML, UI tests, and format check       |
 | `bun fmt`              | Format codebase with Bun                                             |
 | `bun check -b`         | Typecheck app and Worker projects                                    |
-| `bun lint`             | Run typecheck and format verification                                |
+| `bun lint`             | Lint JavaScript and TypeScript with Bun (`--fix` to autofix)         |
 | `bun run build`        | Sync songs, typecheck, and build client bundle into `dist/client/`   |
 | `bun run preview`      | Build and preview production bundle locally                          |
 | `bun deploy`           | Deploy client bundle and Cloudflare Worker via Wrangler              |

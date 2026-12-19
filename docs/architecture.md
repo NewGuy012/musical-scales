@@ -181,7 +181,7 @@ bun run ingest-songs --input path/to/score.mxl --instrument guitar --copy --wav 
 
 ## Verification & Test Suite (`tests/`)
 
-Run all tests and formatting checks via `bun test` (or `bun lint` for strict typecheck + format check):
+Run all tests and formatting checks via `bun run test` (plus `bun check -b` for strict typecheck and `bun lint` for linting):
 
 | Test File                                                         | Coverage                                                                                              |
 | :---------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |

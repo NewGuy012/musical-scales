@@ -106,7 +106,9 @@ function registerVoiceCleanup(
 		activeVoiceSources.delete(source);
 		try {
 			(noteGain ?? source).disconnect();
-		} catch {}
+		} catch {
+			/* node already disconnected */
+		}
 	};
 }
 
@@ -121,7 +123,9 @@ function rampAudioParam(
 		param.cancelScheduledValues(now);
 		param.setValueAtTime(Math.max(floor, param.value), now);
 		param.exponentialRampToValueAtTime(target, now + durationSec);
-	} catch {}
+	} catch {
+		/* audio context may be closed */
+	}
 }
 
 export function stopAllAudio(): void {
@@ -138,7 +142,9 @@ export function stopAllAudio(): void {
 	for (const source of activeVoiceSources) {
 		try {
 			source.stop(now + 0.035);
-		} catch {}
+		} catch {
+			/* source already stopped */
+		}
 	}
 	activeVoiceGains.clear();
 	activeVoiceSources.clear();
@@ -1500,12 +1506,16 @@ export function stopTonicDrone(): void {
 			voice.osc.onended = () => {
 				try {
 					drone.masterGain.disconnect();
-				} catch {}
+				} catch {
+					/* node already disconnected */
+				}
 			};
 		}
 		try {
 			voice.osc.stop(now + 0.16);
-		} catch {}
+		} catch {
+			/* oscillator already stopped */
+		}
 	});
 }
 
