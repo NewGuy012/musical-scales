@@ -420,6 +420,12 @@ function describeChordQualityColor(atom: ChordAtom): string {
 	if (atom.isMaj7) {
 		return "a major 7th adding lyrical warmth and a gentle half-step shimmer beneath the root";
 	}
+	if (atom.guitarKind === "m(maj7)") {
+		return "a minor-major 7th contrasting a dark minor triad with a poignant major 7th";
+	}
+	if (atom.guitarKind === "m6") {
+		return "a minor 6th chord blending minor warmth with a Dorian raised 6th";
+	}
 	if (atom.isMin7) {
 		return "a minor 7th softening the triad with a warm, soulful ♭7";
 	}
@@ -507,16 +513,25 @@ function describeHarmonicFunctionBase(
 	if (atom.keyOffset === 10 && atom.quality === "major") {
 		return keyMode === "major"
 			? `Borrows the rock/pop flat-VII (${atom.baseSymbol}) a whole step below tonic for wide modal color`
-			: `Steps onto natural-minor VII (${atom.baseSymbol}), the dominant of the relative major`;
+			: `Steps onto natural-minor ♭VII (${atom.baseSymbol}), the dominant of the relative major`;
 	}
 	if (atom.keyOffset === 1) {
+		if (atom.isDim) {
+			return `Injects chromatic passing diminished tension (${contextualRoman}) just above tonic, pushing voices forward by half-step`;
+		}
+		if (atom.isDom7) {
+			return `Acts as tritone-substitute dominant ♭II7 (${atom.baseSymbol}), gliding a half-step down toward tonic`;
+		}
 		return `Introduces Neapolitan ♭II color just a half-step above tonic for dramatic tension`;
 	}
 	if (atom.keyOffset === 3 && keyMode === "minor") {
-		return `Lifts into the bright relative major (III), offering fresh major-key relief`;
+		return `Lifts into the bright relative major (♭III), offering fresh major-key relief`;
 	}
 	if (atom.keyOffset === 8 && keyMode === "minor") {
-		return `Swells into the warm submediant VI chord, balancing dark minor tension with major breadth`;
+		if (atom.isDom7) {
+			return `Uses ${atom.baseSymbol} (augmented-6th / tritone-sub color on ♭6) pushing a half-step down toward dominant V`;
+		}
+		return `Swells into the warm submediant ♭VI chord, balancing dark minor tension with major breadth`;
 	}
 	if (atom.keyOffset === 9 && keyMode === "major") {
 		return `Turns inward to the relative minor (vi), sharing two notes with tonic while darkening the mood`;
@@ -826,6 +841,14 @@ export function analyzeSongBarTheory(
 		(s) => s.first.baseSymbol,
 		(span) => span,
 	);
+	const isDiatonicChromaticDomChain = (
+		a: ChordAtom,
+		b: ChordAtom,
+		c: ChordAtom | null,
+	) =>
+		isAppliedDominantTo(a, b) &&
+		Boolean(c && isAppliedDominantTo(b, c));
+
 	const contextualRomans = spans.map((span, idx) =>
 		deriveContextualRoman(
 			span.first,
@@ -835,6 +858,20 @@ export function analyzeSongBarTheory(
 			idx + 1 < spans.length ? spans[idx + 1].first : null,
 		),
 	);
+	// Preserve applied V/x labels when a dominant resolves onto another dominant in a chain (e.g. E -> A7 -> D7 -> G)
+	for (let idx = 0; idx < spans.length - 1; idx++) {
+		const curr = spans[idx].first;
+		const next = spans[idx + 1].first;
+		const next2 = idx + 2 < spans.length ? spans[idx + 2].first : null;
+		if (
+			spans[idx].atoms.length === 1 &&
+			!contextualRomans[idx].includes("/") &&
+			isDiatonicChromaticDomChain(curr, next, next2)
+		) {
+			const targetRoman = formatAppliedRoman(curr, next);
+			if (targetRoman) contextualRomans[idx] = targetRoman;
+		}
+	}
 
 	return steps.map((_step, idx) => {
 		const span = spans[idx];

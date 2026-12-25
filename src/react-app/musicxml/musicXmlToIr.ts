@@ -5,7 +5,11 @@ import {
 	type SongNoteTechnique,
 	slugifyId,
 } from "../songs/songRuntime";
-import { CELLO_TUNING, VIOLIN_TUNING } from "../theory/celloFingerboard";
+import {
+	type BowedFinger,
+	CELLO_TUNING,
+	VIOLIN_TUNING,
+} from "../theory/celloFingerboard";
 import {
 	type KeyMode,
 	NATURAL_PC,
@@ -138,12 +142,14 @@ export interface MusicXmlImportOptions {
 	composerOrSource?: string;
 	subtitle?: string;
 	key?: string;
+	bpm?: number;
 	splitHalfBarHarmony?: boolean;
 	/** Snap note offsets/durations to `4 / subdivision` quarter-note grid (0 = lossless). */
 	quantizeSubdivision?: number;
 	theorySummary?: string;
 	studyGuide?: CompileScoreOptions["studyGuide"];
 	barNotes?: CompileScoreOptions["barNotes"];
+	barHarmonies?: CompileScoreOptions["barHarmonies"];
 }
 
 interface ImportedMusicXmlResult {
@@ -1389,7 +1395,9 @@ function buildTrackIrFromPart(
 						: {}),
 					...(stringIndex !== undefined ? { stringIndex } : {}),
 					...(fret !== undefined ? { fret } : {}),
-					...(finger !== undefined ? { finger } : {}),
+					...(finger !== undefined && finger >= 0 && finger <= 4
+						? { finger: finger as BowedFinger }
+						: {}),
 					...(technique ? { technique } : {}),
 					...(slideFromMidi !== undefined ? { slideFromMidi } : {}),
 				};
@@ -1578,9 +1586,11 @@ export async function compileMusicXml(
 
 	const compileOpts: CompileScoreOptions = {
 		splitHalfBarHarmony: options.splitHalfBarHarmony,
+		...(options.bpm !== undefined ? { bpm: options.bpm } : {}),
 		...(options.theorySummary ? { theorySummary: options.theorySummary } : {}),
 		...(options.studyGuide ? { studyGuide: options.studyGuide } : {}),
 		...(options.barNotes ? { barNotes: options.barNotes } : {}),
+		...(options.barHarmonies ? { barHarmonies: options.barHarmonies } : {}),
 	};
 	const songDoc = compileScoreTrackToSongDocument(trackIr, compileOpts);
 	return {

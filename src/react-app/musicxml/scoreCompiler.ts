@@ -10,6 +10,7 @@ import type {
 	SongStopTuple,
 	SongStudyGuide,
 } from "../songs/songRuntime";
+import type { BowedFinger } from "../theory/celloFingerboard";
 import { analyzeKey } from "../theory/circleOfFifths";
 import { type SolverOnsetGroup, solveInstrumentStops } from "./ergonomicSolver";
 import {
@@ -43,7 +44,7 @@ export interface ScoreNoteIR {
 	velocity: number;
 	stringIndex?: number;
 	fret?: number;
-	finger?: number;
+	finger?: BowedFinger;
 	technique?: SongNoteTechnique;
 	slideFromMidi?: number;
 	hand?: SongHand;
@@ -81,16 +82,22 @@ export interface ScoreTrackIR {
 	bars: ScoreBarIR[];
 }
 
+export type BarHarmonyOverride =
+	| string
+	| Array<[offsetQuarters: number, chordSymbol: string]>;
+
 export interface CompileScoreOptions {
 	id?: string;
 	idPrefix?: string;
 	title?: string;
 	composerOrSource?: string;
 	subtitle?: string;
+	bpm?: number;
 	splitHalfBarHarmony?: boolean;
 	theorySummary?: string;
 	studyGuide?: SongStudyGuide;
 	barNotes?: Record<string, BarTheoryOverride>;
+	barHarmonies?: Record<string, BarHarmonyOverride>;
 }
 
 /** Unrolls repeat signs and 1st/2nd endings (voltas) into playback order. */
@@ -514,9 +521,14 @@ export function compileScoreTrackToSongDocument(
 	const sortedTempos = Array.from(tempoByTick.entries()).sort(
 		(a, b) => a[0] - b[0],
 	);
-	const initialBpm = Math.round(sortedTempos[0]?.[1] ?? 120);
-	const tempoMap: Array<[number, number]> =
-		sortedTempos.length === 0
+	const overrideBpm =
+		options.bpm !== undefined && Number.isFinite(options.bpm) && options.bpm > 0
+			? Math.round(options.bpm)
+			: undefined;
+	const initialBpm = overrideBpm ?? Math.round(sortedTempos[0]?.[1] ?? 120);
+	const tempoMap: Array<[number, number]> = overrideBpm
+		? [[0, overrideBpm]]
+		: sortedTempos.length === 0
 			? [[0, 120]]
 			: sortedTempos[0][0] > 0
 				? [[0, initialBpm], ...sortedTempos]
@@ -541,7 +553,19 @@ export function compileScoreTrackToSongDocument(
 			() => solvedStops[globalBatchCursor++] ?? [],
 		);
 
-		const explicitMarks = bar.harmonies ?? [];
+		const barKey = String(idx + 1);
+		const barHarmonyOverride =
+			options.barHarmonies && Object.hasOwn(options.barHarmonies, barKey)
+				? options.barHarmonies[barKey]
+				: undefined;
+		const explicitMarks = barHarmonyOverride
+			? typeof barHarmonyOverride === "string"
+				? [{ offsetTicks: 0, chordSymbol: barHarmonyOverride }]
+				: barHarmonyOverride.map(([offsetQ, chordSymbol]) => ({
+						offsetTicks: Math.max(0, Math.round(offsetQ * tpq)),
+						chordSymbol,
+					}))
+			: (bar.harmonies ?? []);
 		let primaryHarmony =
 			(explicitMarks.length > 0
 				? resolveExplicitChordSymbol(

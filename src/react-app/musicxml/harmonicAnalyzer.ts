@@ -291,14 +291,14 @@ const MINOR_ROMAN_UPPER_BY_OFFSET: Record<number, string> = {
 	0: "I",
 	1: "♭II",
 	2: "II",
-	3: "III",
-	4: "♯III",
+	3: "♭III",
+	4: "III",
 	5: "IV",
 	6: "♯IV",
 	7: "V",
-	8: "VI",
-	9: "♯VI",
-	10: "VII",
+	8: "♭VI",
+	9: "VI",
+	10: "♭VII",
 	11: "VII",
 };
 
@@ -318,6 +318,17 @@ function toLowerRomanPreservingAccidentals(romanUpper: string): string {
 	return romanUpper.replace(/[IV]+/g, (m) => m.toLowerCase());
 }
 
+/** Respells a note against a preferred list (e.g. chord tones or key scale notes) if enharmonically equal. */
+function respellByPitchClass(
+	note: string,
+	preferredNotes: readonly string[],
+): string {
+	const pc = noteToPitchClass(note);
+	const exact = preferredNotes.find((n) => n === note);
+	if (exact) return exact;
+	return preferredNotes.find((n) => noteToPitchClass(n) === pc) ?? note;
+}
+
 function resolveBaseUpperRoman(
 	offset: number,
 	keyMode: KeyMode,
@@ -325,6 +336,17 @@ function resolveBaseUpperRoman(
 	rootName?: string,
 	keyAnalysis?: KeyAnalysis,
 ): string {
+	if (keyMode === "minor") {
+		if (offset === 1 && quality === "diminished") return "♯I";
+		if (offset === 4 && quality === "diminished") return "♯III";
+		if (offset === 6 && quality === "diminished") return "♯IV";
+		if (offset === 8 && quality === "diminished") return "♯V";
+		if (offset === 11) return "VII";
+		if (offset === 3) return "♭III";
+		if (offset === 8) return "♭VI";
+		if (offset === 10) return "♭VII";
+		return MINOR_ROMAN_UPPER_BY_OFFSET[offset] ?? "I";
+	}
 	if (rootName && keyAnalysis && CHROMATIC_OFFSETS.has(offset)) {
 		const rootLetter = rootName[0];
 		const degIdx = keyAnalysis.scaleNotes.findIndex((n) => n[0] === rootLetter);
@@ -337,14 +359,9 @@ function resolveBaseUpperRoman(
 			if (delta === 11) return `♭${DEGREE_NUMERALS_UPPER[degIdx]}`;
 		}
 	}
-	if (keyMode === "major") {
-		if (offset === 1 && quality === "diminished") return "♯I";
-		if (offset === 8 && quality === "diminished") return "♯V";
-		return MAJOR_ROMAN_UPPER_BY_OFFSET[offset] ?? "I";
-	}
 	if (offset === 1 && quality === "diminished") return "♯I";
-	if (offset === 11 && quality === "major") return "♯VII";
-	return MINOR_ROMAN_UPPER_BY_OFFSET[offset] ?? "I";
+	if (offset === 8 && quality === "diminished") return "♯V";
+	return MAJOR_ROMAN_UPPER_BY_OFFSET[offset] ?? "I";
 }
 
 function inferRomanNumeral(
@@ -420,7 +437,14 @@ function inferRomanNumeral(
 	}
 
 	if (effectiveQuality === "minor") {
-		const minorSuffix = kind === "m7" ? "7" : "";
+		const minorSuffix =
+			kind === "m7"
+				? "7"
+				: kind === "m(maj7)"
+					? "(maj7)"
+					: kind === "m6"
+						? "6"
+						: "";
 		return {
 			roman: `${toLowerRomanPreservingAccidentals(baseUpper)}${minorSuffix}`,
 			circleDegree,
@@ -428,39 +452,8 @@ function inferRomanNumeral(
 		};
 	}
 
-	// Major-quality chords (major, 7, maj7, aug, add9)
-	const seventhTag = kind === "7" ? "7" : "";
-	if (kind === "major" || kind === "7") {
-		if (offset === 2) {
-			return {
-				roman: `V${seventhTag}/V`,
-				circleDegree,
-				effectiveQuality,
-			};
-		}
-		if (keyMode === "major" && offset === 9) {
-			return {
-				roman: `V${seventhTag}/ii`,
-				circleDegree,
-				effectiveQuality,
-			};
-		}
-		if (keyMode === "major" && offset === 4) {
-			return {
-				roman: `V${seventhTag}/vi`,
-				circleDegree,
-				effectiveQuality,
-			};
-		}
-		if (keyMode === "major" && offset === 11) {
-			return {
-				roman: `V${seventhTag}/iii`,
-				circleDegree,
-				effectiveQuality,
-			};
-		}
-	}
-
+	// Secondary dominants (V/x, V7/x) are promoted contextually in barTheoryAnalyzer
+	// when the chord actually resolves down a fifth (avoiding false positives like C♯7 -> D).
 	const majorSuffix =
 		kind === "7" ? "7" : kind === "maj7" ? "maj7" : kind === "aug" ? "+" : "";
 	return {
@@ -593,6 +586,9 @@ const EXPLICIT_SUFFIX_MAP: Readonly<Record<string, GuitarChordKind>> = {
 	M7: "maj7",
 	m7: "m7",
 	min7: "m7",
+	"m(maj7)": "m(maj7)",
+	mmaj7: "m(maj7)",
+	mΔ7: "m(maj7)",
 	"m7♭5": "m7♭5",
 	ø7: "m7♭5",
 	ø: "m7♭5",
@@ -609,7 +605,8 @@ const EXPLICIT_SUFFIX_MAP: Readonly<Record<string, GuitarChordKind>> = {
 	sus: "sus4",
 	sus2: "sus2",
 	"6": "major",
-	m6: "minor",
+	m6: "m6",
+	min6: "m6",
 	"5": "major",
 };
 
@@ -663,15 +660,40 @@ export function resolveExplicitChordSymbol(
 ): InferredHarmony | null {
 	const parsed = parseChordSymbolBase(symbolRaw);
 	if (!parsed) return null;
-	const { normalized, rootName, rootPc, kind, isPower, isSus } = parsed;
+	const { rootName: rawRoot, rootPc, suffix, kind, isPower, isSus } = parsed;
+	const { bassNote: rawBass } = splitChordSymbol(symbolRaw);
 
 	const keyAnalysis = precomputedKey ?? analyzeKey(keySlot, keyMode);
 	const tonicPc = noteToPitchClass(keyAnalysis.root);
+	// Auto-respell roots that clash enharmonically with a diatonic degree of the song's key
+	// (e.g. A♭m7 -> G♯m7 in B Major, E♭7 -> D♯7 in B Major) while keeping intentional borrowings.
+	const rootName = respellByPitchClass(rawRoot, keyAnalysis.scaleNotes);
 	const variation = buildChordVariation(
 		rootName,
 		kind,
 		keyAnalysis.accidentalsCount < 0 || rootName.includes("♭"),
 	);
+	const isFlat5Dom = kind === "7" && /♭5/.test(suffix);
+	const chordNotes = isPower
+		? [variation.notes[0], variation.notes[2] ?? variation.notes[1]].filter(
+				(n): n is string => Boolean(n),
+			)
+		: isFlat5Dom
+			? variation.notes.map((n, idx) =>
+					idx === 2
+						? FLAT_CHROMATIC[mod12(noteToPitchClass(n) - 1)]
+						: n,
+				)
+			: variation.notes;
+
+	const bassNote = rawBass
+		? respellByPitchClass(
+				respellByPitchClass(rawBass, chordNotes),
+				keyAnalysis.scaleNotes,
+			)
+		: null;
+	const displaySymbol = `${rootName}${suffix}${bassNote ? `/${bassNote}` : ""}`;
+
 	const { roman, circleDegree, effectiveQuality } = inferRomanNumeral(
 		tonicPc,
 		keyMode,
@@ -685,13 +707,8 @@ export function resolveExplicitChordSymbol(
 			isSus,
 		},
 	);
-	const chordNotes = isPower
-		? [variation.notes[0], variation.notes[2] ?? variation.notes[1]].filter(
-				(n): n is string => Boolean(n),
-			)
-		: variation.notes;
 	return {
-		chordSymbol: normalized,
+		chordSymbol: displaySymbol,
 		roman,
 		quality: effectiveQuality,
 		guitarKind: kind,

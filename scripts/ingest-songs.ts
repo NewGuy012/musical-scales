@@ -352,6 +352,45 @@ function validateImportOptionsObject(
 		throw new Error(`Invalid splitHalfBarHarmony in "${sourceLabel}".`);
 	}
 
+	if (
+		raw.bpm !== undefined &&
+		(typeof raw.bpm !== "number" ||
+			!Number.isFinite(raw.bpm) ||
+			raw.bpm < 20 ||
+			raw.bpm > 300)
+	) {
+		throw new Error(`Invalid bpm in "${sourceLabel}" (expected 20..300).`);
+	}
+	if (raw.barHarmonies !== undefined) {
+		if (!isPlainRecord(raw.barHarmonies)) {
+			throw new Error(`Invalid barHarmonies in "${sourceLabel}".`);
+		}
+		for (const [barKey, val] of Object.entries(raw.barHarmonies)) {
+			if (!/^\d+$/.test(barKey)) {
+				throw new Error(
+					`Invalid bar number "${barKey}" in "${sourceLabel}#barHarmonies".`,
+				);
+			}
+			const validList =
+				Array.isArray(val) &&
+				val.length > 0 &&
+				val.every(
+					(entry) =>
+						Array.isArray(entry) &&
+						entry.length === 2 &&
+						typeof entry[0] === "number" &&
+						Number.isFinite(entry[0]) &&
+						entry[0] >= 0 &&
+						typeof entry[1] === "string" &&
+						entry[1].trim().length > 0,
+				);
+			if (typeof val !== "string" && !validList) {
+				throw new Error(
+					`Invalid barHarmonies[${barKey}] in "${sourceLabel}".`,
+				);
+			}
+		}
+	}
 	if (raw.studyGuide !== undefined) {
 		const sg = raw.studyGuide;
 		if (
