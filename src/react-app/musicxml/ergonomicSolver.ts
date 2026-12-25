@@ -1,8 +1,10 @@
 import type { InstrumentTab } from "../songs/songRuntime";
 import {
 	BOWED_TUNINGS,
+	type BowedFinger,
 	type BowedInstrument,
 	MAX_SONG_BOWED_SEMITONE,
+	getBowedFrameSpan,
 } from "../theory/celloFingerboard";
 import {
 	DEFAULT_GUITAR_TUNING_MIDI,
@@ -12,14 +14,14 @@ import {
 interface SolvedStop {
 	stringIndex: number;
 	fret: number; // guitar fret or bowed semitone
-	finger?: number;
+	finger?: BowedFinger;
 }
 
 interface SolverNoteInput {
 	midi: number;
 	stringIndex?: number;
 	fret?: number;
-	finger?: number;
+	finger?: BowedFinger;
 }
 
 export interface SolverOnsetGroup {
@@ -32,17 +34,29 @@ interface CandidateState {
 	intraCost: number;
 }
 
-function inferBowedFingerInFrame(semitone: number, handPos: number): number {
+function inferBowedFingerInFrame(
+	semitone: number,
+	handPos: number,
+	instrument: BowedInstrument,
+): BowedFinger {
 	if (semitone <= 0) return 0;
 	const offset = semitone - handPos;
-	if (semitone >= 12) {
+	if (instrument === "cello") {
+		if (semitone >= 12) {
+			if (offset <= 0) return "T";
+			if (offset <= 2) return 1;
+			if (offset <= 4) return 2;
+			return 3;
+		}
 		if (offset <= 0) return 1;
-		if (offset <= 2) return 2;
-		return 3;
+		if (offset === 1) return 2;
+		if (offset === 2) return 3;
+		return 4;
 	}
+	// Violin perfect-fourth frame (5 semitones across fingers 1..4)
 	if (offset <= 0) return 1;
-	if (offset === 1) return 2;
-	if (offset === 2) return 3;
+	if (offset <= 2) return 2;
+	if (offset <= 4) return 3;
 	return 4;
 }
 
@@ -86,13 +100,13 @@ function expandHandPositions(
 	stops: readonly SolvedStop[],
 	windowSpan: number,
 	numStrings: number,
-	isBowed: boolean,
+	bowedInstrument: BowedInstrument | null,
 	widePenalty: number,
 ): CandidateState[] {
 	const nonZero = stops.map((s) => s.fret).filter((f) => f > 0);
 	if (nonZero.length === 0) {
 		const finalized = stops.map((s) =>
-			isBowed ? { ...s, finger: s.finger ?? 0 } : { ...s },
+			bowedInstrument ? { ...s, finger: s.finger ?? 0 } : { ...s },
 		);
 		return [
 			{
@@ -118,10 +132,11 @@ function expandHandPositions(
 
 	return positions.map((pos) => {
 		const finalized = stops.map((s) =>
-			isBowed
+			bowedInstrument
 				? {
 						...s,
-						finger: s.finger ?? inferBowedFingerInFrame(s.fret, pos),
+						finger:
+							s.finger ?? inferBowedFingerInFrame(s.fret, pos, bowedInstrument),
 					}
 				: { ...s },
 		);
@@ -159,7 +174,7 @@ function buildCandidatesForOnset(
 	openMidiPerString: readonly number[],
 	maxFret: number,
 	windowSpan: number,
-	isBowed: boolean,
+	bowedInstrument: BowedInstrument | null,
 ): CandidateState[] {
 	const numStrings = openMidiPerString.length;
 	const minOpen = Math.min(...openMidiPerString);
@@ -175,7 +190,7 @@ function buildCandidatesForOnset(
 			explicitStops,
 			windowSpan,
 			numStrings,
-			isBowed,
+			bowedInstrument,
 			0,
 		);
 	}
@@ -270,7 +285,7 @@ function buildCandidatesForOnset(
 			fallbackStops,
 			windowSpan,
 			numStrings,
-			isBowed,
+			bowedInstrument,
 			25,
 		);
 	}
@@ -284,7 +299,7 @@ function buildCandidatesForOnset(
 				g.stops,
 				windowSpan,
 				numStrings,
-				isBowed,
+				bowedInstrument,
 				g.widePenalty,
 			),
 		);
@@ -315,18 +330,26 @@ export function solveInstrumentStops(
 		return groups.map(() => []);
 	}
 
-	const isBowed = instrument === "cello" || instrument === "violin";
+	const bowedInstrument: BowedInstrument | null =
+		instrument === "cello" || instrument === "violin" ? instrument : null;
 	const customTuning =
 		tuningMidi && tuningMidi.length > 0 ? tuningMidi : undefined;
-	const openMidiPerString = isBowed
-		? (customTuning ??
-			BOWED_TUNINGS[instrument as BowedInstrument].map((s) => s.openMidi))
+	const openMidiPerString = bowedInstrument
+		? (customTuning ?? BOWED_TUNINGS[bowedInstrument].map((s) => s.openMidi))
 		: (customTuning ?? DEFAULT_GUITAR_TUNING_MIDI).map((m) => m + capo);
-	const maxFret = isBowed ? MAX_SONG_BOWED_SEMITONE : MAX_SONG_GUITAR_FRET;
-	const windowSpan = 3; // 4-fret / 4-semitone closed hand frame (fingers 1..4)
+	const maxFret = bowedInstrument
+		? MAX_SONG_BOWED_SEMITONE
+		: MAX_SONG_GUITAR_FRET;
+	const windowSpan = bowedInstrument ? getBowedFrameSpan(bowedInstrument) : 3;
 
 	const trellis = groups.map((g) =>
-		buildCandidatesForOnset(g, openMidiPerString, maxFret, windowSpan, isBowed),
+		buildCandidatesForOnset(
+			g,
+			openMidiPerString,
+			maxFret,
+			windowSpan,
+			bowedInstrument,
+		),
 	);
 
 	const dp: number[][] = trellis.map((cands) => cands.map(() => Infinity));

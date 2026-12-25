@@ -19,6 +19,8 @@ import {
 const OMIT_FIFTH_KINDS = new Set<GuitarChordKind>([
 	"maj7",
 	"m7",
+	"m(maj7)",
+	"m6",
 	"7",
 	"add9",
 	"madd9",
@@ -80,10 +82,11 @@ describe("bowed fingerboard voicings (cello & violin)", () => {
 		expect(openD?.soundingMidi).toEqual([62, 69, 78]);
 	});
 
-	test("produces >= 3 valid closed-frame voicings across cello & violin for all 15 roots and 13 qualities", () => {
+	test("produces >= 3 physically playable voicings across cello (3-st) & violin (5-st) for all 15 roots and 15 qualities", () => {
 		const kinds = Object.keys(CHORD_INTERVAL_MAP) as GuitarChordKind[];
 
 		for (const instrument of ["cello", "violin"] as BowedInstrument[]) {
+			const maxSpan = instrument === "violin" ? 5 : 3;
 			for (const root of ALL_ROOTS) {
 				const preferFlats = root === "F" || root.includes("♭");
 				const rootPc = noteToPitchClass(root);
@@ -108,6 +111,15 @@ describe("bowed fingerboard voicings (cello & violin)", () => {
 
 					for (const voicing of voicings) {
 						expect(voicing.notes).toHaveLength(4);
+						expect(voicing.frameSpanSemitones).toBe(maxSpan);
+
+						// 1. Contiguous played strings (never skip an inner string)
+						const playedIndices = voicing.notes
+							.filter((n) => n.semitone >= 0)
+							.map((n) => n.stringIndex);
+						expect(
+							playedIndices[playedIndices.length - 1] - playedIndices[0] + 1,
+						).toBe(playedIndices.length);
 
 						const nonZeroSemitones = voicing.semitones.filter((s) => s > 0);
 						for (const semi of voicing.semitones) {
@@ -116,12 +128,20 @@ describe("bowed fingerboard voicings (cello & violin)", () => {
 						}
 
 						if (nonZeroSemitones.length > 0) {
-							expect(
-								Math.max(...nonZeroSemitones) - Math.min(...nonZeroSemitones),
-							).toBeLessThanOrEqual(3);
+							const minNZ = Math.min(...nonZeroSemitones);
+							expect(Math.max(...nonZeroSemitones) - minNZ).toBeLessThanOrEqual(
+								maxSpan,
+							);
+							if (minNZ === 4) expect(voicing.positionLabel).toContain("2nd Pos");
+							if (instrument === "cello" && minNZ >= 12) {
+								expect(voicing.positionLabel).toContain("Thumb Pos");
+							}
 						}
 
 						const presentPcs = new Set<number>();
+						const semiByFinger = new Map<string, number>();
+						const stringsByFinger = new Map<string, number[]>();
+
 						for (const note of voicing.notes) {
 							if (note.semitone === -1) {
 								expect(note.finger).toBeNull();
@@ -135,9 +155,35 @@ describe("bowed fingerboard voicings (cello & violin)", () => {
 								if (note.semitone === 0) {
 									expect(note.finger).toBe(0);
 								} else {
-									expect(note.finger).toBeGreaterThanOrEqual(1);
-									expect(note.finger).toBeLessThanOrEqual(4);
+									const isThumb =
+										instrument === "cello" &&
+										voicing.handBaseSemitone >= 12 &&
+										note.finger === "T";
+									expect(
+										isThumb ||
+											(typeof note.finger === "number" &&
+												note.finger >= 1 &&
+												note.finger <= 4),
+									).toBe(true);
+									const fKey = String(note.finger);
+									// 2. No finger collision across different semitones
+									const prevSemi = semiByFinger.get(fKey);
+									if (prevSemi !== undefined) {
+										expect(prevSemi).toBe(note.semitone);
+									}
+									semiByFinger.set(fKey, note.semitone);
+									const list = stringsByFinger.get(fKey) ?? [];
+									list.push(note.stringIndex);
+									stringsByFinger.set(fKey, list);
 								}
+							}
+						}
+
+						// 3. Shared finger only across strictly adjacent strings
+						for (const strs of stringsByFinger.values()) {
+							strs.sort((a, b) => a - b);
+							for (let k = 1; k < strs.length; k++) {
+								expect(strs[k]).toBe(strs[k - 1] + 1);
 							}
 						}
 

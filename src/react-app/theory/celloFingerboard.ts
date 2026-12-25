@@ -6,6 +6,7 @@ import {
 } from "./guitarFretboard";
 
 export type BowedInstrument = "cello" | "violin";
+export type BowedFinger = 0 | 1 | 2 | 3 | 4 | "T";
 type BowedSemitoneTuple = [number, number, number, number];
 
 interface BowedStringInfo {
@@ -18,7 +19,7 @@ interface BowedStringInfo {
 interface BowedVoicingNote {
 	stringIndex: number; // 0 (lowest string) .. 3 (highest string)
 	semitone: number; // -1 = unplayed, 0 = open, 1..14 = fingered
-	finger: number | null; // 0 = open, 1..4 = left-hand finger, null = unplayed
+	finger: BowedFinger | null; // 0 = open, 1..4 / "T" = left-hand finger, null = unplayed
 	midi: number | null;
 	pc: number | null;
 	intervalLabel: string;
@@ -30,6 +31,7 @@ export interface BowedVoicing {
 	name: string;
 	positionLabel: string;
 	handBaseSemitone: number;
+	frameSpanSemitones: number;
 	semitones: BowedSemitoneTuple;
 	notes: BowedVoicingNote[];
 	soundingMidi: number[];
@@ -61,18 +63,124 @@ export const BOWED_TUNINGS: Record<
 	violin: VIOLIN_TUNING,
 };
 
-function getPositionLabel(minNonZero: number, hasOpen: boolean): string {
+/** Max left-hand finger frame span: Cello closed minor 3rd (3st), Violin perfect 4th (5st). */
+export function getBowedFrameSpan(instrument: BowedInstrument): number {
+	return instrument === "violin" ? 5 : 3;
+}
+
+function getPositionLabel(
+	instrument: BowedInstrument,
+	minNonZero: number,
+	hasOpen: boolean,
+): string {
 	if (minNonZero === 0) return "Open";
 	const prefix = hasOpen ? "Open + " : "";
 	if (minNonZero === 1) return `${prefix}Half Pos`;
 	if (minNonZero === 2) return `${prefix}1st Pos`;
-	if (minNonZero === 3) return `${prefix}2nd Pos`;
-	if (minNonZero <= 5) return `${prefix}3rd Pos`;
-	if (minNonZero <= 7) return `${prefix}4th Pos`;
+	if (minNonZero <= 4) return `${prefix}2nd Pos`;
+	if (minNonZero <= 6) return `${prefix}3rd Pos`;
+	if (minNonZero === 7) return `${prefix}4th Pos`;
+	if (instrument === "cello" && minNonZero >= 12) return `${prefix}Thumb Pos`;
 	return `${prefix}Upper Pos`;
 }
 
+/** Assigns physically valid bowed-string fingers (adjacent barres only, no collisions, Cello "T" >= 12). */
+function assignBowedFingers(
+	instrument: BowedInstrument,
+	semitones: BowedSemitoneTuple,
+	minNonZero: number,
+): (BowedFinger | null)[] | null {
+	const pool: readonly BowedFinger[] =
+		instrument === "cello" && minNonZero >= 12 ? ["T", 1, 2, 3] : [1, 2, 3, 4];
+	const stops = semitones
+		.map((semitone, stringIndex) => ({ stringIndex, semitone }))
+		.filter((s) => s.semitone > 0);
+	if (stops.length === 0) {
+		return semitones.map((s) => (s === 0 ? 0 : null));
+	}
+
+	const preferredSlot = (semi: number): number => {
+		const offset = semi - minNonZero;
+		if (instrument === "cello") return Math.min(3, Math.max(0, offset));
+		if (offset <= 0) return 0;
+		if (offset <= 2) return 1;
+		if (offset <= 4) return 2;
+		return 3;
+	};
+
+	const result: (BowedFinger | null)[] = semitones.map((s) =>
+		s === 0 ? 0 : null,
+	);
+	const initialSlots = new Map<number, number>();
+	let initialValid = true;
+	const semiBySlot = new Map<number, number>();
+	const strsBySlot = new Map<number, number[]>();
+
+	for (const st of stops) {
+		const slot = preferredSlot(st.semitone);
+		initialSlots.set(st.stringIndex, slot);
+		const prevSemi = semiBySlot.get(slot);
+		if (prevSemi !== undefined && prevSemi !== st.semitone) {
+			initialValid = false;
+			break;
+		}
+		semiBySlot.set(slot, st.semitone);
+		const list = strsBySlot.get(slot) ?? [];
+		list.push(st.stringIndex);
+		strsBySlot.set(slot, list);
+	}
+
+	if (initialValid) {
+		for (const strs of strsBySlot.values()) {
+			if (strs.length >= 2) {
+				strs.sort((a, b) => a - b);
+				for (let k = 1; k < strs.length; k++) {
+					if (strs[k] !== strs[k - 1] + 1) {
+						initialValid = false;
+						break;
+					}
+				}
+			}
+			if (!initialValid) break;
+		}
+	}
+
+	if (initialValid) {
+		for (const st of stops) {
+			result[st.stringIndex] = pool[initialSlots.get(st.stringIndex)!];
+		}
+		return result;
+	}
+
+	// Fallback: allocate distinct consecutive fingers in ascending semitone order,
+	// sharing a finger only across strictly adjacent strings on the exact same semitone.
+	const sorted = [...stops].sort(
+		(a, b) => a.semitone - b.semitone || a.stringIndex - b.stringIndex,
+	);
+	let nextPoolIdx = 0;
+	let prevStop: { stringIndex: number; semitone: number } | null = null;
+	let prevPoolIdx = 0;
+
+	for (const st of sorted) {
+		const canShare =
+			prevStop !== null &&
+			prevStop.semitone === st.semitone &&
+			Math.abs(st.stringIndex - prevStop.stringIndex) === 1;
+		if (canShare) {
+			result[st.stringIndex] = pool[prevPoolIdx];
+		} else {
+			if (nextPoolIdx >= pool.length) return null;
+			result[st.stringIndex] = pool[nextPoolIdx];
+			prevPoolIdx = nextPoolIdx;
+			nextPoolIdx++;
+		}
+		prevStop = st;
+	}
+	return result;
+}
+
 function buildBowedVoicing(
+	instrument: BowedInstrument,
 	tuning: readonly BowedStringInfo[],
 	maxSemitone: number,
 	id: string,
@@ -85,14 +193,27 @@ function buildBowedVoicing(
 	if (Math.max(0, ...semitones) > maxSemitone) return null;
 	if (semitones.some((s) => s < -1)) return null;
 
-	const nonZero = semitones.filter((s) => s > 0);
-	const hasOpen = semitones.includes(0);
-
-	// Closed left-hand frame spans at most 3 semitones (fingers 1..4)
-	const minNonZero = nonZero.length > 0 ? Math.min(...nonZero) : 0;
-	if (nonZero.length > 0 && Math.max(...nonZero) - minNonZero > 3) {
+	// Require contiguous played strings so a bow roll never skips a silent middle string
+	const playedStrs = semitones
+		.map((s, idx) => (s >= 0 ? idx : -1))
+		.filter((idx) => idx >= 0);
+	if (
+		playedStrs.length >= 2 &&
+		playedStrs[playedStrs.length - 1] - playedStrs[0] + 1 !== playedStrs.length
+	) {
 		return null;
 	}
+
+	const frameSpan = getBowedFrameSpan(instrument);
+	const nonZero = semitones.filter((s) => s > 0);
+	const hasOpen = semitones.includes(0);
+	const minNonZero = nonZero.length > 0 ? Math.min(...nonZero) : 0;
+	if (nonZero.length > 0 && Math.max(...nonZero) - minNonZero > frameSpan) {
+		return null;
+	}
+
+	const fingers = assignBowedFingers(instrument, semitones, minNonZero);
+	if (!fingers) return null;
 
 	const notes: BowedVoicingNote[] = semitones.map((semitone, stringIndex) => {
 		if (semitone < 0) {
@@ -112,7 +233,7 @@ function buildBowedVoicing(
 		return {
 			stringIndex,
 			semitone,
-			finger: semitone === 0 ? 0 : semitone - minNonZero + 1,
+			finger: fingers[stringIndex],
 			midi,
 			pc,
 			intervalLabel: getIntervalLabel(rootPc, pc, kind) ?? "?",
@@ -123,8 +244,9 @@ function buildBowedVoicing(
 	return {
 		id,
 		name,
-		positionLabel: getPositionLabel(minNonZero, hasOpen),
+		positionLabel: getPositionLabel(instrument, minNonZero, hasOpen),
 		handBaseSemitone: minNonZero,
+		frameSpanSemitones: frameSpan,
 		semitones,
 		notes,
 		soundingMidi: notes
@@ -136,8 +258,9 @@ function buildBowedVoicing(
 const minSemi = (semi: number, floor: number) =>
 	semi < floor ? semi + 12 : semi;
 
-/** Generates closed-frame voicings for 4-string fifths-tuned instruments. */
+/** Generates playable voicings for 4-string fifths-tuned bowed instruments. */
 function getBowedFifthsVoicings(
+	instrument: BowedInstrument,
 	tuning: readonly BowedStringInfo[],
 	maxSemitone: number,
 	rootNote: string,
@@ -148,7 +271,6 @@ function getBowedFifthsVoicings(
 	const rootPc = noteToPitchClass(rootNote);
 	const basePc = tuning[0].openPc;
 	const secondPc = tuning[1].openPc;
-	const thirdStrLabel = tuning[2].label;
 	const secondStrLabel = tuning[1].label;
 	const resolveName = createPitchClassNameResolver(chordNotes, [], preferFlats);
 	const candidates: [string, string, BowedSemitoneTuple][] = [];
@@ -227,6 +349,20 @@ function getBowedFifthsVoicings(
 				],
 				["inv2-dom7", "5th-Bass Dom7", [s4Pos, s4Pos - 2, s4Pos + 1, s4Pos]],
 				["shell-g-7", "Upper Shell (R-♭7-3)", [-1, f3, f3 + 3, f3 + 2]],
+				...(instrument === "violin"
+					? ([
+							[
+								"vln-dom7-spread",
+								"4-Str Spread",
+								[
+									minSemi(f4, 5),
+									minSemi(f4, 5) - 3,
+									minSemi(f4, 5) - 4,
+									minSemi(f4, 5) - 2,
+								],
+							],
+						] as [string, string, BowedSemitoneTuple][])
+					: []),
 			);
 			break;
 		case "m7":
@@ -240,6 +376,35 @@ function getBowedFifthsVoicings(
 				["shell-g-m7", "Upper Shell (R-♭7-♭3)", [-1, f3, f3 + 3, f3 + 1]],
 			);
 			break;
+		case "m(maj7)": {
+			const j4 = minSemi(mod12(rootPc - basePc + 11), 3);
+			const j3 = minSemi(mod12(rootPc - secondPc + 11), 4);
+			candidates.push(
+				[
+					"mmaj7-4str",
+					f4 === 0 ? "Open m(maj7)" : "4-Str Root",
+					[f4, f4, f4 + 1, f4 + 2],
+				],
+				["mmaj7-inv1", "♭3-Bass m(maj7)", [m4, m4 + 1, m4 + 2, m4]],
+				["mmaj7-inv3", "7th-Bass m(maj7)", [j4, j4 - 3, j4 - 1, j4 - 1]],
+				["mmaj7-upper", "Upper 3-Str", [-1, j3, j3 - 3, j3 - 1]],
+			);
+			break;
+		}
+		case "m6": {
+			const s6Pos = minSemi(mod12(rootPc - basePc + 9), 1);
+			candidates.push(
+				[
+					"m6-4str",
+					f4 === 0 ? "Open m6" : "4-Str Root",
+					[f4, f4, f4 + 1, f4],
+				],
+				["m6-low3", "Low 3-Str m6", [f4, f4 + 2, f4 + 1, -1]],
+				["m6-upper3", "Upper 3-Str m6", [-1, f3, f3 + 2, f3 + 1]],
+				["m6-inv6", "6th-Bass m6", [s6Pos, s6Pos - 1, s6Pos + 1, s6Pos + 1]],
+			);
+			break;
+		}
 		case "diminished": {
 			const d4 = minSemi(f4, 1);
 			const d3 = minSemi(f3, 1);
@@ -307,26 +472,35 @@ function getBowedFifthsVoicings(
 		case "madd9": {
 			const d2 = mod12(rootPc - basePc + 2);
 			const d2Pos = minSemi(d2, 2);
+			const m4Pos = minSemi(m4, 3);
 			candidates.push(
+				["madd9-4str", "♭3-Bass m(add9)", [m4, m4 + 2, m4 + 2, m4 + 2]],
 				[
-					"madd9-4str",
-					"4-Str m(add9)",
+					"madd9-drop-b3",
+					"♭3-Bass Open-Mid",
+					[m4Pos, m4Pos - 3, m4Pos - 3, m4Pos],
+				],
+				[
+					"madd9-inv9",
+					"9th-Bass m(add9)",
 					[d2Pos, d2Pos - 2, d2Pos - 1, d2Pos + 1],
 				],
-				[
-					"madd9-invb3",
-					"♭3-Bass m(add9)",
-					[d2Pos + 1, d2Pos - 2, d2Pos - 2, d2Pos + 1],
-				],
-				["madd9-3str", "Upper Shell", [d2Pos, -1, d2Pos - 1, d2Pos + 1]],
+				...(instrument === "violin"
+					? ([
+							[
+								"vln-madd9-root",
+								"4-Str Root Spread",
+								[f4, f4, f4 + 1, f4 + 5],
+							],
+						] as [string, string, BowedSemitoneTuple][])
+					: ([
+							[
+								"cello-madd9-invb3-hi",
+								"♭3-Bass High",
+								[m4 + 12, m4 + 14, m4 + 14, m4 + 14],
+							],
+						] as [string, string, BowedSemitoneTuple][])),
 			);
-			if (d2 === 1) {
-				candidates.push([
-					"madd9-open-d",
-					`Open ${thirdStrLabel} Shell`,
-					[1, -1, 0, 2],
-				]);
-			}
 			break;
 		}
 		case "sus4": {
@@ -358,6 +532,7 @@ function getBowedFifthsVoicings(
 		const key = semitones.join(",");
 		if (seen.has(key)) continue;
 		const voicing = buildBowedVoicing(
+			instrument,
 			tuning,
 			maxSemitone,
 			id,
@@ -384,6 +559,7 @@ export function getBowedVoicings(
 	preferFlats = false,
 ): BowedVoicing[] {
 	return getBowedFifthsVoicings(
+		instrument,
 		BOWED_TUNINGS[instrument],
 		MAX_BOWED_SEMITONE,
 		rootNote,

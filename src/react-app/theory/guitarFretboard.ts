@@ -44,6 +44,8 @@ export type GuitarChordKind =
 	| "7"
 	| "maj7"
 	| "m7"
+	| "m(maj7)"
+	| "m6"
 	| "m7♭5"
 	| "dim7"
 	| "add9"
@@ -100,6 +102,22 @@ export const CHORD_VARIATION_SPECS: readonly ChordVariationSpec[] = [
 		quality: "minor",
 		formula: "1 · ♭3 · 5 · ♭7",
 		description: "Minor 7th",
+	},
+	{
+		kind: "m(maj7)",
+		label: "m(maj7)",
+		suffix: "m(maj7)",
+		quality: "minor",
+		formula: "1 · ♭3 · 5 · 7",
+		description: "Minor-major 7th",
+	},
+	{
+		kind: "m6",
+		label: "m6",
+		suffix: "m6",
+		quality: "minor",
+		formula: "1 · ♭3 · 5 · 6",
+		description: "Minor 6th",
 	},
 	{
 		kind: "diminished",
@@ -224,6 +242,8 @@ export const CHORD_INTERVAL_MAP: Record<
 	aug: { 0: "R", 4: "3", 8: "♯5" },
 	maj7: { 0: "R", 4: "3", 7: "5", 11: "7" },
 	m7: { 0: "R", 3: "♭3", 7: "5", 10: "♭7" },
+	"m(maj7)": { 0: "R", 3: "♭3", 7: "5", 11: "7" },
+	m6: { 0: "R", 3: "♭3", 7: "5", 9: "6" },
 	"7": { 0: "R", 4: "3", 7: "5", 10: "♭7" },
 	"m7♭5": { 0: "R", 3: "♭3", 6: "♭5", 10: "♭7" },
 	dim7: { 0: "R", 3: "♭3", 6: "♭5", 9: "𝄫7" },
@@ -276,6 +296,16 @@ const OPEN_SHAPES: Partial<
 		4: ["open-em7", "Open Em7", [0, 2, 0, 0, 0, 0]],
 		9: ["open-am7", "Open Am7", [-1, 0, 2, 0, 1, 0]],
 		2: ["open-dm7", "Open Dm7", [-1, -1, 0, 2, 1, 1]],
+	},
+	"m(maj7)": {
+		9: ["open-ammaj7", "Open Am(maj7)", [-1, 0, 2, 1, 1, 0]],
+		4: ["open-emmaj7", "Open Em(maj7)", [0, 2, 1, 0, 0, 0]],
+		2: ["open-dmmaj7", "Open Dm(maj7)", [-1, -1, 0, 2, 2, 1]],
+	},
+	m6: {
+		9: ["open-am6", "Open Am6", [-1, 0, 2, 2, 1, 2]],
+		4: ["open-em6", "Open Em6", [0, 2, 2, 0, 2, 0]],
+		2: ["open-dm6", "Open Dm6", [-1, -1, 0, 2, 0, 1]],
 	},
 	dim7: {
 		2: ["open-ddim7", "Open Ddim7", [-1, -1, 0, 1, 0, 1]],
@@ -348,6 +378,18 @@ const DEGREE_ALTERATIONS: Record<GuitarChordKind, readonly [number, number][]> =
 			[4, 0],
 			[6, -1],
 		],
+		"m(maj7)": [
+			[0, 0],
+			[2, -1],
+			[4, 0],
+			[6, 0],
+		],
+		m6: [
+			[0, 0],
+			[2, -1],
+			[4, 0],
+			[5, 0],
+		],
 		"m7♭5": [
 			[0, 0],
 			[2, -1],
@@ -404,8 +446,9 @@ export function buildChordVariation(
 		const baseNote = majorScale[degIdx];
 		const nextOffset = noteOffset(baseNote) + delta;
 		const targetPc = mod12(noteToPitchClass(baseNote) + delta);
+		// Strict tertian spelling preserves unique letter names (including 𝄫 / 𝄪)
 		return (
-			(Math.abs(nextOffset) <= 1
+			(Math.abs(nextOffset) <= 2
 				? spellNoteOffset(baseNote[0], nextOffset)
 				: null) ?? fallbackPalette[targetPc]
 		);
@@ -482,6 +525,18 @@ function buildVoicing(
 	if (nonZeroFrets.length > 0) {
 		const minNonZero = Math.min(...nonZeroFrets);
 		if (Math.max(...nonZeroFrets) - minNonZero > 4) return null;
+		// Reject shapes requiring >4 fingers (e.g., an open string splitting a barre)
+		const minCount = nonZeroFrets.filter((f) => f === minNonZero).length;
+		const aboveMin = nonZeroFrets.length - minCount;
+		const minPosIdx = frets.indexOf(minNonZero);
+		const lastMinPosIdx = frets.lastIndexOf(minNonZero);
+		const barreBlocked =
+			minCount > 1 &&
+			frets
+				.slice(minPosIdx + 1, lastMinPosIdx)
+				.some((f) => f >= 0 && f < minNonZero);
+		const fingerNeed = barreBlocked ? nonZeroFrets.length : 1 + aboveMin;
+		if (fingerNeed > 4) return null;
 	}
 
 	const hasOpen = frets.includes(0);
@@ -603,6 +658,20 @@ export function getGuitarVoicings(
 			addShape("am7-shape", "Am7-Shape Barre", [-1, 0, 2, 0, 1, 0], f5);
 			addShape("dm7-shape", "Dm7-Shape Upper", [-1, -1, 0, 2, 1, 1], f4);
 			break;
+		case "m(maj7)":
+			addShape("emmaj7-shape", "6th-Str m(maj7)", [0, -1, 1, 0, 0, -1], f6);
+			addShape("ammaj7-shape", "A-Shape m(maj7)", [-1, 0, 2, 1, 1, 0], f5);
+			addShape("dmmaj7-shape", "D-Shape m(maj7)", [-1, -1, 0, 2, 2, 1], f4);
+			addShape("shell6-mmaj7-hi", "6th-Str High", [0, -1, 1, 0, 0, -1], f6 + 12);
+			break;
+		case "m6":
+			addShape("m6-6", "6th-Str m6", [1, -1, 0, 1, 1, -1], f6 - 1);
+			addShape("m6-6-hi", "6th-Str High", [1, -1, 0, 1, 1, -1], f6 + 11);
+			addShape("m6-5", "5th-Str m6", [-1, 1, 3, 0, 2, -1], f5 - 1);
+			addShape("m6-5-close", "5th-Str Close m6", [-1, 2, 0, 1, 0, -1], f5 - 2);
+			addShape("m6-4", "4th-Str m6", [-1, -1, 0, 2, 0, 1], f4);
+			addShape("m6-4-hi", "4th-Str High", [-1, -1, 0, 2, 0, 1], f4 + 12);
+			break;
 		case "diminished":
 			addShape("dim-6", "6th-Str Dim", [0, 1, 2, 0, -1, -1], d6);
 			addShape("dim-5", "5th-Str Dim", [-1, 0, 1, 2, 1, -1], d5);
@@ -637,14 +706,11 @@ export function getGuitarVoicings(
 			const tag = isMin ? "m(add9)" : "Add9";
 			addShape(`${kind}-6`, `6th-Str ${tag}`, [0, -1, 2, g, 0, 2], f6);
 			addShape(
-				`${kind}-5`,
-				`5th-Str ${tag}`,
-				isMin ? [-1, 2, 0, 4, 2, 2] : [-1, 1, 0, 3, 1, 1],
-				f5 - (isMin ? 2 : 1),
+				`${kind}-5-c`,
+				isMin ? "C-Shape m(add9)" : "C-Shape Add9",
+				isMin ? [-1, 3, 1, 0, 3, -1] : [-1, 3, 2, 0, 3, -1],
+				movableFret(rootPc, 0, 0),
 			);
-			if (!isMin) {
-				addShape("add9-5-c", "C-Shape Add9", [-1, 3, 2, 0, 3, -1], f5 - 3);
-			}
 			addShape(
 				`${kind}-5-spread`,
 				"5th-Str Spread",
@@ -666,7 +732,7 @@ export function getGuitarVoicings(
 			addShape("sus4-4", "4th-Str Sus4", [-1, -1, 0, 2, 3, 3], f4);
 			break;
 		case "sus2":
-			addShape("sus2-6", "6th-Str Sus2", [1, -1, 3, 0, 1, 1], f6 - 1);
+			addShape("sus2-6", "6th-Str Sus2", [1, 3, 3, 0, -1, -1], f6 - 1);
 			addShape("sus2-5", "5th-Str Sus2", [-1, 0, 2, 2, 0, 0], f5);
 			addShape("sus2-4", "4th-Str Sus2", [-1, -1, 0, 2, 3, 0], f4);
 			addShape("sus2-6-power", "6th-Str Open-Top", [0, 2, 4, 4, -1, -1], f6);
@@ -804,7 +870,7 @@ const PENTATONIC_SPECS: Record<
 		intervals: [0, 3, 5, 6, 10],
 		degrees: ["1", "♭3", "4", "♭5", "♭7"],
 		formula: "1 · ♭3 · 4 · ♭5 · ♭7",
-		label: "Minor-♭5 Pentatonic",
+		label: "Locrian Pentatonic (m7♭5)",
 	},
 };
 
@@ -987,7 +1053,7 @@ export function buildGuitarScalePassGuide(params: {
 		const deg6 = resolveName(mod12(pentatonicRootPc + 8));
 		omittedSummary = `Drops 2 (${deg2}) & ♭6 (${deg6}) for a wide, vocal 5-note guitar vocabulary.`;
 	} else {
-		omittedSummary = `Swaps 5 for ♭5 so all 5 notes support diminished & m7♭5 tension cleanly.`;
+		omittedSummary = `Swaps 5 for ♭5 so all 5 notes fit m7♭5 (half-diminished) tension cleanly; swap ♭7 for 𝄫7 (6) over dim7.`;
 	}
 
 	const pcAt = (semi: number) => mod12(pentatonicRootPc + semi);

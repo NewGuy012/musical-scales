@@ -7,6 +7,7 @@ import {
 	ascendingNotesToMidi,
 	mod12,
 } from "../theory/circleOfFifths";
+import type { BowedFinger } from "../theory/celloFingerboard";
 import type {
 	GuitarChordKind,
 	GuitarSongStop,
@@ -87,7 +88,7 @@ export interface SongSubBarChord {
 export interface BowedSongStop {
 	stringIndex: number;
 	semitone: number;
-	finger: number;
+	finger: BowedFinger;
 	technique?:
 		"normal" | "harmonic" | "portamento" | "staccato" | "pizzicato" | "slur";
 }
@@ -211,7 +212,7 @@ export interface FlattenedSongStep {
 
 export type SongStopTuple =
 	| [stringIndex: number, fretOrSemitone: number]
-	| [stringIndex: number, semitone: number, finger: number]
+	| [stringIndex: number, semitone: number, finger: BowedFinger]
 	| SongHand;
 
 /**

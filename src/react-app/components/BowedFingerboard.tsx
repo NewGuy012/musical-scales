@@ -145,14 +145,27 @@ export function BowedFingerboard({
 		]),
 	);
 
+	const frameSpan = activeVoicing?.frameSpanSemitones ?? (instrument === "violin" ? 5 : 3);
+	const isThumbPos = instrument === "cello" && (activeVoicing?.handBaseSemitone ?? 0) >= 12;
 	const frameSummary = activeVoicing
 		? activeVoicing.handBaseSemitone > 0
-			? `LH Frame: semitones ${activeVoicing.handBaseSemitone}–${Math.min(
-					maxSemitone,
-					activeVoicing.handBaseSemitone + 3,
-				)}`
+			? isThumbPos
+				? `Thumb Pos (T): semitones ${activeVoicing.handBaseSemitone}–${Math.min(
+						maxSemitone,
+						activeVoicing.handBaseSemitone + frameSpan,
+					)}`
+				: `LH Frame: semitones ${activeVoicing.handBaseSemitone}–${Math.min(
+						maxSemitone,
+						activeVoicing.handBaseSemitone + frameSpan,
+					)}`
 			: "Open string position"
 		: "No voicing";
+	const frameHintText =
+		instrument === "violin"
+			? `Violin 1–4 frame spans up to ${frameSpan} semitones / perfect 4th (${frameSummary})`
+			: isThumbPos
+				? `Cello thumb position uses T–1–2–3 over a ${frameSpan}-semitone span (${frameSummary})`
+				: `Cello closed frame: fingers 1–4 span ${frameSpan} semitones / minor 3rd (${frameSummary})`;
 
 	return (
 		<div>
@@ -233,7 +246,7 @@ export function BowedFingerboard({
 								y={TOP_PAD - 16}
 								width={
 									Math.min(
-										4,
+										frameSpan + 1,
 										maxSemitone - activeVoicing.handBaseSemitone + 1,
 									) *
 										semiStep -
@@ -516,9 +529,7 @@ export function BowedFingerboard({
 			{activeVoicing && (
 				<>
 					<div className="fretboard-footer-bar">
-						<span className="cello-breakdown-hint">
-							Fingers 1–4 span a 4-semitone LH frame ({frameSummary})
-						</span>
+						<span className="cello-breakdown-hint">{frameHintText}</span>
 						<button
 							type="button"
 							className={`drawer-toggle-btn ${breakdownOpen ? "is-open" : ""}`}
@@ -558,7 +569,9 @@ export function BowedFingerboard({
 												<span className="bd-fret">
 													{vn.semitone === 0
 														? "Open · 0"
-														: `Semi ${vn.semitone} · F${vn.finger}`}
+														: vn.finger === "T"
+															? `Semi ${vn.semitone} · T`
+															: `Semi ${vn.semitone} · F${vn.finger}`}
 												</span>
 												<span className="bd-meta">
 													{vn.noteName} ({vn.intervalLabel})

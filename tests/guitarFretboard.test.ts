@@ -34,7 +34,7 @@ const ALL_ROOTS = [
 ] as const;
 
 describe("Guitar fretboard chord voicing generator", () => {
-	test("generates at least 3 valid, playable voicings across all 15 roots and 13 chord qualities", () => {
+	test("generates at least 3 valid, playable voicings across all 15 roots and 15 chord qualities", () => {
 		for (const root of ALL_ROOTS) {
 			const rootPc = noteToPitchClass(root);
 			for (const [kind, intervalMap] of Object.entries(CHORD_INTERVAL_MAP) as [
@@ -43,10 +43,15 @@ describe("Guitar fretboard chord voicing generator", () => {
 			][]) {
 				const intervals = Object.keys(intervalMap).map(Number);
 				const allowedPcs = new Set(intervals.map((i) => mod12(rootPc + i)));
+				const built = buildChordVariation(root, kind, root.includes("♭"));
+				// Strict tertian spelling: no duplicate letter names inside any chord
+				expect(new Set(built.notes.map((n) => n[0])).size).toBe(
+					built.notes.length,
+				);
 				const voicings = getGuitarVoicings(
 					root,
 					kind,
-					[root],
+					built.notes,
 					root.includes("♭"),
 				);
 				expect(voicings.length).toBeGreaterThanOrEqual(3);
@@ -80,9 +85,18 @@ describe("Guitar fretboard chord voicing generator", () => {
 
 					const fretted = v.frets.filter((f) => f > 0);
 					if (fretted.length > 0) {
-						expect(
-							Math.max(...fretted) - Math.min(...fretted),
-						).toBeLessThanOrEqual(4);
+						const minF = Math.min(...fretted);
+						expect(Math.max(...fretted) - minF).toBeLessThanOrEqual(4);
+						const minCount = fretted.filter((f) => f === minF).length;
+						const barreBlocked =
+							minCount > 1 &&
+							v.frets
+								.slice(v.frets.indexOf(minF) + 1, v.frets.lastIndexOf(minF))
+								.some((f) => f >= 0 && f < minF);
+						const fingers = barreBlocked
+							? fretted.length
+							: 1 + (fretted.length - minCount);
+						expect(fingers).toBeLessThanOrEqual(4);
 					}
 				}
 			}
@@ -115,8 +129,27 @@ describe("Guitar fretboard chord voicing generator", () => {
 
 		const cDim7 = buildChordVariation("C", "dim7", false);
 		expect(cDim7.symbol).toBe("Cdim7");
-		expect(cDim7.notes).toEqual(["C", "E♭", "G♭", "A"]);
+		expect(cDim7.notes).toEqual(["C", "E♭", "G♭", "B𝄫"]);
 		expect(cDim7.quality).toBe("diminished");
+
+		const aMinorMaj7 = buildChordVariation("A", "m(maj7)", false);
+		expect(aMinorMaj7.symbol).toBe("Am(maj7)");
+		expect(aMinorMaj7.notes).toEqual(["A", "C", "E", "G♯"]);
+		expect(aMinorMaj7.quality).toBe("minor");
+		expect(
+			getGuitarVoicings("A", "m(maj7)", aMinorMaj7.notes, false)[0].name,
+		).toBe("Open Am(maj7)");
+
+		const aMinor6 = buildChordVariation("A", "m6", false);
+		expect(aMinor6.symbol).toBe("Am6");
+		expect(aMinor6.notes).toEqual(["A", "C", "E", "F♯"]);
+		expect(aMinor6.quality).toBe("minor");
+		expect(getGuitarVoicings("A", "m6", aMinor6.notes, false)[0].name).toBe(
+			"Open Am6",
+		);
+
+		const gbMadd9 = buildChordVariation("G♭", "madd9", true);
+		expect(gbMadd9.notes).toEqual(["G♭", "B𝄫", "D♭", "A♭"]);
 
 		const cAdd9 = buildChordVariation("C", "add9", false);
 		expect(cAdd9.symbol).toBe("Cadd9");
