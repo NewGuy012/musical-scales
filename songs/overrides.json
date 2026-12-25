@@ -21,7 +21,12 @@
 		}
 	},
 	"bee_gees_how_deep_is_your_love_guitar_both": {
-		"category": "modern"
+		"category": "modern",
+		"barHarmonies": {
+			"30": "G♯7",
+			"54": "G♯7",
+			"67": "G♯7"
+		}
 	},
 	"chopin_prelude_op28_no20_c_minor_piano": {
 		"instrument": "piano",
@@ -109,7 +114,27 @@
 		"instrument": "guitar",
 		"category": "modern",
 		"title": "Cannonball Rag",
-		"composerOrSource": "Merle Travis"
+		"composerOrSource": "Merle Travis",
+		"barHarmonies": {
+			"4": "A9",
+			"5": "A9",
+			"6": "D9",
+			"12": "A9",
+			"13": "A9",
+			"14": "D9",
+			"32": "A9",
+			"33": "A9",
+			"34": "D9",
+			"40": "A9",
+			"41": "A9",
+			"42": "D9",
+			"72": "A9",
+			"73": "A9",
+			"74": "D9",
+			"80": "A9",
+			"81": "A9",
+			"82": "D9"
+		}
 	},
 	"villa_lobos_etude_1_guitar_both": {
 		"instrument": "guitar",

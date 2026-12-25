@@ -153,9 +153,13 @@ describe("Bar-by-bar music theory analyzer & catalog invariants", () => {
 		const cannonball = await loadSongById("cannonball-rag-guitar");
 		expect(cannonball.steps[1].roman).toBe("V/ii");
 		expect(cannonball.steps[2].roman).toBe("V/ii");
-		expect(cannonball.steps[3].roman).toBe("II7");
-		expect(cannonball.steps[16].roman).toBe("V7/V");
+		expect(cannonball.steps[3].chordSymbol).toBe("A9");
+		expect(cannonball.steps[3].roman).toBe("V7/V");
+		expect(cannonball.steps[4].chordSymbol).toBe("A9");
+		expect(cannonball.steps[4].roman).toBe("V7/V");
+		expect(cannonball.steps[5].chordSymbol).toBe("D9");
 		expect(cannonball.steps[5].roman).toBe("V7");
+		expect(cannonball.steps[16].roman).toBe("V7/V");
 
 		const howDeep = await loadSongById("how-deep-is-your-love-guitar");
 		expect(howDeep.keyLabel).toBe("B Major");
@@ -164,7 +168,9 @@ describe("Bar-by-bar music theory analyzer & catalog invariants", () => {
 		expect(howDeep.steps[13].chordSymbol).toBe("G♯m7");
 		expect(howDeep.steps[19].roman).toBe("♭VII");
 		expect(howDeep.steps[28].chordSymbol).toBe("G♯7");
-		expect(howDeep.steps[28].roman).toBe("VI7");
+		expect(howDeep.steps[28].roman).toBe("V7/ii");
+		expect(howDeep.steps[29].chordSymbol).toBe("G♯7");
+		expect(howDeep.steps[29].roman).toBe("V7/ii");
 		expect(howDeep.steps[31].theory?.roleLabel).toContain("Minor Plagal");
 		expect(howDeep.steps[13].theory?.whatItDoes).not.toContain(
 			"Introduces chromatic",

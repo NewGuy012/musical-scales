@@ -353,14 +353,6 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			slot: 8,
 			guitarKind: "7",
 		},
-		Eadd9: {
-			roman: "IV",
-			quality: "major",
-			notes: ["E", "G♯", "B", "F♯"],
-			degree: 4,
-			slot: 4,
-			guitarKind: "add9",
-		},
 		"F♯sus4": {
 			roman: "Vsus4",
 			quality: "major",
@@ -857,7 +849,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Eadd9"]],
+			harmony: [[0, "G♯7"]],
 			notes: [
 				[0, 480, 44, 78, null, [0, 2]],
 				[480, 480, 54, 78, null, [2, 2]],

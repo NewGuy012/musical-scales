@@ -125,7 +125,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			degree: 6,
 			slot: 4,
 		},
-		A7: {
+		A9: {
 			roman: "II7",
 			quality: "major",
 			notes: ["A", "C♯", "E", "G"],
@@ -133,12 +133,13 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			slot: 3,
 			guitarKind: "7",
 		},
-		Em: {
-			roman: "vi",
-			quality: "minor",
-			notes: ["E", "G", "B"],
-			degree: 6,
-			slot: 1,
+		D9: {
+			roman: "V7",
+			quality: "major",
+			notes: ["D", "F♯", "A", "C"],
+			degree: 5,
+			slot: 2,
+			guitarKind: "7",
 		},
 		D7: {
 			roman: "V7",
@@ -147,13 +148,6 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			degree: 5,
 			slot: 2,
 			guitarKind: "7",
-		},
-		"F♯m/A": {
-			roman: "vii",
-			quality: "minor",
-			notes: ["F♯", "A", "C♯"],
-			degree: 7,
-			slot: 3,
 		},
 		"B7/A": {
 			roman: "III7",
@@ -170,6 +164,14 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			degree: 1,
 			slot: 1,
 		},
+		A7: {
+			roman: "II7",
+			quality: "major",
+			notes: ["A", "C♯", "E", "G"],
+			degree: 2,
+			slot: 3,
+			guitarKind: "7",
+		},
 		"F♯m7/A": {
 			roman: "vii7",
 			quality: "minor",
@@ -177,6 +179,13 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			degree: 7,
 			slot: 3,
 			guitarKind: "m7",
+		},
+		"F♯m/A": {
+			roman: "vii",
+			quality: "minor",
+			notes: ["F♯", "A", "C♯"],
+			degree: 7,
+			slot: 3,
 		},
 		C: {
 			roman: "IV",
@@ -349,10 +358,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "A7"],
-				[1920, "Em"],
-			],
+			harmony: [[0, "A9"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[960, 480, 55, 78, null, [2, 5]],
@@ -365,7 +371,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Em"]],
+			harmony: [[0, "A9"]],
 			notes: [
 				[0, 480, 45, 78, null, [1, 0]],
 				[0, 480, 71, 78, null, [5, 7]],
@@ -378,10 +384,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "D7"],
-				[1920, "F♯m/A"],
-			],
+			harmony: [[0, "D9"]],
 			notes: [
 				[0, 960, 50, 78, null, [1, 5]],
 				[960, 480, 54, 78, null, [2, 4]],
