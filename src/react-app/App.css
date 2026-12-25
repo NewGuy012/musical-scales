@@ -2657,6 +2657,39 @@
 	color: var(--text-secondary);
 }
 
+.mode-card-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.mode-meta-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.7rem;
+}
+
+.mode-formula {
+	font-weight: 700;
+	color: var(--text-secondary);
+}
+
+.mode-char-pill {
+	font-size: 0.65rem;
+	font-weight: 700;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--color-fifth-soft);
+	color: var(--color-fifth);
+}
+
+.mode-scale-notes {
+	font-size: 0.7rem;
+	color: var(--text-muted);
+}
+
 /* Music Teacher -> Learn with Real Songs Section */
 .music-teacher-card.is-drag-over {
 	border-color: var(--color-fifth);

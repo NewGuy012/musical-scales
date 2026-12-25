@@ -7,7 +7,14 @@ import {
 } from "../theory/chromaticHarmony";
 import { SequencePlayButton, getQualityClass } from "./Icons";
 
-type ColorHarmonyTopic = "chromatic" | "diminished" | "secondary" | "tritone";
+type ColorHarmonyTopic =
+	| "chromatic"
+	| "diminished"
+	| "secondary"
+	| "tritone"
+	| "modal"
+	| "modes"
+	| "mediants";
 
 interface ColorHarmonyPanelProps {
 	colorAnalysis: ColorHarmonyAnalysis;
@@ -17,6 +24,12 @@ interface ColorHarmonyPanelProps {
 	initialTopic?: ColorHarmonyTopic;
 	onSelectChord: (chord: HarmonyChordSpec) => void;
 	onPlaySequence: (sequenceId: string, steps: HarmonyChordSpec[]) => void;
+	onPlayModeScale?: (
+		sequenceId: string,
+		label: string,
+		notes: string[],
+		midi: number[],
+	) => void;
 }
 
 const TOPICS: readonly { id: ColorHarmonyTopic; label: string }[] = [
@@ -24,6 +37,9 @@ const TOPICS: readonly { id: ColorHarmonyTopic; label: string }[] = [
 	{ id: "diminished", label: "Diminished Chords" },
 	{ id: "secondary", label: "Secondary Dominants" },
 	{ id: "tritone", label: "Tritone Subs" },
+	{ id: "modal", label: "Modal Interchange" },
+	{ id: "modes", label: "Modes & Brightness" },
+	{ id: "mediants", label: "Chromatic Mediants" },
 ];
 
 export function ColorHarmonyPanel({
@@ -34,6 +50,7 @@ export function ColorHarmonyPanel({
 	initialTopic = "chromatic",
 	onSelectChord,
 	onPlaySequence,
+	onPlayModeScale,
 }: ColorHarmonyPanelProps) {
 	const [topic, setTopic] = useState<ColorHarmonyTopic>(initialTopic);
 
@@ -188,7 +205,7 @@ export function ColorHarmonyPanel({
 			<div
 				className="color-topic-pills"
 				role="tablist"
-				aria-label="Color and passing harmony concepts"
+				aria-label="Advanced harmony concepts"
 			>
 				{TOPICS.map((item) => (
 					<button
@@ -230,7 +247,7 @@ export function ColorHarmonyPanel({
 									<span className="color-kind-badge">Symmetry Engine</span>
 									<SequencePlayButton
 										isPlaying={activeSequenceId === "dim-symmetry-walk"}
-										idleLabel="Hear 3-Fret Shift"
+										idleLabel="Hear 3-Semitone Shift"
 										onClick={() =>
 											onPlaySequence(
 												"dim-symmetry-walk",
@@ -329,6 +346,95 @@ export function ColorHarmonyPanel({
 							</div>
 						</div>
 					)}
+				</div>
+			)}
+
+			{topic === "modal" && (
+				<div className="color-topic-body">
+					<p className="color-topic-overview">
+						{colorAnalysis.modalInterchange.overview}
+					</p>
+					<div className="color-cards-grid">
+						{colorAnalysis.modalInterchange.patterns.map(renderPatternCard)}
+					</div>
+				</div>
+			)}
+
+			{topic === "modes" && (
+				<div className="color-topic-body">
+					<p className="color-topic-overview">{colorAnalysis.modes.overview}</p>
+					<div className="color-cards-grid">
+						{colorAnalysis.modes.items.map((item) => {
+							const scaleSeqId = `${item.id}-scale`;
+							const vampSeqId = `${item.id}-vamp`;
+							const isPlayingScale = activeSequenceId === scaleSeqId;
+							const isPlayingVamp = activeSequenceId === vampSeqId;
+							return (
+								<article key={item.id} className="color-pattern-card">
+									<div className="color-pattern-head">
+										<div className="color-pattern-titles">
+											<span className="color-kind-badge">
+												{item.brightnessTag}
+											</span>
+											<h3 className="color-pattern-title">{item.name}</h3>
+										</div>
+										<div className="mode-card-actions">
+											{onPlayModeScale && (
+												<SequencePlayButton
+													isPlaying={isPlayingScale}
+													idleLabel="Scale"
+													onClick={() =>
+														onPlayModeScale(
+															scaleSeqId,
+															item.name,
+															item.scaleNotes,
+															item.scaleMidi,
+														)
+													}
+												/>
+											)}
+											<SequencePlayButton
+												isPlaying={isPlayingVamp}
+												idleLabel="Vamp"
+												onClick={() => onPlaySequence(vampSeqId, item.vampSteps)}
+											/>
+										</div>
+									</div>
+
+									<div className="color-pattern-body">
+										<div className="mode-meta-row">
+											<span className="mode-formula">{item.formula}</span>
+											<span className="mode-char-pill">
+												Color tone: {item.characteristicDegree} (
+												{item.characteristicNote})
+											</span>
+										</div>
+										<div className="mode-scale-notes">
+											{item.scaleNotes.join(" · ")} —{" "}
+											<em>{item.parentKeyLabel}</em>
+										</div>
+										<div className="color-steps-row">
+											{item.vampSteps.map((step, idx) =>
+												renderStepChip(step, vampSeqId, idx, idx === 1),
+											)}
+										</div>
+										<p className="color-pattern-desc">{item.moodNote}</p>
+									</div>
+								</article>
+							);
+						})}
+					</div>
+				</div>
+			)}
+
+			{topic === "mediants" && (
+				<div className="color-topic-body">
+					<p className="color-topic-overview">
+						{colorAnalysis.chromaticMediants.overview}
+					</p>
+					<div className="color-cards-grid">
+						{colorAnalysis.chromaticMediants.patterns.map(renderPatternCard)}
+					</div>
 				</div>
 			)}
 		</div>

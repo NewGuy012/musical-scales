@@ -1013,6 +1013,43 @@ export function App() {
 		);
 	};
 
+	const handlePlayColorModeScale = (
+		seqId: string,
+		label: string,
+		notes: string[],
+		midi: number[],
+	) => {
+		if (activeColorSeqId === seqId) {
+			stopActiveSequence();
+			return;
+		}
+		stopActiveSequence();
+		if (midi.length === 0) return;
+
+		setActiveSequence({ kind: "color", id: seqId, stepIndex: 0 });
+		runStepSequence(
+			midi.map((m) => ({ midi: [m], durationSec: 0.34 })),
+			{
+				stepMs: 260,
+				clearOverrideOnDone: true,
+				onStep: (idx) => {
+					setActiveSequence({ kind: "color", id: seqId, stepIndex: idx });
+					const noteLabel = notes[idx % notes.length];
+					setAuditionOverride({
+						id: null,
+						label: `${noteLabel} (${label})`,
+						quality: mode === "major" ? "major" : "minor",
+						guitarKind: null,
+						midi: [midi[idx]],
+						notes: [noteLabel],
+						diatonicChord: null,
+						wheelHighlight: null,
+					});
+				},
+			},
+		);
+	};
+
 	const handleToggleWalk = (direction: "fourth" | "fifth") => {
 		if (walkingDirection === direction) {
 			stopActiveSequence();
@@ -2214,7 +2251,7 @@ export function App() {
 									aria-expanded={showVariations}
 									aria-controls="chord-variations-drawer"
 									onClick={() => setVariationsOpen((open) => !open)}
-									title={`Explore 13 chord variations on root ${activeRootNote}`}
+									title={`Explore ${CHORD_VARIATION_SPECS.length} chord variations on root ${activeRootNote}`}
 								>
 									<span>{activeRootNote} Variations</span>
 									<IconChevronDown size={12} />
@@ -2401,7 +2438,7 @@ export function App() {
 										}`}
 										onClick={() => setHarmonyTab("color")}
 									>
-										<span>Passing &amp; Substitutions</span>
+										<span>Advanced Harmony</span>
 										{activeColorSeqId !== null && (
 											<span className="tab-live-dot" aria-hidden="true" />
 										)}
@@ -2675,6 +2712,7 @@ export function App() {
 										activeSequenceStepIdx={activeColorStepIdx}
 										onSelectChord={handleSelectColorChord}
 										onPlaySequence={handlePlayColorSequence}
+										onPlayModeScale={handlePlayColorModeScale}
 									/>
 								</div>
 							)}
