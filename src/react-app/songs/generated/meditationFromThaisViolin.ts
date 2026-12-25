@@ -89,15 +89,15 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 		[264960, 57],
 	],
 	theorySummary:
-		"71-bar Romantic solo violin showpiece in D Major: floats an ecstatic opening melody (D → G → Em → A7), borrows melancholic flat-VII (C) and V/ii (B) colors, climbs through remote flat keys (C7 → F → A♯m) to an A♯dim climax, and dissolves into shimmering harmonic echoes (C♯7, D♯7 → D).",
+		"71-bar Romantic solo violin showpiece in D Major: floats an ecstatic opening melody (D → G → Em → A7), borrows melancholic flat-VII (C) and V/ii (B) colors, climbs through remote flat keys (C7 → F → B♭m) to an A♯dim climax, and dissolves into shimmering harmonic echoes (C♯7, D♯7 → D).",
 	studyGuide: {
 		vibeAndSound:
 			"Rapturous, glowing Romantic violin lyricism—slow, singing arches build from tender prayer to passionate height and back to hushed serenity.",
 		harmonyHook:
-			"Shows how Romantic composers stretch a simple D Major melody: borrowing Mixolydian ♭VII (C) and V/ii (B → Em), modulating briefly up to F Major and A♯m/B♭m, and closing with delicate chromatic neighbors (C♯7, D♯7).",
+			"Shows how Romantic composers stretch a simple D Major melody: borrowing Mixolydian ♭VII (C) and V/ii (B → Em), modulating briefly up to F Major and B♭m, and closing with delicate chromatic neighbors (C♯7, D♯7).",
 		practiceTips: [
 			"In Bars 6–10, hear the classic D Major song progression (G → Em → A7 → D) turn bittersweet in Bar 14–16 via C (♭VII) → B (V/ii) → Em.",
-			"Trace the dramatic middle storm in Bars 27–38: C → C7 → F/C → Am → A♯m → A7 → A♯dim leaps boldly to the flat side before A7 pulls home to D.",
+			"Trace the dramatic middle storm in Bars 27–38: C → C7 → F/C → Am → B♭m → A7 → A♯dim leaps boldly to the flat side before A7 pulls home to D.",
 			"In the coda (Bars 58–71), savor the magical side-steps around tonic D: C♯7 (Bar 59) and D♯7 → Gdim/B♭ (Bar 61) kiss D from a half-step below and above.",
 		],
 		sections: [
@@ -117,9 +117,9 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 				barRange: "Bars 22–40",
 				startStepIndex: 21,
 				endStepIndex: 39,
-				progressionTag: "C – F♯7 – Em – A7 – C7 – F/C – A♯m – A7 – A♯dim – G",
+				progressionTag: "C – F♯7 – Em – A7 – C7 – F/C – B♭m – A7 – A♯dim – G",
 				insight:
-					"Surges upward through F♯7 (V7/vi), modulates boldly via C7 → F Major into remote A♯m/B♭m, and peaks on A7 → A♯dim → G → C♯dim before D returns.",
+					"Surges upward through F♯7 (V7/vi), modulates boldly via C7 → F Major into remote B♭m, and peaks on A7 → A♯dim → G → C♯dim before D returns.",
 			},
 			{
 				id: "med-sec-3",
@@ -359,6 +359,13 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 			degree: 5,
 			slot: 0,
 		},
+		"B♭m/D♭": {
+			roman: "♭vi",
+			quality: "minor",
+			notes: ["B♭", "D♭", "F"],
+			degree: 6,
+			slot: 7,
+		},
 		"Fm/C": {
 			roman: "♭iii",
 			quality: "minor",
@@ -366,10 +373,10 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 			degree: 3,
 			slot: 8,
 		},
-		"A♯m": {
-			roman: "♯v",
+		"B♭m": {
+			roman: "♭vi",
 			quality: "minor",
-			notes: ["A♯", "C♯", "E♯"],
+			notes: ["B♭", "D♭", "F"],
 			degree: 6,
 			slot: 7,
 		},
@@ -380,10 +387,10 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 			degree: 3,
 			slot: 8,
 		},
-		"A♯m/E♯": {
-			roman: "♯v",
+		"B♭m/F": {
+			roman: "♭vi",
 			quality: "minor",
-			notes: ["A♯", "C♯", "E♯"],
+			notes: ["B♭", "D♭", "F"],
 			degree: 6,
 			slot: 7,
 		},
@@ -790,7 +797,7 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "A♯m/C♯"],
+				[0, "B♭m/D♭"],
 				[1920, "Fm/C"],
 			],
 			notes: [
@@ -804,7 +811,7 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "A♯m"],
+				[0, "B♭m"],
 				[1920, "Fm/A♭"],
 			],
 			notes: [
@@ -819,8 +826,8 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "A♯m"],
-				[1920, "A♯m/E♯"],
+				[0, "B♭m"],
+				[1920, "B♭m/F"],
 			],
 			notes: [
 				[0, 960, 65, 78, null, [1, 3, 2]],
@@ -832,7 +839,7 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "A♯m"],
+				[0, "B♭m"],
 				[1920, "Fm/A♭"],
 			],
 			notes: [

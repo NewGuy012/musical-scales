@@ -35,7 +35,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 				endStepIndex: 28,
 				progressionTag: "Gmaj7 – E – A7 – Em – D7 – G – C – C♯dim – B♭dim – Am",
 				insight:
-					"Launches the signature E (V/ii) → A7 (V7/V) → D7 (V7) → G ragtime cycle, adds B7/A color, and closes with a C♯dim/B♭dim turnaround.",
+					"Launches the signature E (V/ii) → A7 (V7/V) → D9 (V7) → G ragtime cycle, alternates crisp D7 licks, and closes with a C♯dim/B♭dim turnaround.",
 			},
 			{
 				id: "crag-sec-2",
@@ -63,9 +63,9 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 70–113",
 				startStepIndex: 69,
 				endStepIndex: 112,
-				progressionTag: "E – A7 – D7 – G – Am – G5 – Bm7 – F♯7 – C/G",
+				progressionTag: "E – A7 – D9 – D7 – G – Am – G5 – Bm7 – C/G",
 				insight:
-					"Sweeps through the complete A–B–C ragtime medley one last time, ending with jazzy Bm7 → F♯7 (V7/iii) → C/G sparkle.",
+					"Sweeps through the complete A–B–C ragtime medley one last time, ending with jazzy Bm7 → C/G sparkle.",
 			},
 		],
 	},
@@ -141,22 +141,6 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			slot: 2,
 			guitarKind: "7",
 		},
-		D7: {
-			roman: "V7",
-			quality: "major",
-			notes: ["D", "F♯", "A", "C"],
-			degree: 5,
-			slot: 2,
-			guitarKind: "7",
-		},
-		"B7/A": {
-			roman: "III7",
-			quality: "major",
-			notes: ["B", "D♯", "F♯", "A"],
-			degree: 3,
-			slot: 5,
-			guitarKind: "7",
-		},
 		G: {
 			roman: "I",
 			quality: "major",
@@ -172,20 +156,13 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			slot: 3,
 			guitarKind: "7",
 		},
-		"F♯m7/A": {
-			roman: "vii7",
-			quality: "minor",
-			notes: ["F♯", "A", "C♯", "E"],
-			degree: 7,
-			slot: 3,
-			guitarKind: "m7",
-		},
-		"F♯m/A": {
-			roman: "vii",
-			quality: "minor",
-			notes: ["F♯", "A", "C♯"],
-			degree: 7,
-			slot: 3,
+		D7: {
+			roman: "V7",
+			quality: "major",
+			notes: ["D", "F♯", "A", "C"],
+			degree: 5,
+			slot: 2,
+			guitarKind: "7",
 		},
 		C: {
 			roman: "IV",
@@ -237,14 +214,6 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			degree: 1,
 			slot: 1,
 		},
-		"Em7/B": {
-			roman: "vi7",
-			quality: "minor",
-			notes: ["E", "G", "B", "D"],
-			degree: 6,
-			slot: 1,
-			guitarKind: "m7",
-		},
 		"Am/C": {
 			roman: "ii",
 			quality: "minor",
@@ -281,6 +250,14 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			slot: 1,
 			guitarKind: "m7",
 		},
+		"Em7/B": {
+			roman: "vi7",
+			quality: "minor",
+			notes: ["E", "G", "B", "D"],
+			degree: 6,
+			slot: 1,
+			guitarKind: "m7",
+		},
 		G5: {
 			roman: "I5",
 			quality: "major",
@@ -303,14 +280,6 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			degree: 1,
 			slot: 1,
 			guitarKind: "add9",
-		},
-		"F♯7": {
-			roman: "VII7",
-			quality: "major",
-			notes: ["F♯", "A♯", "C♯", "E"],
-			degree: 7,
-			slot: 6,
-			guitarKind: "7",
 		},
 	},
 	form: [
@@ -397,10 +366,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "D7"],
-				[1920, "B7/A"],
-			],
+			harmony: [[0, "D9"]],
 			notes: [
 				[0, 480, 50, 78, null, [1, 5]],
 				[0, 480, 69, 78, null, [5, 5]],
@@ -452,10 +418,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "D7"],
-				[1920, "F♯m7/A"],
-			],
+			harmony: [[0, "D7"]],
 			notes: [
 				[0, 960, 50, 78, null, [1, 5]],
 				[0, 960, 60, 78, null, [3, 5]],
@@ -469,10 +432,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "D7"],
-				[1920, "F♯m/A"],
-			],
+			harmony: [[0, "D7"]],
 			notes: [
 				[0, 480, 50, 78, null, [1, 5]],
 				[0, 480, 60, 78, null, [3, 5]],
@@ -598,10 +558,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "G/B"],
-				[1920, "Em7/B"],
-			],
+			harmony: [[0, "G/B"]],
 			notes: [
 				[0, 480, 59, 78, null, [2, 9]],
 				[480, 480, 62, 78, null, [3, 7]],
@@ -626,10 +583,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am/C"],
-				[1920, "C"],
-			],
+			harmony: [[0, "Am/C"]],
 			notes: [
 				[0, 480, 60, 78, null, [2, 10]],
 				[480, 480, 64, 78, null, [3, 9]],
@@ -721,10 +675,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "F♯7"],
-				[1920, "C/G"],
-			],
+			harmony: [[0, "C/G"]],
 			notes: [
 				[0, 960, 76, 78, "harmonic", [5, 12]],
 				[960, 960, 66, 78, "harmonic", [4, 7]],

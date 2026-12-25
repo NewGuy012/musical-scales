@@ -36,7 +36,7 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 1–8",
 				startStepIndex: 0,
 				endStepIndex: 7,
-				progressionTag: "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/A♯ – E",
+				progressionTag: "Eadd9 – B7 – C♯m7/B – E/B – F♯m7/C♯ – F♯7/A♯ – E",
 				insight:
 					"Pairs shimmering Eadd9 and 3-bar B7 tension with a deceptive vi7 twist (Bar 5) and secondary dominant F♯7/A♯ (V7/V) resolving cleanly onto E Major.",
 			},
@@ -46,7 +46,7 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 9–16",
 				startStepIndex: 8,
 				endStepIndex: 15,
-				progressionTag: "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/A♯ – E",
+				progressionTag: "Eadd9 – B7 – C♯m7/B – E/B – F♯m7/C♯ – F♯7/A♯ – E",
 				insight:
 					"Repeats the E Major theme cleanly, reinforcing the B7 → C♯m7 deceptive cadence and smooth bass voice leading into the E Major close.",
 			},
@@ -56,9 +56,9 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 17–24",
 				startStepIndex: 16,
 				endStepIndex: 23,
-				progressionTag: "Em – B – Em – Bm7/F♯ – Em",
+				progressionTag: "Em – B7/F♯ – Em – Bm7/F♯ – Em",
 				insight:
-					"Flips straight into parallel E Minor (i), pairing dark Em against major V (B) and modal minor v7 (Bm7/F♯) for melancholic contrast.",
+					"Flips straight into parallel E Minor (i), pairing dark Em against major V7 (B7/F♯) and modal minor v7 (Bm7/F♯) for melancholic contrast.",
 			},
 			{
 				id: "lagrima-sec-4",
@@ -66,7 +66,7 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 25–32",
 				startStepIndex: 24,
 				endStepIndex: 31,
-				progressionTag: "Em – B – Em – Bm7/F♯ – Em",
+				progressionTag: "Em – B7/F♯ – Em – Bm7/F♯ – Em",
 				insight:
 					"Repeats the aching E Minor phrase, easing from Bm7/F♯ through Em/G–Em/B inversions onto a serene final E Minor chord.",
 			},
@@ -144,12 +144,20 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			degree: 2,
 			slot: 3,
 		},
-		"F♯m/C♯": {
-			roman: "ii",
+		"E/B": {
+			roman: "I",
+			quality: "major",
+			notes: ["E", "G♯", "B"],
+			degree: 1,
+			slot: 4,
+		},
+		"F♯m7/C♯": {
+			roman: "ii7",
 			quality: "minor",
-			notes: ["F♯", "A", "C♯"],
+			notes: ["F♯", "A", "C♯", "E"],
 			degree: 2,
 			slot: 3,
+			guitarKind: "m7",
 		},
 		"F♯7/A♯": {
 			roman: "II7",
@@ -158,13 +166,6 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			degree: 2,
 			slot: 6,
 			guitarKind: "7",
-		},
-		"E/B": {
-			roman: "I",
-			quality: "major",
-			notes: ["E", "G♯", "B"],
-			degree: 1,
-			slot: 4,
 		},
 		E: {
 			roman: "I",
@@ -179,6 +180,21 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			notes: ["E", "G", "B"],
 			degree: 1,
 			slot: 1,
+		},
+		Am: {
+			roman: "iv",
+			quality: "minor",
+			notes: ["A", "C", "E"],
+			degree: 4,
+			slot: 0,
+		},
+		"B7/F♯": {
+			roman: "V7",
+			quality: "major",
+			notes: ["B", "D♯", "F♯", "A"],
+			degree: 5,
+			slot: 5,
+			guitarKind: "7",
 		},
 		B: {
 			roman: "V",
@@ -284,7 +300,10 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "F♯m/C♯"]],
+			harmony: [
+				[0, "E/B"],
+				[960, "F♯m7/C♯"],
+			],
 			notes: [
 				[0, 480, 59, 78, null, [2, 9]],
 				[0, 480, 71, 78, null, [5, 7]],
@@ -355,7 +374,11 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "B"]],
+			harmony: [
+				[0, "Em"],
+				[960, "Am"],
+				[1920, "B7/F♯"],
+			],
 			notes: [
 				[0, 480, 40, 78, null, [0, 0]],
 				[0, 480, 55, 78, null, [3, 0]],

@@ -175,6 +175,67 @@ describe("Bar-by-bar music theory analyzer & catalog invariants", () => {
 		expect(howDeep.steps[13].theory?.whatItDoes).not.toContain(
 			"Introduces chromatic",
 		);
+		expect(howDeep.steps[16].chordSymbol).toBe("E");
+		expect(howDeep.steps[16].subBarChords).toBeUndefined();
+		expect(howDeep.steps[26].chordSymbol).toBe("B");
+
+		// Verified Phase 1 + Phase 2 landmarks across Schubert, Villa-Lobos, Lágrima, Amazing Grace, Cannonball, Classical Gas, Windy and Warm, Massenet
+		const schubert = await loadSongById(
+			"moment-musicaux-no-3-op-94-d-780-piano",
+		);
+		expect(schubert.steps[0].chordSymbol).toBe("Fm");
+		expect(schubert.steps[0].events.length).toBeGreaterThan(0);
+		expect(schubert.steps[65].chordSymbol).toBe("F/C");
+
+		const villaLobos = await loadSongById("etude-no-1-in-e-minor-guitar");
+		expect(villaLobos.steps[2].chordSymbol).toBe("Am6/E");
+		expect(villaLobos.steps[24].chordSymbol).toBe("Edim7");
+		expect(villaLobos.steps[32].chordSymbol).toBe("D♯dim7/E");
+
+		expect(lagrima.steps[5].subBarChords?.map((c) => c.chordSymbol)).toEqual([
+			"E/B",
+			"F♯m7/C♯",
+		]);
+		expect(lagrima.steps[18].subBarChords?.map((c) => c.chordSymbol)).toEqual([
+			"Em",
+			"Am",
+			"B7/F♯",
+		]);
+
+		const amazingGrace = await loadSongById("amazing-grace-guitar");
+		expect(amazingGrace.steps[2].chordSymbol).toBe("G♯7");
+		expect(amazingGrace.steps[10].chordSymbol).toBe("G♯dim");
+		expect(amazingGrace.steps[75].chordSymbol).toBe("Emaj7");
+
+		expect(cannonball.steps[6].chordSymbol).toBe("D9");
+		expect(cannonball.steps[6].subBarChords).toBeUndefined();
+		expect(cannonball.steps[17].chordSymbol).toBe("D7");
+		expect(cannonball.steps[17].subBarChords).toBeUndefined();
+		expect(cannonball.steps[112].chordSymbol).toBe("C/G");
+
+		const classicalGas = await loadSongById("classical-gas-guitar");
+		expect(classicalGas.steps[24].chordSymbol).toBe("Am(add9)");
+		expect(classicalGas.steps[145].chordSymbol).toBe("Aadd9");
+		expect(classicalGas.steps[147].chordSymbol).toBe("Dm6/A");
+
+		const windyAndWarm = await loadSongById("windy-and-warm-guitar");
+		expect(windyAndWarm.steps[2].chordSymbol).toBe("Am");
+		expect(windyAndWarm.steps[2].subBarChords).toBeUndefined();
+		expect(
+			windyAndWarm.steps[36].subBarChords?.map((c) => c.chordSymbol),
+		).toEqual(["G7", "F♯m7"]);
+		expect(windyAndWarm.steps[58].chordSymbol).toBe("E7");
+
+		const meditation = await loadSongById("meditation-from-thais-violin");
+		expect(
+			meditation.steps[31].subBarChords?.map((c) => c.chordSymbol),
+		).toEqual(["B♭m/D♭", "Fm/C"]);
+		expect(
+			meditation.steps[33].subBarChords?.map((c) => c.chordSymbol),
+		).toEqual(["B♭m", "B♭m/F"]);
+		expect(
+			meditation.steps[34].subBarChords?.map((c) => c.chordSymbol),
+		).toEqual(["B♭m", "Fm/A♭"]);
 	});
 
 	test("arbitrary local MusicXML imports receive full contextual bar theory without annotations.json", async () => {

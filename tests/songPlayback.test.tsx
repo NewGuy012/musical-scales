@@ -636,9 +636,10 @@ describe("songPlayback helpers and synchronized UI", () => {
 
 		expect(songHasPianoHands(bach)).toBe(true);
 		expect(songHasPianoHands(chopin)).toBe(true);
-		expect(songHasPianoHands(schubert)).toBe(false);
+		expect(songHasPianoHands(schubert)).toBe(true);
 		expect(getSongMidiRange(bach)).toEqual({ minMidi: 36, maxMidi: 81 });
 		expect(getSongMidiRange(chopin)).toEqual({ minMidi: 24, maxMidi: 75 });
+		expect(getSongMidiRange(schubert)).toEqual({ minMidi: 36, maxMidi: 82 });
 
 		expect(
 			clampSongLoopRange(bach, { startStepIndex: 10, endStepIndex: 2 }),
@@ -661,9 +662,54 @@ describe("songPlayback helpers and synchronized UI", () => {
 		expect(rhOnly[2].midi).toEqual([67]);
 		expect(lhOnly[2].midi).toEqual([]);
 
+		// Schubert Bar 1 contains left-hand accompaniment only; RH isolation empties it while LH keeps it
+		expect(schubert.steps[0].events.length).toBeGreaterThan(0);
 		const flatSchubert = flattenSongPlaybackSteps(schubert);
-		expect(filterFlattenedStepsByHand(flatSchubert.events, "rh")).toEqual(
-			flatSchubert.events,
+		const schubertRh = filterFlattenedStepsByHand(flatSchubert.events, "rh");
+		const schubertLh = filterFlattenedStepsByHand(flatSchubert.events, "lh");
+		expect(schubertRh[0].midi).toEqual([]);
+		expect(schubertLh[0].midi.length).toBeGreaterThan(0);
+		expect(
+			schubertRh.some((ev) => ev.chordStepIndex === 2 && ev.midi.length > 0),
+		).toBe(true);
+
+		// Synthetic single-staff piano fixture covers songHasPianoHands === false
+		const singleStaffPiano = hydrateSong({
+			version: 2,
+			id: "single-staff-piano",
+			idPrefix: "ssp",
+			title: "Single Staff Piano",
+			composerOrSource: "Test",
+			instruments: ["piano"],
+			tpq: 480,
+			keySlot: 0,
+			keyMode: "major",
+			keyLabel: "C Major",
+			timeSignature: "4/4",
+			tempoMap: [[0, 120]],
+			theorySummary: "Single-staff fixture",
+			chords: {
+				C: {
+					roman: "I",
+					quality: "major",
+					notes: ["C", "E", "G"],
+					degree: 1,
+					slot: 0,
+				},
+			},
+			bars: [
+				{
+					barTicks: 1920,
+					harmony: [[0, "C"]],
+					cue: "Melody only",
+					notes: [[0, 480, 60, 80]],
+				},
+			],
+		});
+		expect(songHasPianoHands(singleStaffPiano)).toBe(false);
+		const flatSingle = flattenSongPlaybackSteps(singleStaffPiano);
+		expect(filterFlattenedStepsByHand(flatSingle.events, "rh")).toEqual(
+			flatSingle.events,
 		);
 	});
 

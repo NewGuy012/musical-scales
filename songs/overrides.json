@@ -23,8 +23,13 @@
 	"bee_gees_how_deep_is_your_love_guitar_both": {
 		"category": "modern",
 		"barHarmonies": {
+			"17": "E",
+			"27": "B",
 			"30": "G♯7",
+			"41": "E",
+			"51": "B",
 			"54": "G♯7",
+			"64": "B",
 			"67": "G♯7"
 		}
 	},
@@ -68,7 +73,25 @@
 		"composerOrSource": "Arcangelo Corelli"
 	},
 	"massenet_thais_meditation_violin": {
-		"category": "classical"
+		"category": "classical",
+		"barHarmonies": {
+			"32": [
+				[0, "B♭m/D♭"],
+				[2, "Fm/C"]
+			],
+			"33": [
+				[0, "B♭m"],
+				[2, "Fm/A♭"]
+			],
+			"34": [
+				[0, "B♭m"],
+				[2, "B♭m/F"]
+			],
+			"35": [
+				[0, "B♭m"],
+				[2, "Fm/A♭"]
+			]
+		}
 	},
 	"mozart_k156_mvt2_adagio_violin": {
 		"instrument": "violin",
@@ -83,7 +106,10 @@
 		"composerOrSource": "Camille Saint-Saëns · Carnival of the Animals"
 	},
 	"schubert_moments_musicaux_op94_no3_d780_piano": {
-		"category": "classical"
+		"category": "classical",
+		"barHarmonies": {
+			"66": "F/C"
+		}
 	},
 	"tarrega_lagrima_guitar_both": {
 		"instrument": "guitar",
@@ -91,24 +117,89 @@
 		"title": "Lágrima",
 		"composerOrSource": "Francisco Tárrega",
 		"barHarmonies": {
+			"6": [
+				[0, "E/B"],
+				[1, "F♯m7/C♯"]
+			],
 			"8": "E",
-			"16": "E"
+			"14": [
+				[0, "E/B"],
+				[1, "F♯m7/C♯"]
+			],
+			"16": "E",
+			"19": [
+				[0, "Em"],
+				[1, "Am"],
+				[2, "B7/F♯"]
+			],
+			"27": [
+				[0, "Em"],
+				[1, "Am"],
+				[2, "B7/F♯"]
+			]
 		}
 	},
 	"tommy_emmanuel_amazing_grace_guitar_both": {
-		"category": "modern"
+		"category": "modern",
+		"barHarmonies": {
+			"3": "G♯7",
+			"11": "G♯dim",
+			"76": "Emaj7"
+		}
 	},
 	"tommy-emmanuel-classical_gas_both": {
 		"instrument": "guitar",
 		"category": "modern",
 		"title": "Classical Gas",
-		"composerOrSource": "Mason Williams · arr. Tommy Emmanuel"
+		"composerOrSource": "Mason Williams · arr. Tommy Emmanuel",
+		"barHarmonies": {
+			"25": "Am(add9)",
+			"38": "Asus4",
+			"75": "Asus4",
+			"137": "Dm/A",
+			"146": "Aadd9",
+			"147": "Aadd9",
+			"148": "Dm6/A",
+			"149": "Dm6/A"
+		}
 	},
 	"tommy-emmanuel-windy_and_warm_both": {
 		"instrument": "guitar",
 		"category": "modern",
 		"title": "Windy and Warm",
-		"composerOrSource": "John D. Loudermilk · arr. Tommy Emmanuel"
+		"composerOrSource": "John D. Loudermilk · arr. Tommy Emmanuel",
+		"barHarmonies": {
+			"3": "Am",
+			"5": "Am",
+			"7": "Am",
+			"9": "Am7",
+			"11": "Am",
+			"13": "Am",
+			"15": "Am",
+			"17": "Am7",
+			"27": "E7",
+			"28": "Am",
+			"30": "Am",
+			"32": "Am",
+			"34": "Am7",
+			"37": [
+				[0, "G7"],
+				[3, "F♯m7"]
+			],
+			"44": "Am",
+			"46": "Am",
+			"48": "Am",
+			"50": "Am7",
+			"55": "A7",
+			"57": "A7",
+			"59": "E7",
+			"65": "C/E",
+			"66": "Am",
+			"68": "Am",
+			"70": "Am",
+			"72": "Am7",
+			"80": "Am"
+		}
 	},
 	"travis-cannonball_rag_both": {
 		"instrument": "guitar",
@@ -119,27 +210,60 @@
 			"4": "A9",
 			"5": "A9",
 			"6": "D9",
+			"7": "D9",
 			"12": "A9",
 			"13": "A9",
 			"14": "D9",
+			"15": "D9",
+			"18": "D7",
+			"19": "D7",
+			"22": "D7",
+			"23": "D7",
 			"32": "A9",
 			"33": "A9",
 			"34": "D9",
+			"35": "D9",
 			"40": "A9",
 			"41": "A9",
 			"42": "D9",
+			"43": "D9",
+			"46": "D7",
+			"47": "D7",
+			"50": "D7",
+			"51": "D7",
+			"60": "G/B",
+			"62": "Am/C",
 			"72": "A9",
 			"73": "A9",
 			"74": "D9",
+			"75": "D9",
 			"80": "A9",
 			"81": "A9",
-			"82": "D9"
+			"82": "D9",
+			"83": "D9",
+			"86": "D7",
+			"87": "D7",
+			"90": "D7",
+			"91": "D7",
+			"100": "G/B",
+			"102": "Am/C",
+			"113": "C/G"
 		}
 	},
 	"villa_lobos_etude_1_guitar_both": {
 		"instrument": "guitar",
 		"category": "classical",
 		"title": "Étude No. 1 in E Minor",
-		"composerOrSource": "Heitor Villa-Lobos"
+		"composerOrSource": "Heitor Villa-Lobos",
+		"barHarmonies": {
+			"3": "Am6/E",
+			"4": "Am6/E",
+			"25": "Edim7",
+			"26": "Edim7",
+			"33": "D♯dim7/E",
+			"34": "D♯dim7/E",
+			"39": "D♯dim7/E",
+			"40": "D♯dim7/E"
+		}
 	}
 }

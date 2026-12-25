@@ -27,7 +27,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 		practiceTips: [
 			"Keep your right-hand arpeggio pattern relaxed and mechanical so you can listen purely to the left hand walking up and down the bass strings.",
 			"Notice Bars 11–12 (E/G♯ → E/B) and 23–24 (E7): Villa-Lobos turns the tonic E into major/dominant V/iv to pull into A Minor (iv).",
-			"Spot the sliding diminished chords (Edim in Bars 31–32 & 37–38) gliding effortlessly against open E and B strings.",
+			"Spot the sliding diminished shapes (Edim7 in Bars 25–26, Edim in Bars 31–32 & 37–38, and D♯dim7/E in Bars 33–34 & 39–40) gliding effortlessly against open E and B strings.",
 		],
 		sections: [
 			{
@@ -36,9 +36,9 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 1–15",
 				startStepIndex: 0,
 				endStepIndex: 14,
-				progressionTag: "Em – Am/E – B7/F♯ – E/G♯ – Am – Em7",
+				progressionTag: "Em – Am6/E – B7/F♯ – E/G♯ – Am – Em7",
 				insight:
-					"Locks the right-hand arpeggio pattern over Em and Am/E pedals, passes through B7, and brightens E to major (V/iv) to pull warmly into Am.",
+					"Locks the right-hand arpeggio pattern over Em, Am6/E, and B7/F♯ pedals, then brightens E to major (V/iv) to pull warmly into Am.",
 			},
 			{
 				id: "vl1-sec-2",
@@ -46,9 +46,9 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 16–32",
 				startStepIndex: 15,
 				endStepIndex: 31,
-				progressionTag: "Em/B – Bsus4 – B7 – E7 – C♯m/E – Am/E – Edim",
+				progressionTag: "Em/B – Bsus4 – B7 – E7 – Edim7 – Edim",
 				insight:
-					"Moves up the fretboard through B7 and E7 (V7/iv), visiting Dorian C♯m (♯vi) before unleashing shimmering Edim diminished tension.",
+					"Moves up the fretboard through B7 and E7 (V7/iv), unleashing symmetric Edim7 (Bars 25–26) and Edim diminished slides over the open E pedal.",
 			},
 			{
 				id: "vl1-sec-3",
@@ -56,9 +56,9 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 33–46",
 				startStepIndex: 32,
 				endStepIndex: 45,
-				progressionTag: "Am/E – E7 – Edim – Am/E – Em – Bmaj7/A♯",
+				progressionTag: "D♯dim7/E – E7 – Edim – Em – Bmaj7/A♯",
 				insight:
-					"Repeats the E7–Edim–Am cycle higher up, then drops onto tonic Em and surprises the ear with lush Bmaj7 in Bar 46.",
+					"Repeats the diminished-over-E pedal cycle higher up (D♯dim7/E in Bars 33–34 & 39–40), then drops onto tonic Em and surprises the ear with lush Bmaj7 in Bar 46.",
 			},
 			{
 				id: "vl1-sec-4",
@@ -89,7 +89,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			whatItDoes:
 				"Stacks diminished minor 3rds (E · G · B♭) over the ringing arpeggio pattern, injecting sharp, rootless instability.",
 			biggerPicture:
-				"Creates high-neck climax tension between E7 (Bar 30) and the resolving Am/E arrival (Bar 33).",
+				"Creates high-neck climax tension between E7 (Bar 30) and the biting D♯dim7/E arrival (Bar 33).",
 			whyItWorks:
 				"Diminished symmetry lets the left hand shift cleanly up the fingerboard while open guitar strings tie the sonority together.",
 		},
@@ -119,19 +119,13 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			degree: 1,
 			slot: 1,
 		},
-		"Am/E": {
-			roman: "iv",
+		"Am6/E": {
+			roman: "iv6",
 			quality: "minor",
-			notes: ["A", "C", "E"],
+			notes: ["A", "C", "E", "F♯"],
 			degree: 4,
 			slot: 0,
-		},
-		"Am/C": {
-			roman: "iv",
-			quality: "minor",
-			notes: ["A", "C", "E"],
-			degree: 4,
-			slot: 0,
+			guitarKind: "m6",
 		},
 		"B7/F♯": {
 			roman: "V7",
@@ -171,6 +165,13 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 		},
 		Am: {
+			roman: "iv",
+			quality: "minor",
+			notes: ["A", "C", "E"],
+			degree: 4,
+			slot: 0,
+		},
+		"Am/E": {
 			roman: "iv",
 			quality: "minor",
 			notes: ["A", "C", "E"],
@@ -225,19 +226,13 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "7",
 		},
-		"C♯m/E": {
-			roman: "vi",
-			quality: "minor",
-			notes: ["C♯", "E", "G♯"],
-			degree: 6,
+		Edim7: {
+			roman: "i°7",
+			quality: "diminished",
+			notes: ["E", "G", "B♭", "D♭"],
+			degree: 1,
 			slot: 4,
-		},
-		"C♯m": {
-			roman: "vi",
-			quality: "minor",
-			notes: ["C♯", "E", "G♯"],
-			degree: 6,
-			slot: 4,
+			guitarKind: "dim7",
 		},
 		Edim: {
 			roman: "i°",
@@ -245,6 +240,14 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			notes: ["E", "G", "B♭"],
 			degree: 1,
 			slot: 4,
+		},
+		"D♯dim7/E": {
+			roman: "vii°7",
+			quality: "diminished",
+			notes: ["D♯", "F♯", "A", "C"],
+			degree: 7,
+			slot: 9,
+			guitarKind: "dim7",
 		},
 		"E7/D": {
 			roman: "I7",
@@ -309,6 +312,13 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			degree: 2,
 			slot: 3,
 		},
+		"Am/C": {
+			roman: "iv",
+			quality: "minor",
+			notes: ["A", "C", "E"],
+			degree: 4,
+			slot: 0,
+		},
 		"C♯m7/E": {
 			roman: "vi7",
 			quality: "minor",
@@ -349,10 +359,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am/E"],
-				[1920, "Am/C"],
-			],
+			harmony: [[0, "Am6/E"]],
 			notes: [
 				[0, 240, 40, 78, null, [0, 0]],
 				[240, 240, 54, 78, null, [2, 4]],
@@ -586,10 +593,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "C♯m/E"],
-				[1920, "C♯m"],
-			],
+			harmony: [[0, "Edim7"]],
 			notes: [
 				[0, 240, 40, 78, null, [0, 0]],
 				[240, 240, 61, 78, null, [2, 11]],
@@ -676,10 +680,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am/E"],
-				[1920, "Am"],
-			],
+			harmony: [[0, "D♯dim7/E"]],
 			notes: [
 				[0, 240, 40, 78, null, [0, 0]],
 				[240, 240, 57, 78, null, [2, 7]],
@@ -745,10 +746,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am/E"],
-				[1920, "Am/C"],
-			],
+			harmony: [[0, "D♯dim7/E"]],
 			notes: [
 				[0, 240, 40, 78, null, [0, 0]],
 				[240, 240, 54, 78, null, [2, 4]],

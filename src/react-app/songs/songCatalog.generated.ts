@@ -129,7 +129,7 @@ export const GENERATED_SONG_CATALOG: SongCatalogEntry[] = [
 		bpm: 65,
 		barCount: 71,
 		theorySummary:
-			"71-bar Romantic solo violin showpiece in D Major: floats an ecstatic opening melody (D → G → Em → A7), borrows melancholic flat-VII (C) and V/ii (B) colors, climbs through remote flat keys (C7 → F → A♯m) to an A♯dim climax, and dissolves into shimmering harmonic echoes (C♯7, D♯7 → D).",
+			"71-bar Romantic solo violin showpiece in D Major: floats an ecstatic opening melody (D → G → Em → A7), borrows melancholic flat-VII (C) and V/ii (B) colors, climbs through remote flat keys (C7 → F → B♭m) to an A♯dim climax, and dissolves into shimmering harmonic echoes (C♯7, D♯7 → D).",
 	},
 	{
 		id: "moment-musicaux-no-3-op-94-d-780-piano",

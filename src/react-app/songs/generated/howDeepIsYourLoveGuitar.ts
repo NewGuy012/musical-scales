@@ -271,14 +271,6 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			degree: 4,
 			slot: 4,
 		},
-		"C♯7/B": {
-			roman: "II7",
-			quality: "major",
-			notes: ["C♯", "E♯", "G♯", "B"],
-			degree: 2,
-			slot: 7,
-			guitarKind: "7",
-		},
 		"F♯add9/A♯": {
 			roman: "V",
 			quality: "major",
@@ -323,13 +315,6 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			notes: ["E", "G", "B"],
 			degree: 4,
 			slot: 1,
-		},
-		"D♯m": {
-			roman: "iii",
-			quality: "minor",
-			notes: ["D♯", "F♯", "A♯"],
-			degree: 3,
-			slot: 6,
 		},
 		A5: {
 			roman: "♭VII5",
@@ -621,10 +606,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "E"],
-				[1920, "C♯7/B"],
-			],
+			harmony: [[0, "E"]],
 			notes: [
 				[0, 480, 52, 78, null, [2, 0]],
 				[480, 480, 68, 78, null, [5, 2]],
@@ -791,10 +773,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "B"],
-				[1920, "D♯m"],
-			],
+			harmony: [[0, "B"]],
 			notes: [
 				[0, 480, 47, 78, "slide", [1, 0], 61],
 				[0, 480, 63, 78, null, [3, 6]],

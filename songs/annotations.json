@@ -179,19 +179,19 @@
 			"vibeAndSound": "Light, folk-like 2/4 staccato accompaniment under a wistful, singing melody—playful yet bittersweet, ending with an unexpected ray of F Major sunshine.",
 			"harmonyHook": "Showcases Romantic minor-to-major contrast in F Minor: buoyant relative-major detours to A♭ (♭III) and D♭ (♭VI), secondary dominant G7/B (V7/V), and a Picardy-third ending in F Major.",
 			"practiceTips": [
-				"Notice how Bars 3–6 lift immediately from F Minor (i) into warm relative A♭ (♭III) and A♭add9 before stepping right back to Fm.",
+				"Notice how Bars 1–6 anchor the staccato F Minor left-hand ostinato under the dance melody before Bars 7–10 lean onto Fm/C.",
 				"Hear how Bars 19–34 linger in bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 pulls everything back to F Minor.",
-				"Listen closely at Bars 65–68: Am (♯iii) nudges the ear up toward F Major so the final 11 bars bloom in pure major."
+				"Listen closely at Bars 65–68: Am/C and F/C over a C pedal prepare A♮ so the final 11 bars bloom in pure F Major."
 			],
 			"sections": [
 				{
 					"id": "schub780-sec-1",
-					"title": "1. F Minor Dance & Relative A♭ Lift",
+					"title": "1. F Minor Dance & Ostinato",
 					"barRange": "Bars 1–18",
 					"startStepIndex": 0,
 					"endStepIndex": 17,
-					"progressionTag": "Fm – A♭ – A♭add9 – Fm – Fm/C",
-					"insight": "Establishes the bouncing F Minor dance theme, lifting smoothly through relative major A♭ (♭III) and A♭add9 before returning to Fm."
+					"progressionTag": "Fm – Fm/C – Fm",
+					"insight": "Establishes the bouncing F Minor left-hand ostinato and staccato dance theme, rocking steadily between Fm and Fm/C across Bars 1–18."
 				},
 				{
 					"id": "schub780-sec-2",
@@ -199,8 +199,8 @@
 					"barRange": "Bars 19–35",
 					"startStepIndex": 18,
 					"endStepIndex": 34,
-					"progressionTag": "A♭ – Cm – A♭add9 – B♭m – E♭7 – C7",
-					"insight": "Moves cleanly into bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 (V7) reasserts F Minor's dominant pull."
+					"progressionTag": "A♭ – A♭maj7 – A♭add9 – D♭ – E♭7 – C7",
+					"insight": "Moves cleanly into bright A♭ Major (♭III) with shimmering A♭maj7/A♭add9 colors and D♭ Major (♭VI) before C7 (V7) reasserts F Minor's dominant pull."
 				},
 				{
 					"id": "schub780-sec-3",
@@ -217,25 +217,25 @@
 					"barRange": "Bars 65–78",
 					"startStepIndex": 64,
 					"endStepIndex": 77,
-					"progressionTag": "Am/C – F – C7/F – A° – F",
-					"insight": "Flips from F Minor into radiant F Major (Picardy turn) at Bar 68, lingering gently over C7/F pedal tensions until the final major triad."
+					"progressionTag": "Am/C – F/C – F – C7/F – F",
+					"insight": "Flips from F Minor into radiant F Major (Picardy turn) at Bar 68 after Am/C → F/C pedal preparation, lingering gently over C7/F pedal tensions until the final major triad."
 				}
 			]
 		},
 		"barNotes": {
 			"3": {
-				"roleLabel": "Relative Major Lift (♭III)",
-				"cardSummary": "A♭ brightens opening F Minor dance phrase",
-				"whatItDoes": "Lifts gently from tonic F Minor (i) onto relative major A♭ (♭III), brightening the dance motif with grace-note ornamentation.",
-				"biggerPicture": "Gives Section 1's opening dance theme its signature Viennese sway before resolving back to Fm in Bar 6.",
-				"whyItWorks": "A♭ shares C and A♭ with F Minor, so leaning up into relative major feels effortless and singing."
+				"roleLabel": "Tonic Dance Theme (i)",
+				"cardSummary": "Melody enters over the F Minor left-hand ostinato",
+				"whatItDoes": "Enters gracefully atop the F–C left-hand staccato accompaniment established in Bars 1–2, coloring tonic F Minor (i) with expressive grace-note motion.",
+				"biggerPicture": "Anchors Section 1's opening dance phrase before moving to Fm/C in Bar 7.",
+				"whyItWorks": "Keeping the tonic F–C fifth pulsing steadily in the left hand lets upper neighbor tones lean affectionately toward A♭ and C."
 			},
 			"68": {
 				"roleLabel": "Picardy Major Turn",
 				"cardSummary": "Miraculous shift from F Minor to F Major",
 				"whatItDoes": "Replaces dark A♭ with radiant A♮, turning the home key from F Minor into pure, sunlit F Major (I).",
 				"biggerPicture": "Launches the final 11-bar F Major coda (Bars 68–78) where all earlier minor shadows dissolve.",
-				"whyItWorks": "Bars 65–67 gently prepared A♮ inside Am (♯iii), so arriving on F Major feels both surprising and deeply earned."
+				"whyItWorks": "Bars 65–67 gently prepared A♮ inside Am/C and F/C over a C pedal, so arriving on F Major feels both surprising and deeply earned."
 			}
 		}
 	},
@@ -256,7 +256,7 @@
 					"barRange": "Bars 1–8",
 					"startStepIndex": 0,
 					"endStepIndex": 7,
-					"progressionTag": "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/A♯ – E",
+					"progressionTag": "Eadd9 – B7 – C♯m7/B – E/B – F♯m7/C♯ – F♯7/A♯ – E",
 					"insight": "Pairs shimmering Eadd9 and 3-bar B7 tension with a deceptive vi7 twist (Bar 5) and secondary dominant F♯7/A♯ (V7/V) resolving cleanly onto E Major."
 				},
 				{
@@ -265,7 +265,7 @@
 					"barRange": "Bars 9–16",
 					"startStepIndex": 8,
 					"endStepIndex": 15,
-					"progressionTag": "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/A♯ – E",
+					"progressionTag": "Eadd9 – B7 – C♯m7/B – E/B – F♯m7/C♯ – F♯7/A♯ – E",
 					"insight": "Repeats the E Major theme cleanly, reinforcing the B7 → C♯m7 deceptive cadence and smooth bass voice leading into the E Major close."
 				},
 				{
@@ -274,8 +274,8 @@
 					"barRange": "Bars 17–24",
 					"startStepIndex": 16,
 					"endStepIndex": 23,
-					"progressionTag": "Em – B – Em – Bm7/F♯ – Em",
-					"insight": "Flips straight into parallel E Minor (i), pairing dark Em against major V (B) and modal minor v7 (Bm7/F♯) for melancholic contrast."
+					"progressionTag": "Em – B7/F♯ – Em – Bm7/F♯ – Em",
+					"insight": "Flips straight into parallel E Minor (i), pairing dark Em against major V7 (B7/F♯) and modal minor v7 (Bm7/F♯) for melancholic contrast."
 				},
 				{
 					"id": "lagrima-sec-4",
@@ -283,7 +283,7 @@
 					"barRange": "Bars 25–32",
 					"startStepIndex": 24,
 					"endStepIndex": 31,
-					"progressionTag": "Em – B – Em – Bm7/F♯ – Em",
+					"progressionTag": "Em – B7/F♯ – Em – Bm7/F♯ – Em",
 					"insight": "Repeats the aching E Minor phrase, easing from Bm7/F♯ through Em/G–Em/B inversions onto a serene final E Minor chord."
 				}
 			]
@@ -320,7 +320,7 @@
 			"practiceTips": [
 				"Keep your right-hand arpeggio pattern relaxed and mechanical so you can listen purely to the left hand walking up and down the bass strings.",
 				"Notice Bars 11–12 (E/G♯ → E/B) and 23–24 (E7): Villa-Lobos turns the tonic E into major/dominant V/iv to pull into A Minor (iv).",
-				"Spot the sliding diminished chords (Edim in Bars 31–32 & 37–38) gliding effortlessly against open E and B strings."
+				"Spot the sliding diminished shapes (Edim7 in Bars 25–26, Edim in Bars 31–32 & 37–38, and D♯dim7/E in Bars 33–34 & 39–40) gliding effortlessly against open E and B strings."
 			],
 			"sections": [
 				{
@@ -329,8 +329,8 @@
 					"barRange": "Bars 1–15",
 					"startStepIndex": 0,
 					"endStepIndex": 14,
-					"progressionTag": "Em – Am/E – B7/F♯ – E/G♯ – Am – Em7",
-					"insight": "Locks the right-hand arpeggio pattern over Em and Am/E pedals, passes through B7, and brightens E to major (V/iv) to pull warmly into Am."
+					"progressionTag": "Em – Am6/E – B7/F♯ – E/G♯ – Am – Em7",
+					"insight": "Locks the right-hand arpeggio pattern over Em, Am6/E, and B7/F♯ pedals, then brightens E to major (V/iv) to pull warmly into Am."
 				},
 				{
 					"id": "vl1-sec-2",
@@ -338,8 +338,8 @@
 					"barRange": "Bars 16–32",
 					"startStepIndex": 15,
 					"endStepIndex": 31,
-					"progressionTag": "Em/B – Bsus4 – B7 – E7 – C♯m/E – Am/E – Edim",
-					"insight": "Moves up the fretboard through B7 and E7 (V7/iv), visiting Dorian C♯m (♯vi) before unleashing shimmering Edim diminished tension."
+					"progressionTag": "Em/B – Bsus4 – B7 – E7 – Edim7 – Edim",
+					"insight": "Moves up the fretboard through B7 and E7 (V7/iv), unleashing symmetric Edim7 (Bars 25–26) and Edim diminished slides over the open E pedal."
 				},
 				{
 					"id": "vl1-sec-3",
@@ -347,8 +347,8 @@
 					"barRange": "Bars 33–46",
 					"startStepIndex": 32,
 					"endStepIndex": 45,
-					"progressionTag": "Am/E – E7 – Edim – Am/E – Em – Bmaj7/A♯",
-					"insight": "Repeats the E7–Edim–Am cycle higher up, then drops onto tonic Em and surprises the ear with lush Bmaj7 in Bar 46."
+					"progressionTag": "D♯dim7/E – E7 – Edim – Em – Bmaj7/A♯",
+					"insight": "Repeats the diminished-over-E pedal cycle higher up (D♯dim7/E in Bars 33–34 & 39–40), then drops onto tonic Em and surprises the ear with lush Bmaj7 in Bar 46."
 				},
 				{
 					"id": "vl1-sec-4",
@@ -373,7 +373,7 @@
 				"roleLabel": "Chromatic Dim. Bridge",
 				"cardSummary": "Edim slides tension against open E/B strings",
 				"whatItDoes": "Stacks diminished minor 3rds (E · G · B♭) over the ringing arpeggio pattern, injecting sharp, rootless instability.",
-				"biggerPicture": "Creates high-neck climax tension between E7 (Bar 30) and the resolving Am/E arrival (Bar 33).",
+				"biggerPicture": "Creates high-neck climax tension between E7 (Bar 30) and the biting D♯dim7/E arrival (Bar 33).",
 				"whyItWorks": "Diminished symmetry lets the left hand shift cleanly up the fingerboard while open guitar strings tie the sonority together."
 			},
 			"47": {
@@ -580,8 +580,8 @@
 					"barRange": "Bars 1–20",
 					"startStepIndex": 0,
 					"endStepIndex": 19,
-					"progressionTag": "A5 – E5 – Am – C/E – Asus4 – Em",
-					"insight": "Establishes the bouncy Travis-picking thumb groove, toggling open A5 power chords, Asus4 suspensions, and Am/C/Em chord flashes."
+					"progressionTag": "A5 – E5 – Am – Asus4 – Em",
+					"insight": "Establishes the bouncy Travis-picking thumb groove, toggling open A5 power chords, steady Am riffs, Asus4 suspensions, and Em chord flashes."
 				},
 				{
 					"id": "ww-sec-2",
@@ -607,7 +607,7 @@
 					"barRange": "Bars 66–84",
 					"startStepIndex": 65,
 					"endStepIndex": 83,
-					"progressionTag": "Am – C/E – Asus4 – Em – A5 – E5 – A5",
+					"progressionTag": "Am – Asus4 – Em – A5 – E5 – A5",
 					"insight": "Returns to the signature A Minor fingerstyle riff and winds down with crisp A5 → E5 alternating-bass turnarounds."
 				}
 			]
@@ -654,7 +654,7 @@
 					"startStepIndex": 0,
 					"endStepIndex": 28,
 					"progressionTag": "Gmaj7 – E – A7 – Em – D7 – G – C – C♯dim – B♭dim – Am",
-					"insight": "Launches the signature E (V/ii) → A7 (V7/V) → D7 (V7) → G ragtime cycle, adds B7/A color, and closes with a C♯dim/B♭dim turnaround."
+					"insight": "Launches the signature E (V/ii) → A7 (V7/V) → D9 (V7) → G ragtime cycle, alternates crisp D7 licks, and closes with a C♯dim/B♭dim turnaround."
 				},
 				{
 					"id": "crag-sec-2",
@@ -680,8 +680,8 @@
 					"barRange": "Bars 70–113",
 					"startStepIndex": 69,
 					"endStepIndex": 112,
-					"progressionTag": "E – A7 – D7 – G – Am – G5 – Bm7 – F♯7 – C/G",
-					"insight": "Sweeps through the complete A–B–C ragtime medley one last time, ending with jazzy Bm7 → F♯7 (V7/iii) → C/G sparkle."
+					"progressionTag": "E – A7 – D9 – D7 – G – Am – G5 – Bm7 – C/G",
+					"insight": "Sweeps through the complete A–B–C ragtime medley one last time, ending with jazzy Bm7 → C/G sparkle."
 				}
 			]
 		},
@@ -753,8 +753,8 @@
 					"barRange": "Bars 130–165",
 					"startStepIndex": 129,
 					"endStepIndex": 164,
-					"progressionTag": "Am – D7 – E7 – A – Asus2 – B7/A – E5 – G – Fmaj7",
-					"insight": "Drives the theme to a joyful parallel A Major / Asus2 climax (Bars 146–161) before descending Am7/G → G → Fmaj7 for the iconic acoustic ending."
+					"progressionTag": "Am – Dm/A – D7 – E7 – Aadd9 – Dm6/A – E5 – G – Fmaj7",
+					"insight": "Drives the theme to a joyful parallel A Major / Aadd9 climax (Bars 146–147) and Dm6/A turn (Bars 148–149) before descending Am7/G → G → Fmaj7 for the iconic acoustic ending."
 				}
 			]
 		},
@@ -783,9 +783,9 @@
 			"146": {
 				"roleLabel": "Parallel A Major Climax",
 				"cardSummary": "Flips A Minor anthem bright into A Major",
-				"whatItDoes": "Transforms the home key from A Minor into open, triumphant A Major (I), followed by shimmering Asus2/E pedals.",
+				"whatItDoes": "Transforms the home key from A Minor into open, triumphant Aadd9 (I), ringing brightly across Bars 146–147 before turning to Dm6/A.",
 				"biggerPicture": "Lifts Section 4's high-energy coda into sunlit major territory before the closing Am7/G → G → Fmaj7 descent.",
-				"whyItWorks": "Open A, B, and E strings vibrate sympathetically across A and Asus2, letting C♯ ring as a joyful surprise."
+				"whyItWorks": "Open A, B, and E strings vibrate sympathetically across Aadd9, letting C♯ and B ring together as a joyful surprise."
 			}
 		}
 	},
@@ -982,13 +982,13 @@
 		}
 	},
 	"massenet_thais_meditation_violin": {
-		"theorySummary": "71-bar Romantic solo violin showpiece in D Major: floats an ecstatic opening melody (D → G → Em → A7), borrows melancholic flat-VII (C) and V/ii (B) colors, climbs through remote flat keys (C7 → F → A♯m) to an A♯dim climax, and dissolves into shimmering harmonic echoes (C♯7, D♯7 → D).",
+		"theorySummary": "71-bar Romantic solo violin showpiece in D Major: floats an ecstatic opening melody (D → G → Em → A7), borrows melancholic flat-VII (C) and V/ii (B) colors, climbs through remote flat keys (C7 → F → B♭m) to an A♯dim climax, and dissolves into shimmering harmonic echoes (C♯7, D♯7 → D).",
 		"studyGuide": {
 			"vibeAndSound": "Rapturous, glowing Romantic violin lyricism—slow, singing arches build from tender prayer to passionate height and back to hushed serenity.",
-			"harmonyHook": "Shows how Romantic composers stretch a simple D Major melody: borrowing Mixolydian ♭VII (C) and V/ii (B → Em), modulating briefly up to F Major and A♯m/B♭m, and closing with delicate chromatic neighbors (C♯7, D♯7).",
+			"harmonyHook": "Shows how Romantic composers stretch a simple D Major melody: borrowing Mixolydian ♭VII (C) and V/ii (B → Em), modulating briefly up to F Major and B♭m, and closing with delicate chromatic neighbors (C♯7, D♯7).",
 			"practiceTips": [
 				"In Bars 6–10, hear the classic D Major song progression (G → Em → A7 → D) turn bittersweet in Bar 14–16 via C (♭VII) → B (V/ii) → Em.",
-				"Trace the dramatic middle storm in Bars 27–38: C → C7 → F/C → Am → A♯m → A7 → A♯dim leaps boldly to the flat side before A7 pulls home to D.",
+				"Trace the dramatic middle storm in Bars 27–38: C → C7 → F/C → Am → B♭m → A7 → A♯dim leaps boldly to the flat side before A7 pulls home to D.",
 				"In the coda (Bars 58–71), savor the magical side-steps around tonic D: C♯7 (Bar 59) and D♯7 → Gdim/B♭ (Bar 61) kiss D from a half-step below and above."
 			],
 			"sections": [
@@ -1007,8 +1007,8 @@
 					"barRange": "Bars 22–40",
 					"startStepIndex": 21,
 					"endStepIndex": 39,
-					"progressionTag": "C – F♯7 – Em – A7 – C7 – F/C – A♯m – A7 – A♯dim – G",
-					"insight": "Surges upward through F♯7 (V7/vi), modulates boldly via C7 → F Major into remote A♯m/B♭m, and peaks on A7 → A♯dim → G → C♯dim before D returns."
+					"progressionTag": "C – F♯7 – Em – A7 – C7 – F/C – B♭m – A7 – A♯dim – G",
+					"insight": "Surges upward through F♯7 (V7/vi), modulates boldly via C7 → F Major into remote B♭m, and peaks on A7 → A♯dim → G → C♯dim before D returns."
 				},
 				{
 					"id": "med-sec-3",

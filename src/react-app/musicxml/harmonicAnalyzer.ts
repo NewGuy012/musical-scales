@@ -999,11 +999,12 @@ export function resolveExplicitChordSymbol(
 				)
 			: variation.notes;
 
+	// Spell chord-tone slash basses to match the chord itself (e.g. B♭m/D♭ in D Major)
+	// before falling back to the key signature for non-chord-tone pedals.
 	const bassNote = rawBass
-		? respellByPitchClass(
-				respellByPitchClass(rawBass, chordNotes),
-				keyAnalysis.scaleNotes,
-			)
+		? (chordNotes.find(
+				(n) => noteToPitchClass(n) === noteToPitchClass(rawBass),
+			) ?? respellByPitchClass(rawBass, keyAnalysis.scaleNotes))
 		: null;
 	const displaySymbol = `${rootName}${suffix}${bassNote ? `/${bassNote}` : ""}`;
 

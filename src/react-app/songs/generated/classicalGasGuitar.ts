@@ -63,9 +63,9 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 130–165",
 				startStepIndex: 129,
 				endStepIndex: 164,
-				progressionTag: "Am – D7 – E7 – A – Asus2 – B7/A – E5 – G – Fmaj7",
+				progressionTag: "Am – Dm/A – D7 – E7 – Aadd9 – Dm6/A – E5 – G – Fmaj7",
 				insight:
-					"Drives the theme to a joyful parallel A Major / Asus2 climax (Bars 146–161) before descending Am7/G → G → Fmaj7 for the iconic acoustic ending.",
+					"Drives the theme to a joyful parallel A Major / Aadd9 climax (Bars 146–147) and Dm6/A turn (Bars 148–149) before descending Am7/G → G → Fmaj7 for the iconic acoustic ending.",
 			},
 		],
 	},
@@ -104,11 +104,11 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			roleLabel: "Parallel A Major Climax",
 			cardSummary: "Flips A Minor anthem bright into A Major",
 			whatItDoes:
-				"Transforms the home key from A Minor into open, triumphant A Major (I), followed by shimmering Asus2/E pedals.",
+				"Transforms the home key from A Minor into open, triumphant Aadd9 (I), ringing brightly across Bars 146–147 before turning to Dm6/A.",
 			biggerPicture:
 				"Lifts Section 4's high-energy coda into sunlit major territory before the closing Am7/G → G → Fmaj7 descent.",
 			whyItWorks:
-				"Open A, B, and E strings vibrate sympathetically across A and Asus2, letting C♯ ring as a joyful surprise.",
+				"Open A, B, and E strings vibrate sympathetically across Aadd9, letting C♯ and B ring together as a joyful surprise.",
 		},
 	},
 	chords: {
@@ -242,13 +242,13 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 0,
 			guitarKind: "major",
 		},
-		"B7/A": {
-			roman: "II7",
-			quality: "major",
-			notes: ["B", "D♯", "F♯", "A"],
-			degree: 2,
-			slot: 5,
-			guitarKind: "7",
+		"Am(add9)": {
+			roman: "i",
+			quality: "minor",
+			notes: ["A", "C", "E", "B"],
+			degree: 1,
+			slot: 0,
+			guitarKind: "madd9",
 		},
 		"Em/B": {
 			roman: "v",
@@ -273,13 +273,13 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 11,
 			guitarKind: "maj7",
 		},
-		"Bm7/A": {
-			roman: "ii7",
+		Asus4: {
+			roman: "isus4",
 			quality: "minor",
-			notes: ["B", "D", "F♯", "A"],
-			degree: 2,
-			slot: 2,
-			guitarKind: "m7",
+			notes: ["A", "D", "E"],
+			degree: 1,
+			slot: 0,
+			guitarKind: "sus4",
 		},
 		"C/G": {
 			roman: "♭III",
@@ -399,14 +399,6 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			degree: 4,
 			slot: 11,
 			guitarKind: "m7",
-		},
-		Asus4: {
-			roman: "isus4",
-			quality: "minor",
-			notes: ["A", "D", "E"],
-			degree: 1,
-			slot: 0,
-			guitarKind: "sus4",
 		},
 		"E/B": {
 			roman: "V",
@@ -532,6 +524,13 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 11,
 			guitarKind: "maj7",
 		},
+		"Dm/A": {
+			roman: "iv",
+			quality: "minor",
+			notes: ["D", "F", "A"],
+			degree: 4,
+			slot: 11,
+		},
 		"E/G♯": {
 			roman: "V",
 			quality: "major",
@@ -546,20 +545,21 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			degree: 5,
 			slot: 4,
 		},
-		A: {
-			roman: "I",
-			quality: "major",
-			notes: ["A", "C♯", "E"],
-			degree: 1,
-			slot: 3,
-		},
-		"Asus2/E": {
-			roman: "isus2",
+		"Dm6/A": {
+			roman: "iv6",
 			quality: "minor",
-			notes: ["A", "B", "E"],
-			degree: 1,
-			slot: 0,
-			guitarKind: "sus2",
+			notes: ["D", "F", "A", "B"],
+			degree: 4,
+			slot: 11,
+			guitarKind: "m6",
+		},
+		"B7/A": {
+			roman: "II7",
+			quality: "major",
+			notes: ["B", "D♯", "F♯", "A"],
+			degree: 2,
+			slot: 5,
+			guitarKind: "7",
 		},
 		"Bdim/F": {
 			roman: "ii°",
@@ -588,6 +588,14 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			notes: ["B", "D♯", "F♯"],
 			degree: 2,
 			slot: 5,
+		},
+		"Asus2/E": {
+			roman: "isus2",
+			quality: "minor",
+			notes: ["A", "B", "E"],
+			degree: 1,
+			slot: 0,
+			guitarKind: "sus2",
 		},
 		"G7/F": {
 			roman: "♭VII7",
@@ -1092,7 +1100,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "B7/A"]],
+			harmony: [[0, "Am(add9)"]],
 			notes: [
 				[0, 960, 59, 78, null, [4, 0]],
 				[480, 480, 45, 78, null, [1, 0]],
@@ -1393,7 +1401,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Bm7/A"]],
+			harmony: [[0, "Asus4"]],
 			notes: [
 				[0, 480, 64, 78, null, [5, 0]],
 				[480, 480, 62, 78, null, [4, 3]],
@@ -2167,7 +2175,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Bm7"]],
+			harmony: [[0, "Asus4"]],
 			notes: [
 				[480, 480, 64, 78, null, [5, 0]],
 				[960, 480, 62, 78, null, [4, 3]],
@@ -3431,7 +3439,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Bm7/A"]],
+			harmony: [[0, "Dm/A"]],
 			notes: [
 				[0, 480, 64, 78, null, [5, 0]],
 				[480, 480, 62, 78, null, [4, 3]],
@@ -3555,7 +3563,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "A"]],
+			harmony: [[0, "Aadd9"]],
 			notes: [
 				[0, 6240, 45, 78, null, [1, 0]],
 				[480, 480, 52, 78, null, [2, 2]],
@@ -3569,7 +3577,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Asus2/E"]],
+			harmony: [[0, "Aadd9"]],
 			notes: [
 				[0, 480, 61, 78, null, [4, 2]],
 				[480, 480, 59, 78, null, [3, 4]],
@@ -3582,7 +3590,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Asus2"]],
+			harmony: [[0, "Dm6/A"]],
 			notes: [
 				[0, 6240, 45, 78, null, [1, 0]],
 				[480, 480, 53, 78, null, [2, 3]],
@@ -3595,7 +3603,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Asus2/E"]],
+			harmony: [[0, "Dm6/A"]],
 			notes: [
 				[0, 480, 62, 78, null, [4, 3]],
 				[480, 480, 59, 78, null, [3, 4]],

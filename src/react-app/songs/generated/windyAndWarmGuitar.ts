@@ -33,9 +33,9 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 1–20",
 				startStepIndex: 0,
 				endStepIndex: 19,
-				progressionTag: "A5 – E5 – Am – C/E – Asus4 – Em",
+				progressionTag: "A5 – E5 – Am – Asus4 – Em",
 				insight:
-					"Establishes the bouncy Travis-picking thumb groove, toggling open A5 power chords, Asus4 suspensions, and Am/C/Em chord flashes.",
+					"Establishes the bouncy Travis-picking thumb groove, toggling open A5 power chords, steady Am riffs, Asus4 suspensions, and Em chord flashes.",
 			},
 			{
 				id: "ww-sec-2",
@@ -63,7 +63,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 66–84",
 				startStepIndex: 65,
 				endStepIndex: 83,
-				progressionTag: "Am – C/E – Asus4 – Em – A5 – E5 – A5",
+				progressionTag: "Am – Asus4 – Em – A5 – E5 – A5",
 				insight:
 					"Returns to the signature A Minor fingerstyle riff and winds down with crisp A5 → E5 alternating-bass turnarounds.",
 			},
@@ -131,13 +131,6 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			degree: 1,
 			slot: 0,
 		},
-		"C/E": {
-			roman: "♭III",
-			quality: "major",
-			notes: ["C", "E", "G"],
-			degree: 3,
-			slot: 0,
-		},
 		Asus4: {
 			roman: "isus4",
 			quality: "minor",
@@ -152,6 +145,14 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			notes: ["A", "C", "E"],
 			degree: 1,
 			slot: 0,
+		},
+		Am7: {
+			roman: "i7",
+			quality: "minor",
+			notes: ["A", "C", "E", "G"],
+			degree: 1,
+			slot: 0,
+			guitarKind: "m7",
 		},
 		"A5/E": {
 			roman: "i5",
@@ -305,14 +306,6 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "7",
 		},
-		"G♯maj7/G": {
-			roman: "VIImaj7",
-			quality: "major",
-			notes: ["G♯", "B♯", "D♯", "F𝄪"],
-			degree: 7,
-			slot: 8,
-			guitarKind: "maj7",
-		},
 		Bm7: {
 			roman: "ii7",
 			quality: "minor",
@@ -351,6 +344,13 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			degree: 4,
 			slot: 2,
 			guitarKind: "7",
+		},
+		"C/E": {
+			roman: "♭III",
+			quality: "major",
+			notes: ["C", "E", "G"],
+			degree: 3,
+			slot: 0,
 		},
 		E: {
 			roman: "V",
@@ -393,10 +393,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "C/E"],
-			],
+			harmony: [[0, "Am"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, "hammer", [3, 2]],
@@ -426,10 +423,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "C/E"],
-			],
+			harmony: [[0, "Am"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, "hammer", [3, 2]],
@@ -458,10 +452,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "Em"],
-			],
+			harmony: [[0, "Am7"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, "hammer", [3, 2]],
@@ -619,10 +610,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "E7"],
-				[1920, "C/E"],
-			],
+			harmony: [[0, "E7"]],
 			notes: [
 				[0, 3840, 40, 78, null, [0, 0]],
 				[960, 480, 52, 78, null, [2, 2]],
@@ -637,10 +625,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "C/E"],
-			],
+			harmony: [[0, "Am"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, null, [3, 2]],
@@ -669,10 +654,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "C/E"],
-			],
+			harmony: [[0, "Am"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, null, [3, 2]],
@@ -686,10 +668,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "Em"],
-			],
+			harmony: [[0, "Am7"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, "hammer", [3, 2]],
@@ -731,7 +710,10 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "F♯m7"]],
+			harmony: [
+				[0, "G7"],
+				[2880, "F♯m7"],
+			],
 			notes: [
 				[0, 960, 43, 78, null, [0, 3]],
 				[0, 480, 69, 78, null, [5, 5]],
@@ -847,10 +829,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "Em/G"],
-			],
+			harmony: [[0, "Am7"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, "hammer", [3, 2]],
@@ -933,10 +912,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "A7"],
-				[1920, "C/E"],
-			],
+			harmony: [[0, "A7"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[480, 480, 72, 78, null, [5, 8]],
@@ -972,10 +948,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "A7"],
-				[1920, "Em"],
-			],
+			harmony: [[0, "A7"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 480, 67, 78, null, [4, 8]],
@@ -1013,10 +986,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "E7"],
-				[1920, "G♯maj7/G"],
-			],
+			harmony: [[0, "E7"]],
 			notes: [
 				[0, 960, 40, 78, null, [0, 0]],
 				[480, 1440, 50, 78, null, [2, 0]],
@@ -1129,10 +1099,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "C/E"],
-				[1920, "G♯maj7/G"],
-			],
+			harmony: [[0, "C/E"]],
 			notes: [
 				[0, 480, 64, 78, "slide", [4, 5], 63],
 				[480, 480, 62, 78, null, [3, 7]],
@@ -1144,10 +1111,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "C/E"],
-			],
+			harmony: [[0, "Am"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, null, [3, 2]],
@@ -1161,10 +1125,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "Em"],
-			],
+			harmony: [[0, "Am7"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 960, 57, 78, null, [3, 2]],
@@ -1280,10 +1241,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [
-				[0, "Am"],
-				[1920, "C/E"],
-			],
+			harmony: [[0, "Am"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[960, 960, 52, 78, null, [2, 2]],
