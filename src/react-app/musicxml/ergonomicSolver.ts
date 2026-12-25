@@ -140,16 +140,15 @@ function expandHandPositions(
 					}
 				: { ...s },
 		);
+		// Prefer anchoring Cello thumb directly on the lowest stopped thumb-position note.
+		const thumbAnchorPenalty =
+			bowedInstrument === "cello" && minNZ >= 12 ? (minNZ - pos) * 0.25 : 0;
 		return {
 			stops: finalized,
 			handPos: pos,
-			intraCost: scoreGripIntraCost(
-				finalized,
-				pos,
-				numStrings,
-				span,
-				widePenalty,
-			),
+			intraCost:
+				scoreGripIntraCost(finalized, pos, numStrings, span, widePenalty) +
+				thumbAnchorPenalty,
 		};
 	});
 }

@@ -385,9 +385,7 @@ function validateImportOptionsObject(
 						entry[1].trim().length > 0,
 				);
 			if (typeof val !== "string" && !validList) {
-				throw new Error(
-					`Invalid barHarmonies[${barKey}] in "${sourceLabel}".`,
-				);
+				throw new Error(`Invalid barHarmonies[${barKey}] in "${sourceLabel}".`);
 			}
 		}
 	}

@@ -473,7 +473,8 @@ const MINOR_PROGRESSIONS: ChordProgression[] = [
 		name: "i – iv – ♭VII – ♭III",
 		label: "Circle Minor Walk",
 		category: "Jazz & Circle",
-		description: "Steps counter-clockwise around the circle of fifths into the relative major.",
+		description:
+			"Steps counter-clockwise around the circle of fifths into the relative major.",
 		degrees: [1, 4, 7, 3],
 	},
 	{

@@ -132,7 +132,8 @@ describe("bowed fingerboard voicings (cello & violin)", () => {
 							expect(Math.max(...nonZeroSemitones) - minNZ).toBeLessThanOrEqual(
 								maxSpan,
 							);
-							if (minNZ === 4) expect(voicing.positionLabel).toContain("2nd Pos");
+							if (minNZ === 4)
+								expect(voicing.positionLabel).toContain("2nd Pos");
 							if (instrument === "cello" && minNZ >= 12) {
 								expect(voicing.positionLabel).toContain("Thumb Pos");
 							}

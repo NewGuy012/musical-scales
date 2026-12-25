@@ -270,9 +270,35 @@ function stripSlashRomanTarget(roman: string): string {
 	return roman.replace(/maj7|sus4|sus2|dim7|°7|ø7|°|5|7|\+/g, "").trim();
 }
 
-function formatAppliedRoman(dom: ChordAtom, target: ChordAtom): string | null {
+const MAJOR_APPLIED_TARGETS: Readonly<Record<number, string>> = {
+	2: "ii",
+	4: "iii",
+	5: "IV",
+	7: "V",
+	9: "vi",
+	11: "vii°",
+};
+const MINOR_APPLIED_TARGETS: Readonly<Record<number, string>> = {
+	2: "ii°",
+	3: "♭III",
+	5: "iv",
+	7: "V",
+	8: "♭VI",
+	10: "♭VII",
+};
+
+function formatAppliedRoman(
+	dom: ChordAtom,
+	target: ChordAtom,
+	keyMode: "major" | "minor",
+): string | null {
 	if (dom.roman.includes("/") || !isAppliedDominantTo(dom, target)) return null;
-	const targetStem = stripSlashRomanTarget(target.roman);
+	// Use diatonic target case (e.g. V/ii even when ii is itself tonicized as A7).
+	const diatonic =
+		keyMode === "major"
+			? MAJOR_APPLIED_TARGETS[target.keyOffset]
+			: MINOR_APPLIED_TARGETS[target.keyOffset];
+	const targetStem = diatonic ?? stripSlashRomanTarget(target.roman);
 	return targetStem ? `${dom.isDom7 ? "V7" : "V"}/${targetStem}` : null;
 }
 
@@ -282,10 +308,11 @@ function deriveContextualRoman(
 	hasSubBars: boolean,
 	secondSub: ChordAtom | null,
 	nextFirst: ChordAtom | null,
+	keyMode: "major" | "minor",
 ): string {
 	// Clarify ambiguous I7/III7/VI7 numerals as applied V(7)/target when resolving down a 5th.
 	if (!hasSubBars && nextFirst) {
-		const applied = formatAppliedRoman(currFirst, nextFirst);
+		const applied = formatAppliedRoman(currFirst, nextFirst, keyMode);
 		if (applied) return applied;
 		if (isTritoneSubTo(currFirst, nextFirst)) {
 			const targetStem = stripSlashRomanTarget(nextFirst.roman);
@@ -298,7 +325,7 @@ function deriveContextualRoman(
 		secondSub &&
 		(currFirst.isDom7 || currLast.rootPc !== currFirst.rootPc)
 	) {
-		const applied = formatAppliedRoman(currFirst, secondSub);
+		const applied = formatAppliedRoman(currFirst, secondSub, keyMode);
 		if (applied) return applied;
 	}
 
@@ -845,30 +872,41 @@ export function analyzeSongBarTheory(
 		a: ChordAtom,
 		b: ChordAtom,
 		c: ChordAtom | null,
-	) =>
-		isAppliedDominantTo(a, b) &&
-		Boolean(c && isAppliedDominantTo(b, c));
+	) => isAppliedDominantTo(a, b) && Boolean(c && isAppliedDominantTo(b, c));
 
-	const contextualRomans = spans.map((span, idx) =>
-		deriveContextualRoman(
+	const contextualRomans = spans.map((span, idx) => {
+		const afterRunIdx = sameChordRuns[idx].endIdx + 1;
+		const nextDistinct =
+			afterRunIdx < spans.length ? spans[afterRunIdx].first : null;
+		return deriveContextualRoman(
 			span.first,
 			span.last,
 			span.atoms.length > 1,
 			span.atoms[1] ?? null,
-			idx + 1 < spans.length ? spans[idx + 1].first : null,
-		),
-	);
+			idx + 1 < spans.length
+				? spans[idx + 1].first.baseSymbol === span.first.baseSymbol
+					? nextDistinct
+					: spans[idx + 1].first
+				: null,
+			keyMode,
+		);
+	});
 	// Preserve applied V/x labels when a dominant resolves onto another dominant in a chain (e.g. E -> A7 -> D7 -> G)
 	for (let idx = 0; idx < spans.length - 1; idx++) {
 		const curr = spans[idx].first;
-		const next = spans[idx + 1].first;
-		const next2 = idx + 2 < spans.length ? spans[idx + 2].first : null;
+		const nextIdx =
+			spans[idx + 1].first.baseSymbol === curr.baseSymbol
+				? sameChordRuns[idx].endIdx + 1
+				: idx + 1;
+		const next = nextIdx < spans.length ? spans[nextIdx].first : null;
+		const next2 = nextIdx + 1 < spans.length ? spans[nextIdx + 1].first : null;
 		if (
+			next &&
 			spans[idx].atoms.length === 1 &&
 			!contextualRomans[idx].includes("/") &&
 			isDiatonicChromaticDomChain(curr, next, next2)
 		) {
-			const targetRoman = formatAppliedRoman(curr, next);
+			const targetRoman = formatAppliedRoman(curr, next, keyMode);
 			if (targetRoman) contextualRomans[idx] = targetRoman;
 		}
 	}

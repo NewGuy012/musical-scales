@@ -259,7 +259,10 @@ describe("songPlayback helpers and synchronized UI", () => {
 			songs: [chopinSong],
 			playingSongId: chopinSong.id,
 			cuedSongId: chopinSong.id,
-			songPositionMs: (getSongBarStartTimes(chopinSong)[0] ?? 0) + 1100,
+			songPositionMs:
+				(getSongBarStartTimes(chopinSong)[0] ?? 0) +
+				Math.round((2 * 60_000) / chopinSong.bpm) +
+				100,
 			activeChordStepIndex: 0,
 			activeNoteLabel: "G4",
 			initialCoachCollapsed: false,

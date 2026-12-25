@@ -680,9 +680,7 @@ export function resolveExplicitChordSymbol(
 			)
 		: isFlat5Dom
 			? variation.notes.map((n, idx) =>
-					idx === 2
-						? FLAT_CHROMATIC[mod12(noteToPitchClass(n) - 1)]
-						: n,
+					idx === 2 ? FLAT_CHROMATIC[mod12(noteToPitchClass(n) - 1)] : n,
 				)
 			: variation.notes;
 

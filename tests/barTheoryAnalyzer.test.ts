@@ -96,10 +96,18 @@ describe("Bar-by-bar music theory analyzer & catalog invariants", () => {
 		expect(bar20.roman).toBe("V7/IV");
 		expect(bar20.theory?.whatItDoes).toContain("B♭");
 		expect(bar20.theory?.whyItWorks).toContain("E–B♭ tritone");
+
+		// Verified durable overrides for Bach BWV 846 Bars 12, 14, 28, 32, 34
+		expect(bwv846.steps[11].chordSymbol).toBe("C♯dim7/G");
+		expect(bwv846.steps[13].chordSymbol).toBe("Bdim7/F");
+		expect(bwv846.steps[27].chordSymbol).toBe("F♯dim7/G");
+		expect(bwv846.steps[31].chordSymbol).toBe("C7");
+		expect(bwv846.steps[33].chordSymbol).toBe("G7/C");
 	});
 
 	test("Chopin Op. 28 No. 20, Bach Cello Suite 1, Lágrima, Cannonball Rag, and How Deep Is Your Love surface authentic harmony insights", async () => {
 		const chopin = await loadSongById("prelude-in-c-minor-op-28-no-20-piano");
+		expect(chopin.bpm).toBe(44);
 		expect(chopin.steps[0].subBarChords?.map((c) => c.chordSymbol)).toEqual([
 			"Cm",
 			"Fm7",
@@ -110,9 +118,23 @@ describe("Bar-by-bar music theory analyzer & catalog invariants", () => {
 		expect(chopin.steps[2].theory?.biggerPicture).toContain(
 			"G7 (V7) → C7 (I7) → Fm (iv) → Cm (i)",
 		);
-		expect(chopin.steps[1].roman).toBe("VI");
+		expect(chopin.steps[1].roman).toBe("♭VI");
 		expect(chopin.steps[1].theory?.roleLabel).toContain("Sequential Echo");
-		expect(chopin.steps[5].theory?.biggerPicture).toContain("chromatic bass");
+		expect(chopin.steps[4].subBarChords?.map((c) => c.chordSymbol)).toEqual([
+			"Cm",
+			"A♭/C",
+			"Bdim7",
+			"Gm/B♭",
+		]);
+		expect(chopin.steps[5].subBarChords?.map((c) => c.chordSymbol)).toEqual([
+			"Am7",
+			"A♭7♭5",
+			"G",
+			"G7/F",
+		]);
+		expect(chopin.steps[5].theory?.whatItDoes).toContain(
+			"French augmented-6th",
+		);
 
 		const bachCello = await loadSongById(
 			"cello-suite-no-1-prelude-bwv-1007-cello",
@@ -124,21 +146,26 @@ describe("Bar-by-bar music theory analyzer & catalog invariants", () => {
 
 		const lagrima = await loadSongById("lagrima-guitar");
 		expect(lagrima.steps[4].theory?.roleLabel).toContain("Deceptive");
+		expect(lagrima.steps[7].chordSymbol).toBe("E");
+		expect(lagrima.steps[15].chordSymbol).toBe("E");
 		expect(lagrima.steps[16].theory?.roleLabel).toContain("Parallel Minor");
 
 		const cannonball = await loadSongById("cannonball-rag-guitar");
 		expect(cannonball.steps[1].roman).toBe("V/ii");
-		expect(cannonball.steps[3].roman).toBe("V7/V");
+		expect(cannonball.steps[2].roman).toBe("V/ii");
+		expect(cannonball.steps[3].roman).toBe("II7");
+		expect(cannonball.steps[16].roman).toBe("V7/V");
 		expect(cannonball.steps[5].roman).toBe("V7");
 
 		const howDeep = await loadSongById("how-deep-is-your-love-guitar");
 		expect(howDeep.keyLabel).toBe("B Major");
 		expect(howDeep.steps[1].theory?.whatItDoes).toContain("A♯");
 		expect(howDeep.steps[11].theory?.whatItDoes).toContain("F♯");
+		expect(howDeep.steps[13].chordSymbol).toBe("G♯m7");
 		expect(howDeep.steps[19].roman).toBe("♭VII");
-		expect(howDeep.steps[28].roman).toBe("V7/ii");
+		expect(howDeep.steps[28].chordSymbol).toBe("G♯7");
+		expect(howDeep.steps[28].roman).toBe("VI7");
 		expect(howDeep.steps[31].theory?.roleLabel).toContain("Minor Plagal");
-		// Enharmonic A♭m7 in B Major must not falsely flag G♯/B/D♯/F♯ as chromatic
 		expect(howDeep.steps[13].theory?.whatItDoes).not.toContain(
 			"Introduces chromatic",
 		);
@@ -182,5 +209,17 @@ describe("Bar-by-bar music theory analyzer & catalog invariants", () => {
 		expect(hydrated.steps[1].theory?.whyItWorks).toContain("tritone");
 		expect(hydrated.steps[2].theory?.biggerPicture).toContain("F (IV)");
 		expect(hydrated.steps[3].theory?.roleLabel).toContain("Half Cadence");
+		// Non-resolving C♯7 -> D must not be falsely tagged V7/iii
+		const nonResolving = await compileMusicXml(
+			new TextEncoder().encode(
+				sampleXml
+					.replace(
+						"<root-step>C</root-step></root><kind>dominant</kind>",
+						"<root-step>C</root-step><root-alter>1</root-alter></root><kind>dominant</kind>",
+					)
+					.replace("<root-step>F</root-step>", "<root-step>D</root-step>"),
+			),
+		);
+		expect(hydrateSong(nonResolving.songDoc).steps[1].roman).not.toContain("/");
 	});
 });

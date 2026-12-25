@@ -53,7 +53,7 @@ describe("Musical Scales UI rendering", () => {
 			'id="section-chords-heading" class="section-title">Chords</h2>',
 			"Diatonic Chords in C",
 			"Chords &amp; Progressions",
-			"Passing &amp; Substitutions",
+			"Advanced Harmony",
 			"Music Teacher",
 			"Learn with Real Songs",
 			"Import MusicXML",
@@ -448,7 +448,7 @@ describe("Musical Scales UI rendering", () => {
 				voicings: dVoicings,
 				activeVoicing: dVoicings[0] ?? null,
 			}),
-			["Open D-Str", "G3", "D4", "A4", "E5", "Bow Roll"],
+			["Open D-Str", "G3", "D4", "A4", "E5", "Bow Roll", "Violin 1–4 frame"],
 		);
 	});
 
@@ -490,6 +490,12 @@ describe("Musical Scales UI rendering", () => {
 			["diminished", ["Diminished Chords", "dim-symmetry-split", "C♯dim7"]],
 			["secondary", ["Secondary Dominants", "sec-dom-grid", "V7/V"]],
 			["tritone", ["Tritone Subs", "tritone-secondary-grid", "D♭7"]],
+			["modal", ["Modal Interchange", "Backdoor Cadence", "Fm7", "B♭7"]],
+			[
+				"modes",
+				["Modes &amp; Brightness", "C Lydian", "C Dorian", "C Phrygian"],
+			],
+			["mediants", ["Chromatic Mediants", "Lower Flat Mediant", "A♭"]],
 		] as const;
 
 		for (const [topic, expected] of topicCases) {

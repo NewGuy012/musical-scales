@@ -44,28 +44,28 @@
 ## Features
 
 - **Circle of Fifths** — Click the outer **Major** or inner **Relative Minor** ring to switch keys and hear the tonic chord. Toggle **C Pinned** or **Key at 12:00** to keep `C` fixed or rotate the active key to the top.
-- **Instruments** — Switch live between **Piano**, **Guitar**, **Violin**, and **Cello**, click notes directly on the keyboard or neck, audition 13 chord variations (triads, 7ths, `dim`, `aug`, `add9`, `sus`), or enable a continuous **Tonic Drone** (`D`).
+- **Instruments** — Switch live between **Piano**, **Guitar**, **Violin**, and **Cello**, click notes directly on the keyboard or neck, audition 15 chord variations (triads, 7ths, `m(maj7)`, `m6`, `dim`, `aug`, `add9`, `sus`), or enable a continuous **Tonic Drone** (`D`).
 - **Neighbors** — Compare adjacent **4th** and **5th** keys side by side (`6/7` shared notes, one half-step difference) and audition `I–IV–I` / `I–V–I` cadences.
-- **Chords** _(collapsible)_ — Key signature staff, enharmonic toggles (`B/C♭`, `F♯/G♭`, `D♭/C♯`), 7-note scales, diatonic triads & 7ths (block or arpeggio), progressions, passing chords, `dim7` families, secondary dominants, and tritone substitutions.
+- **Chords** _(collapsible)_ — Key signature staff, enharmonic toggles (`B/C♭`, `F♯/G♭`, `D♭/C♯`), 7-note scales, diatonic triads & 7ths (block or arpeggio), progressions, and **Advanced Harmony** (chromatic passing, `dim7` families, secondary dominants, tritone subs, modal interchange, modes, and chromatic mediants).
 - **Music Teacher** _(collapsible)_ — Study scores in **Learn with Real Songs** with bar-by-bar harmony, study guides, `0.5x–2x` speed, `Shift+Click` A–B bar loops, and live syncing to the active instrument and wheel.
 
 ---
 
 ## Instruments
 
-| Instrument | Interactive View                                                                                 | Song Playback (`Learn with Real Songs`)                                            |
-| :--------- | :----------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
-| **Piano**  | 2-octave keyboard (`C4–B5`, expands up to `C1–B6`) with scale-tone dots & RH/LH colors           | Grand-staff merging, **Both / RH / LH** hand isolation, sustain pedal & dynamics   |
-| **Guitar** | 6-string fretboard (15 frets, 22 for songs; custom tunings & capo) with CAGED & scale guides     | TAB fret positions, custom tunings & capo, or automatic ergonomic fingering        |
-| **Violin** | 4-string fretless neck (`G3–D4–A4–E5`, 14–24 semitones) with hand frames, fingers & `Bow Roll`   | Automatic position & finger solving, harmonics, portamento, pizzicato & slurs      |
-| **Cello**  | 4-string fretless neck (`C2–G2–D3–A3`, 14–24 semitones) with thumb position, frames & `Bow Roll` | Automatic thumb-position & closed-frame fingering, double stops, pizzicato & slurs |
+| Instrument | Interactive View                                                                                                         | Song Playback (`Learn with Real Songs`)                                            |
+| :--------- | :----------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| **Piano**  | 2-octave keyboard (`C4–B5`, expands up to `C1–B6`) with scale-tone dots & RH/LH colors                                   | Grand-staff merging, **Both / RH / LH** hand isolation, sustain pedal & dynamics   |
+| **Guitar** | 6-string fretboard (15 frets, 22 for songs; custom tunings & capo) with CAGED & scale guides                             | TAB fret positions, custom tunings & capo, or automatic ergonomic fingering        |
+| **Violin** | 4-string fretless neck (`G3–D4–A4–E5`, 14–24 semitones) with 5-semitone hand frames, fingers & `Bow Roll`                | Automatic position & finger solving, harmonics, portamento, pizzicato & slurs      |
+| **Cello**  | 4-string fretless neck (`C2–G2–D3–A3`, 14–24 semitones) with 3-semitone closed frames, thumb position (`T`) & `Bow Roll` | Automatic thumb-position & closed-frame fingering, double stops, pizzicato & slurs |
 
 ---
 
 ## MusicXML Songs
 
 - **Quick preview:** Drag and drop any `.musicxml`, `.xml`, or `.mxl` score into **Music Teacher → Learn with Real Songs** to play and study it immediately in the browser.
-- **Add to built-in repertoire:** Place scores in [`songs/musicxml/`](./songs/musicxml/) (customize metadata in [`songs/overrides.json`](./songs/overrides.json)) and run `bun run ingest-songs`, or use `bun dev` to sync automatically.
+- **Add to built-in repertoire:** Place scores in [`songs/musicxml/`](./songs/musicxml/) (customize metadata, `bpm`, or `barHarmonies` in [`songs/overrides.json`](./songs/overrides.json)) and run `bun run ingest-songs`, or use `bun dev` to sync automatically.
 - **Recommended score source:** [`transcribe-music`](https://github.com/NewGuy012/transcribe-music) works smoothly with **Learn with Real Songs** — set `SONGS_SOURCE_DIR` in `.env` (see [`.env.example`](./.env.example)) to mirror its converted `*.musicxml` files automatically.
 
 ---

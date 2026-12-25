@@ -31,7 +31,7 @@ describe("Advanced Harmony engine (7 topics across all 12 Circle slots)", () => 
 					expect(allText.toLowerCase()).not.toContain("guitar grip");
 
 					const checkSteps = (
-						steps: typeof color.chromaticPassing.patterns[number]["steps"],
+						steps: (typeof color.chromaticPassing.patterns)[number]["steps"],
 					) => {
 						for (const step of steps) {
 							expect(step.notes.length).toBeGreaterThanOrEqual(3);
@@ -97,7 +97,11 @@ describe("Advanced Harmony engine (7 topics across all 12 Circle slots)", () => 
 								tri.originalDominant.circleIndex,
 						),
 					).toBe(6);
-					expect(tri.originalDominant.symbol.startsWith(tri.originalDominant.notes[0])).toBe(true);
+					expect(
+						tri.originalDominant.symbol.startsWith(
+							tri.originalDominant.notes[0],
+						),
+					).toBe(true);
 
 					const origGuide = new Set([
 						noteToPitchClass(tri.originalDominant.notes[1]),
@@ -192,16 +196,12 @@ describe("Advanced Harmony engine (7 topics across all 12 Circle slots)", () => 
 		).toEqual(["C", "D♭", "E♭", "F", "G", "A♭", "B♭"]);
 
 		// Backdoor cadence & lower flat mediant
-		expect(color.modalInterchange.patterns[0].steps.map((s) => s.symbol)).toEqual([
-			"Fm7",
-			"B♭7",
-			"Cmaj7",
-		]);
-		expect(color.chromaticMediants.patterns[0].steps.map((s) => s.symbol)).toEqual([
-			"C",
-			"A♭",
-			"C",
-		]);
+		expect(
+			color.modalInterchange.patterns[0].steps.map((s) => s.symbol),
+		).toEqual(["Fm7", "B♭7", "Cmaj7"]);
+		expect(
+			color.chromaticMediants.patterns[0].steps.map((s) => s.symbol),
+		).toEqual(["C", "A♭", "C"]);
 	});
 
 	test("A Minor & A♯ Minor produce authentic line cliché, D♯m7♭5, V7/V→E7, E♯7 alignment, and diatonic V7/♭III copy", () => {
@@ -229,20 +229,20 @@ describe("Advanced Harmony engine (7 topics across all 12 Circle slots)", () => 
 		// A Minor chromatic mediants must match exact common-tone pairs
 		expect(
 			color.chromaticMediants.patterns.map((p) =>
-				p.steps.slice(0, 2).map((s) => s.symbol).join(" → "),
+				p.steps
+					.slice(0, 2)
+					.map((s) => s.symbol)
+					.join(" → "),
 			),
 		).toEqual(["Am → Fm", "Am → Cm", "Am → C♯m", "Am → F♯m"]);
 
 		// A♯ Minor (7 sharps) must keep V7 symbol & notes aligned as E♯7
 		const aSharpColor = analyzeColorHarmony(analyzeKey(7, "minor", "sharps"));
-		expect(aSharpColor.tritoneSubstitutions.primary.originalDominant.symbol).toBe(
-			"E♯7",
-		);
-		expect(aSharpColor.tritoneSubstitutions.primary.originalDominant.notes).toEqual([
-			"E♯",
-			"G𝄪",
-			"B♯",
-			"D♯",
-		]);
+		expect(
+			aSharpColor.tritoneSubstitutions.primary.originalDominant.symbol,
+		).toBe("E♯7");
+		expect(
+			aSharpColor.tritoneSubstitutions.primary.originalDominant.notes,
+		).toEqual(["E♯", "G𝄪", "B♯", "D♯"]);
 	});
 });

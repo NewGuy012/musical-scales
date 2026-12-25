@@ -145,8 +145,10 @@ export function BowedFingerboard({
 		]),
 	);
 
-	const frameSpan = activeVoicing?.frameSpanSemitones ?? (instrument === "violin" ? 5 : 3);
-	const isThumbPos = instrument === "cello" && (activeVoicing?.handBaseSemitone ?? 0) >= 12;
+	const frameSpan =
+		activeVoicing?.frameSpanSemitones ?? (instrument === "violin" ? 5 : 3);
+	const isThumbPos =
+		instrument === "cello" && (activeVoicing?.handBaseSemitone ?? 0) >= 12;
 	const frameSummary = activeVoicing
 		? activeVoicing.handBaseSemitone > 0
 			? isThumbPos

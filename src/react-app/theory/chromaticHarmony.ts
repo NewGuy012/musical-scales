@@ -270,7 +270,9 @@ function describeBassMotionForTritone(
 	sub: HarmonyChordSpec,
 	target: HarmonyChordSpec,
 ): string {
-	const dPrepSub = mod12(noteToPitchClass(sub.root) - noteToPitchClass(prep.root));
+	const dPrepSub = mod12(
+		noteToPitchClass(sub.root) - noteToPitchClass(prep.root),
+	);
 	const dSubTarget = mod12(
 		noteToPitchClass(target.root) - noteToPitchClass(sub.root),
 	);
@@ -1322,9 +1324,20 @@ export function analyzeColorHarmony(
 					: `${tonicNote} Natural Minor + ♮6, ♮7`
 				: (() => {
 						const parentRoot = cleanRoot(
-							mod12(tonicPc - [0, 2, 4, 5, 7, 9, 11][
-								["ionian", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian"].indexOf(def.id)
-							]),
+							mod12(
+								tonicPc -
+									[0, 2, 4, 5, 7, 9, 11][
+										[
+											"ionian",
+											"dorian",
+											"phrygian",
+											"lydian",
+											"mixolydian",
+											"aeolian",
+											"locrian",
+										].indexOf(def.id)
+									],
+							),
 							keyBias,
 						);
 						return def.id === "ionian"

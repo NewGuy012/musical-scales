@@ -662,7 +662,12 @@ export function getGuitarVoicings(
 			addShape("emmaj7-shape", "6th-Str m(maj7)", [0, -1, 1, 0, 0, -1], f6);
 			addShape("ammaj7-shape", "A-Shape m(maj7)", [-1, 0, 2, 1, 1, 0], f5);
 			addShape("dmmaj7-shape", "D-Shape m(maj7)", [-1, -1, 0, 2, 2, 1], f4);
-			addShape("shell6-mmaj7-hi", "6th-Str High", [0, -1, 1, 0, 0, -1], f6 + 12);
+			addShape(
+				"shell6-mmaj7-hi",
+				"6th-Str High",
+				[0, -1, 1, 0, 0, -1],
+				f6 + 12,
+			);
 			break;
 		case "m6":
 			addShape("m6-6", "6th-Str m6", [1, -1, 0, 1, 1, -1], f6 - 1);

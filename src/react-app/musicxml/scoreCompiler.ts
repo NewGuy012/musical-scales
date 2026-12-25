@@ -83,8 +83,7 @@ export interface ScoreTrackIR {
 }
 
 export type BarHarmonyOverride =
-	| string
-	| Array<[offsetQuarters: number, chordSymbol: string]>;
+	string | Array<[offsetQuarters: number, chordSymbol: string]>;
 
 export interface CompileScoreOptions {
 	id?: string;

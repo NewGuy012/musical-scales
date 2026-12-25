@@ -29,7 +29,7 @@ musical-scales/
 │   └── preview.ts               # Local production preview (dist/client + _headers + Worker)
 ├── songs/
 │   ├── musicxml/                # Source .musicxml / .xml / .mxl scores (+ .meta.json)
-│   ├── overrides.json           # Curated title, composer, instrument, category & key overrides
+│   ├── overrides.json           # Curated metadata, bpm, key & barHarmonies overrides
 │   └── annotations.json         # Curated multi-section study guides & landmark bar notes
 ├── src/
 │   ├── react-app/
@@ -74,13 +74,13 @@ flowchart TD
 
 ### 1. Music Theory & Voicings (`src/react-app/theory/`)
 
-| Module                                                                 | Responsibility                                                                                                                                                            |
-| :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`circleOfFifths.ts`](../src/react-app/theory/circleOfFifths.ts)       | 12 Circle slots (`5/6/7` enharmonic twins), letter-unique 7-note scales, `C4–B5` MIDI mapping, diatonic chords, 6/7 neighbor diffs, 21 progressions (11 Major, 10 Minor). |
-| [`chromaticHarmony.ts`](../src/react-app/theory/chromaticHarmony.ts)   | Non-diatonic "color" harmony: chromatic passing patterns, symmetric `dim7` families, secondary dominants (`V7/x`), and tritone subs (`♭II7`).                             |
-| [`barTheoryAnalyzer.ts`](../src/react-app/theory/barTheoryAnalyzer.ts) | Contextual `Prev → Current → Next` bar analyzer generating inversion, cadence, pedal/bass-line, and three-lens coaching notes merged with `annotations.json`.             |
-| [`guitarFretboard.ts`](../src/react-app/theory/guitarFretboard.ts)     | Standard tuning (`E2–E4`), 15 frets (`22` for songs), 13 chord variations, playable CAGED voicings (`<= 4` fret span), pentatonics & chromatic guides.                    |
-| [`celloFingerboard.ts`](../src/react-app/theory/celloFingerboard.ts)   | Shared 4-string fifths engine for Cello (`C2–A3`) and Violin (`G3–E5`) up to `14` semitones (`24` for songs) with closed 3-semitone left-hand frames (`0–4`).             |
+| Module                                                                 | Responsibility                                                                                                                                                                                                                                |
+| :--------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`circleOfFifths.ts`](../src/react-app/theory/circleOfFifths.ts)       | 12 Circle slots (`5/6/7` enharmonic twins), letter-unique 7-note scales, `C4–B5` MIDI mapping, diatonic chords (major-referenced minor Romans: `i, ii°, ♭III, iv, v, ♭VI, ♭VII`), 6/7 neighbor diffs, 21 progressions (11 Major, 10 Minor).   |
+| [`chromaticHarmony.ts`](../src/react-app/theory/chromaticHarmony.ts)   | Advanced Harmony (7 topics): chromatic passing, symmetric `dim7` families, secondary dominants (`V7/x`), tritone subs (`♭II7`), modal interchange, modes & brightness, and chromatic mediants.                                                |
+| [`barTheoryAnalyzer.ts`](../src/react-app/theory/barTheoryAnalyzer.ts) | Contextual `Prev → Current → Next` bar analyzer generating inversion, cadence, pedal/bass-line, and three-lens coaching notes merged with `annotations.json`.                                                                                 |
+| [`guitarFretboard.ts`](../src/react-app/theory/guitarFretboard.ts)     | Standard tuning (`E2–E4`), 15 frets (`22` for songs), 15 chord variations (incl. `m(maj7)`, `m6`), playable CAGED voicings (`<= 4` fret span), pentatonics & chromatic guides.                                                                |
+| [`celloFingerboard.ts`](../src/react-app/theory/celloFingerboard.ts)   | Shared 4-string fifths engine for Cello (`C2–A3`) and Violin (`G3–E5`) up to `14` semitones (`24` for songs) with Violin 5-semitone frames (`0–4`), Cello 3-semitone closed frames (`0–4`), and Cello thumb position (`T`) above semitone 12. |
 
 ### 2. Song Runtime & Catalog (`src/react-app/songs/`)
 
@@ -183,15 +183,15 @@ bun run ingest-songs --input path/to/score.mxl --instrument guitar --copy --wav 
 
 Run all tests and formatting checks via `bun run test` (plus `bun check -b` for strict typecheck and `bun lint` for linting):
 
-| Test File                                                         | Coverage                                                                                              |
-| :---------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| [`circleOfFifths.test.ts`](../tests/circleOfFifths.test.ts)       | Enharmonic spelling, `6/7` neighbor invariants, diatonic chords, progressions & `C4..B5` MIDI bounds. |
-| [`chromaticHarmony.test.ts`](../tests/chromaticHarmony.test.ts)   | Chromatic passing slides, symmetric `dim7`, `V7/x` & tritone subs across all 12 slots.                |
-| [`barTheoryAnalyzer.test.ts`](../tests/barTheoryAnalyzer.test.ts) | Catalog-wide bar theory invariants, landmark pieces & zero-annotation MusicXML imports.               |
-| [`guitarFretboard.test.ts`](../tests/guitarFretboard.test.ts)     | Playable voicings across 15 roots × 13 qualities, CAGED pockets & pentatonic/passing guides.          |
-| [`celloFingerboard.test.ts`](../tests/celloFingerboard.test.ts)   | Closed-frame 3- and 4-string stops across 15 roots × 13 qualities for Cello and Violin.               |
-| [`synth.test.ts`](../tests/synth.test.ts)                         | `A4 = 440 Hz`, Karplus-Strong `E2–E5` pitch & decay, tonic drone lifecycle & offline WAV output.      |
-| [`studioState.test.ts`](../tests/studioState.test.ts)             | SSR safety, malformed `localStorage` fallback & shareable URL parsing across all 12 slots.            |
-| [`musicXmlPipeline.test.ts`](../tests/musicXmlPipeline.test.ts)   | XML/`.mxl` parsing, security limit rejections, Viterbi TAB/bowed solving, repeats & CLI sync.         |
-| [`songPlayback.test.tsx`](../tests/songPlayback.test.tsx)         | `SongDocument` hydration, loop bounds, hand filtering, lookahead playback & HMR cache invalidation.   |
-| [`appRender.test.tsx`](../tests/appRender.test.tsx)               | Full app & instrument SVG rendering, Music Teacher layout & Worker `404`/`405` security headers.      |
+| Test File                                                         | Coverage                                                                                                                                 |
+| :---------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| [`circleOfFifths.test.ts`](../tests/circleOfFifths.test.ts)       | Enharmonic spelling, `6/7` neighbor invariants, diatonic chords, progressions & `C4..B5` MIDI bounds.                                    |
+| [`chromaticHarmony.test.ts`](../tests/chromaticHarmony.test.ts)   | All 7 Advanced Harmony topics across all 12 slots (passing, `dim7`, `V7/x`, tritone subs, modal interchange, modes, chromatic mediants). |
+| [`barTheoryAnalyzer.test.ts`](../tests/barTheoryAnalyzer.test.ts) | Catalog-wide bar theory invariants, landmark pieces & zero-annotation MusicXML imports.                                                  |
+| [`guitarFretboard.test.ts`](../tests/guitarFretboard.test.ts)     | Playable voicings across 15 roots × 15 qualities, CAGED pockets & pentatonic/passing guides.                                             |
+| [`celloFingerboard.test.ts`](../tests/celloFingerboard.test.ts)   | Instrument-aware 3- and 4-string stops (Violin 5-st, Cello 3-st & thumb pos) across 15 roots × 15 qualities.                             |
+| [`synth.test.ts`](../tests/synth.test.ts)                         | `A4 = 440 Hz`, Karplus-Strong `E2–E5` pitch & decay, tonic drone lifecycle & offline WAV output.                                         |
+| [`studioState.test.ts`](../tests/studioState.test.ts)             | SSR safety, malformed `localStorage` fallback & shareable URL parsing across all 12 slots.                                               |
+| [`musicXmlPipeline.test.ts`](../tests/musicXmlPipeline.test.ts)   | XML/`.mxl` parsing, security limit rejections, Viterbi TAB/bowed solving, repeats & CLI sync.                                            |
+| [`songPlayback.test.tsx`](../tests/songPlayback.test.tsx)         | `SongDocument` hydration, loop bounds, hand filtering, lookahead playback & HMR cache invalidation.                                      |
+| [`appRender.test.tsx`](../tests/appRender.test.tsx)               | Full app & instrument SVG rendering, Music Teacher layout & Worker `404`/`405` security headers.                                         |

@@ -355,6 +355,13 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		expect(
 			solveInstrumentStops([{ notes: [{ midi: 36 }] }], "cello", []),
 		).toEqual([[{ stringIndex: 0, fret: 0, finger: 0 }]]);
+		// Equal high stops above semitone 12 anchor thumb position with "T".
+		expect(
+			solveInstrumentStops(
+				[{ notes: [{ midi: 67 }, { midi: 74 }] }],
+				"cello",
+			)[0].every((stop) => stop.fret >= 12 && stop.finger === "T"),
+		).toBe(true);
 	});
 
 	test("harmonic analyzer detects keys, bar chords, and explicit slash symbols", () => {
@@ -388,8 +395,21 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			roman: "♯iv°7",
 		});
 		expect(resolveExplicitChordSymbol("F#7", 1, "major")).toMatchObject({
-			roman: "V7/iii",
+			roman: "VII7",
 			quality: "major",
+		});
+		// Enharmonic key & chord-tone respelling fixes clashes while keeping borrowings
+		expect(resolveExplicitChordSymbol("A♭m7", 5, "major")).toMatchObject({
+			chordSymbol: "G♯m7",
+			roman: "vi7",
+		});
+		expect(resolveExplicitChordSymbol("F♯7/B♭", 4, "major")).toMatchObject({
+			chordSymbol: "F♯7/A♯",
+		});
+		expect(resolveExplicitChordSymbol("A♭7♭5", 9, "minor")).toMatchObject({
+			chordSymbol: "A♭7♭5",
+			chordNotes: ["A♭", "C", "D", "G♭"],
+			roman: "♭VI7",
 		});
 		expect(resolveExplicitChordSymbol("D#dim", 1, "major")).toMatchObject({
 			roman: "♯v°",
@@ -497,6 +517,7 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 		expect(celloSong.steps[0].events[2].celloStops?.[0]).toMatchObject({
 			stringIndex: 3,
 			semitone: 17,
+			finger: 2,
 		});
 		expect(celloSong.steps[0].events[1].notes?.[0].technique).toBe("staccato");
 

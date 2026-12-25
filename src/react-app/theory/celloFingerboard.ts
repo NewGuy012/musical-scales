@@ -394,11 +394,7 @@ function getBowedFifthsVoicings(
 		case "m6": {
 			const s6Pos = minSemi(mod12(rootPc - basePc + 9), 1);
 			candidates.push(
-				[
-					"m6-4str",
-					f4 === 0 ? "Open m6" : "4-Str Root",
-					[f4, f4, f4 + 1, f4],
-				],
+				["m6-4str", f4 === 0 ? "Open m6" : "4-Str Root", [f4, f4, f4 + 1, f4]],
 				["m6-low3", "Low 3-Str m6", [f4, f4 + 2, f4 + 1, -1]],
 				["m6-upper3", "Upper 3-Str m6", [-1, f3, f3 + 2, f3 + 1]],
 				["m6-inv6", "6th-Bass m6", [s6Pos, s6Pos - 1, s6Pos + 1, s6Pos + 1]],
@@ -487,11 +483,7 @@ function getBowedFifthsVoicings(
 				],
 				...(instrument === "violin"
 					? ([
-							[
-								"vln-madd9-root",
-								"4-Str Root Spread",
-								[f4, f4, f4 + 1, f4 + 5],
-							],
+							["vln-madd9-root", "4-Str Root Spread", [f4, f4, f4 + 1, f4 + 5]],
 						] as [string, string, BowedSemitoneTuple][])
 					: ([
 							[

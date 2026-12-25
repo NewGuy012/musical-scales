@@ -396,7 +396,9 @@ export function ColorHarmonyPanel({
 											<SequencePlayButton
 												isPlaying={isPlayingVamp}
 												idleLabel="Vamp"
-												onClick={() => onPlaySequence(vampSeqId, item.vampSteps)}
+												onClick={() =>
+													onPlaySequence(vampSeqId, item.vampSteps)
+												}
 											/>
 										</div>
 									</div>
