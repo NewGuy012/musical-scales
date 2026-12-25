@@ -106,9 +106,9 @@ describe("Circle of Fifths music theory engine", () => {
 							"v",
 						]);
 						expect(analysis.majorChords.map((c) => c.roman)).toEqual([
-							"III",
-							"VI",
-							"VII",
+							"♭III",
+							"♭VI",
+							"♭VII",
 						]);
 						expect(analysis.harmonicMinorV?.quality).toBe("major");
 					}
@@ -173,6 +173,19 @@ describe("Circle of Fifths music theory engine", () => {
 		expect(aMin.harmonicMinorV?.triadNotes).toEqual(["E", "G♯", "B"]);
 		expect(aMin.relativeKey.shortName).toBe("C");
 		expect(aMin.parallelKey.shortName).toBe("A");
+		// Minor-key Circle of Fifths wheel indices must match each chord's true slot
+		expect(aMin.chords.map((c) => [c.roman, c.symbol, c.circleIndex])).toEqual([
+			["i", "Am", 0],
+			["ii°", "B°", 5],
+			["♭III", "C", 0],
+			["iv", "Dm", 11],
+			["v", "Em", 1],
+			["♭VI", "F", 11],
+			["♭VII", "G", 1],
+		]);
+		expect(
+			cMaj.progressions.find((p) => p.id === "maj-251")?.description,
+		).toContain("counter-clockwise");
 	});
 
 	test("ascendingNotesToMidi places C♭4 safely inside C4..B5", () => {

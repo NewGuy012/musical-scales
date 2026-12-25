@@ -187,8 +187,9 @@ const ACCIDENTAL_BY_OFFSET: Record<number, string> = {
 const SHARP_ORDER = ["F♯", "C♯", "G♯", "D♯", "A♯", "E♯", "B♯"] as const;
 const FLAT_ORDER = ["B♭", "E♭", "A♭", "D♭", "G♭", "C♭", "F♭"] as const;
 
-// Circle offsets from tonic slot for scale degrees 1..7
-const CIRCLE_DEGREE_OFFSETS = [0, 11, 1, 11, 1, 0, 5] as const;
+// Circle offsets from tonic slot for scale degrees 1..7 (mode-specific)
+const MAJOR_CIRCLE_OFFSETS = [0, 11, 1, 11, 1, 0, 5] as const;
+const MINOR_CIRCLE_OFFSETS = [0, 5, 0, 11, 1, 11, 1] as const;
 
 export const CIRCLE_SLOTS: CircleSlot[] = [
 	{
@@ -380,7 +381,7 @@ const MAJOR_PROGRESSIONS: ChordProgression[] = [
 		label: "Jazz Circle Cadence",
 		category: "Jazz & Circle",
 		description:
-			"Walks clockwise by fifths from the minor ii through V back to I.",
+			"Walks counter-clockwise by fifths (descending 5ths) from ii through V back to I.",
 		degrees: [2, 5, 1],
 	},
 	{
@@ -404,10 +405,10 @@ const MAJOR_PROGRESSIONS: ChordProgression[] = [
 	{
 		id: "maj-4536",
 		name: "IV – V – iii – vi",
-		label: "Royal Road Cadence",
+		label: "Royal Road Progression",
 		category: "Classical & Sequence",
 		description:
-			"Suspended uplifting progression popular in modern pop and film scoring.",
+			"Lifting progression beloved in J-Pop, anime, modern pop, and film scoring.",
 		degrees: [4, 5, 3, 6],
 	},
 	{
@@ -442,7 +443,7 @@ const MINOR_PROGRESSIONS: ChordProgression[] = [
 	},
 	{
 		id: "min-1637",
-		name: "i – VI – III – VII",
+		name: "i – ♭VI – ♭III – ♭VII",
 		label: "Epic Minor Loop",
 		category: "Pop & Rock",
 		description:
@@ -451,33 +452,33 @@ const MINOR_PROGRESSIONS: ChordProgression[] = [
 	},
 	{
 		id: "min-1374",
-		name: "i – III – VII – iv",
+		name: "i – ♭III – ♭VII – iv",
 		label: "Acoustic Minor Folk",
 		category: "Pop & Rock",
 		description:
-			"Lifts to the relative major before stepping down through VII and iv.",
+			"Lifts to the relative major before stepping down through ♭VII and iv.",
 		degrees: [1, 3, 7, 4],
 	},
 	{
 		id: "min-1767",
-		name: "i – VII – VI – VII",
+		name: "i – ♭VII – ♭VI – ♭VII",
 		label: "Aeolian Rock Riff",
 		category: "Pop & Rock",
 		description:
-			"Driving natural-minor modal oscillation between i, VII, and VI.",
+			"Driving natural-minor modal oscillation between i, ♭VII, and ♭VI.",
 		degrees: [1, 7, 6, 7],
 	},
 	{
 		id: "min-1473",
-		name: "i – iv – VII – III",
+		name: "i – iv – ♭VII – ♭III",
 		label: "Circle Minor Walk",
 		category: "Jazz & Circle",
-		description: "Steps around the circle of fifths into the relative major.",
+		description: "Steps counter-clockwise around the circle of fifths into the relative major.",
 		degrees: [1, 4, 7, 3],
 	},
 	{
 		id: "min-circle-full",
-		name: "i – iv – VII – III – VI – ii° – V – i",
+		name: "i – iv – ♭VII – ♭III – ♭VI – ii° – V – i",
 		label: "Full Minor Circle Descent",
 		category: "Jazz & Circle",
 		description:
@@ -486,7 +487,7 @@ const MINOR_PROGRESSIONS: ChordProgression[] = [
 	},
 	{
 		id: "min-1765",
-		name: "i – VII – VI – V",
+		name: "i – ♭VII – ♭VI – V",
 		label: "Andalusian Cadence",
 		category: "Classical & Sequence",
 		description:
@@ -495,7 +496,7 @@ const MINOR_PROGRESSIONS: ChordProgression[] = [
 	},
 	{
 		id: "min-1645",
-		name: "i – VI – iv – V",
+		name: "i – ♭VI – iv – V",
 		label: "Dramatic Classical Minor",
 		category: "Classical & Sequence",
 		description:
@@ -504,11 +505,11 @@ const MINOR_PROGRESSIONS: ChordProgression[] = [
 	},
 	{
 		id: "min-1465",
-		name: "i – iv – VI – V",
+		name: "i – iv – ♭VI – V",
 		label: "Baroque Tension Cadence",
 		category: "Classical & Sequence",
 		description:
-			"Pairs the minor subdominant with VI and a strong harmonic minor dominant.",
+			"Pairs the minor subdominant with ♭VI and a strong harmonic minor dominant.",
 		degrees: [1, 4, 6, -5],
 	},
 ];
@@ -517,6 +518,7 @@ const MODE_SPECS: Record<
 	KeyMode,
 	{
 		intervals: readonly number[];
+		circleOffsets: readonly number[];
 		romans: readonly string[];
 		qualities: readonly ChordQuality[];
 		seventhSuffixes: readonly string[];
@@ -526,6 +528,7 @@ const MODE_SPECS: Record<
 > = {
 	major: {
 		intervals: [0, 2, 4, 5, 7, 9, 11],
+		circleOffsets: MAJOR_CIRCLE_OFFSETS,
 		romans: ["I", "ii", "iii", "IV", "V", "vi", "vii°"],
 		qualities: [
 			"major",
@@ -543,14 +546,15 @@ const MODE_SPECS: Record<
 			"Mediant",
 			"Subdominant · 4th",
 			"Dominant · 5th",
-			"Relative Minor",
+			"Submediant · Rel. Minor",
 			"Leading Tone",
 		],
 		progressions: MAJOR_PROGRESSIONS,
 	},
 	minor: {
 		intervals: [0, 2, 3, 5, 7, 8, 10],
-		romans: ["i", "ii°", "III", "iv", "v", "VI", "VII"],
+		circleOffsets: MINOR_CIRCLE_OFFSETS,
+		romans: ["i", "ii°", "♭III", "iv", "v", "♭VI", "♭VII"],
 		qualities: [
 			"minor",
 			"diminished",
@@ -566,7 +570,7 @@ const MODE_SPECS: Record<
 			"Supertonic",
 			"Relative Major",
 			"Subdominant · 4th",
-			"Dominant · 5th",
+			"Minor Dominant · 5th",
 			"Submediant",
 			"Subtonic",
 		],
@@ -654,20 +658,28 @@ export function getChordCardId(chord: DiatonicChord, suffix = ""): string {
 	return `${chord.roman}-${chord.symbol}${suffix}`;
 }
 
-export function buildScale(root: string, mode: KeyMode): string[] {
+/** Builds a strictly letter-unique 7-note scale from a root note and semitone intervals. */
+export function buildModeScale(
+	root: string,
+	intervals: readonly number[],
+): string[] {
 	const rootLetterIdx = LETTERS.indexOf(root[0] as (typeof LETTERS)[number]);
 	if (rootLetterIdx === -1) {
 		throw new Error(`Invalid root note: ${root}`);
 	}
 	const rootPc = noteToPitchClass(root);
 
-	return MODE_SPECS[mode].intervals.map((semitones, idx) => {
+	return intervals.map((semitones, idx) => {
 		const letter = LETTERS[(rootLetterIdx + idx) % 7];
 		const targetPc = mod12(rootPc + semitones);
 		let diff = mod12(targetPc - NATURAL_PC[letter]);
 		if (diff > 6) diff -= 12;
 		return spellNoteOffset(letter, diff) ?? letter;
 	});
+}
+
+export function buildScale(root: string, mode: KeyMode): string[] {
+	return buildModeScale(root, MODE_SPECS[mode].intervals);
 }
 
 export function ascendingNotesToMidi(
@@ -777,7 +789,7 @@ function buildDiatonicChord(
 			number,
 			number,
 		],
-		circleIndex: mod12(slotIndex + CIRCLE_DEGREE_OFFSETS[degreeIndex]),
+		circleIndex: mod12(slotIndex + spec.circleOffsets[degreeIndex]),
 		functionLabel: spec.functions[degreeIndex],
 	};
 }
