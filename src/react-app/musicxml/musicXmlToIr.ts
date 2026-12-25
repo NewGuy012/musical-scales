@@ -240,6 +240,7 @@ function cloneNullAttrs(
 
 interface NormalizedScore {
 	partMetaList: PartMetadata[];
+	bracedPartGroups: string[][];
 	parts: XmlNode[];
 	title: string;
 	composerOrSource: string;
@@ -264,13 +265,38 @@ function normalizeScorePartwise(root: XmlNode): NormalizedScore {
 
 	const partListNode = findChild(root, "part-list");
 	const partMetaList: PartMetadata[] = [];
+	const bracedPartGroups: string[][] = [];
 	if (partListNode) {
-		for (const sp of findChildren(partListNode, "score-part")) {
-			const id = sp.attrs.id || `P${partMetaList.length + 1}`;
-			const scoreInst = findChild(sp, "score-instrument");
-			const midiInst = findChild(sp, "midi-instrument");
+		const activeBracedGroups = new Map<string, string[]>();
+		for (const child of partListNode.children) {
+			if (child.tag === "part-group") {
+				const groupNum = child.attrs.number || "1";
+				const groupType = (child.attrs.type ?? "").toLowerCase();
+				if (groupType === "start") {
+					const symbol = (getChildText(child, "group-symbol") ?? "")
+						.trim()
+						.toLowerCase();
+					if (symbol === "brace") {
+						activeBracedGroups.set(groupNum, []);
+					}
+				} else if (groupType === "stop") {
+					const members = activeBracedGroups.get(groupNum);
+					if (members) {
+						activeBracedGroups.delete(groupNum);
+						if (members.length >= 2) bracedPartGroups.push(members);
+					}
+				}
+				continue;
+			}
+			if (child.tag !== "score-part") continue;
+			const id = child.attrs.id || `P${partMetaList.length + 1}`;
+			for (const members of activeBracedGroups.values()) {
+				members.push(id);
+			}
+			const scoreInst = findChild(child, "score-instrument");
+			const midiInst = findChild(child, "midi-instrument");
 			const partName =
-				getChildText(sp, "part-name") ||
+				getChildText(child, "part-name") ||
 				(scoreInst ? getChildText(scoreInst, "instrument-name") : undefined) ||
 				`Part ${partMetaList.length + 1}`;
 			const instrumentSound =
@@ -361,7 +387,14 @@ function normalizeScorePartwise(root: XmlNode): NormalizedScore {
 		}
 	}
 
-	return { partMetaList, parts, title, composerOrSource, subtitle };
+	return {
+		partMetaList,
+		bracedPartGroups,
+		parts,
+		title,
+		composerOrSource,
+		subtitle,
+	};
 }
 
 function parseStaffTuningNode(staffDetails: XmlNode): number[] {
@@ -812,11 +845,131 @@ function appendTimelineEvent<T>(
 	list.push({ absTick, value });
 }
 
+interface BuiltTrackResult {
+	trackIr: ScoreTrackIR;
+	hasExplicitKeyMode: boolean;
+	keyFifths?: number;
+}
+
+function findBracedPianoCompanion(
+	score: NormalizedScore,
+	analyzedParts: readonly AnalyzedPart[],
+	selectedAnalyzed: AnalyzedPart,
+	options: MusicXmlImportOptions,
+): { rh: AnalyzedPart; lh: AnalyzedPart } | null {
+	// Respect explicit part selection so callers can still isolate one hand.
+	if (options.partId !== undefined || options.partIndex !== undefined) {
+		return null;
+	}
+	const instrument =
+		options.instrument ??
+		selectedAnalyzed.summary.suggestedInstrument ??
+		options.preferredInstrument ??
+		"piano";
+	if (instrument !== "piano" || selectedAnalyzed.summary.staffCount !== 1) {
+		return null;
+	}
+
+	const group = score.bracedPartGroups.find(
+		(ids) => ids.length === 2 && ids.includes(selectedAnalyzed.summary.partId),
+	);
+	if (!group) return null;
+
+	const rh = analyzedParts.find((ap) => ap.summary.partId === group[0]);
+	const lh = analyzedParts.find((ap) => ap.summary.partId === group[1]);
+	if (
+		!rh ||
+		!lh ||
+		rh.summary.partId === lh.summary.partId ||
+		rh.summary.suggestedInstrument !== "piano" ||
+		lh.summary.suggestedInstrument !== "piano" ||
+		rh.summary.staffCount !== 1 ||
+		lh.summary.staffCount !== 1 ||
+		rh.summary.noteCount === 0 ||
+		lh.summary.noteCount === 0
+	) {
+		return null;
+	}
+
+	const rhMeasures = findChildren(score.parts[rh.summary.index], "measure");
+	const lhMeasures = findChildren(score.parts[lh.summary.index], "measure");
+	if (rhMeasures.length === 0 || rhMeasures.length !== lhMeasures.length) {
+		return null;
+	}
+	return { rh, lh };
+}
+
+function mergeBracedPianoTracks(
+	rhBuilt: BuiltTrackResult,
+	lhBuilt: BuiltTrackResult,
+): ScoreTrackIR {
+	const rh = rhBuilt.trackIr;
+	const lh = lhBuilt.trackIr;
+	const bars: ScoreBarIR[] = rh.bars.map((rhBar, i) => {
+		const lhBar = lh.bars[i];
+		const notes: ScoreNoteIR[] = [
+			...rhBar.notes.map((n) => ({ ...n, hand: "rh" as const })),
+			...lhBar.notes.map((n) => ({ ...n, hand: "lh" as const })),
+		].sort((a, b) => a.offsetTicks - b.offsetTicks || a.midi - b.midi);
+
+		const timeSignature = rhBar.timeSignature ?? lhBar.timeSignature;
+		const durationTicks = rhBar.durationTicks ?? lhBar.durationTicks;
+		const repeatStart = rhBar.repeatStart || lhBar.repeatStart;
+		const repeatEndCount = rhBar.repeatEndCount ?? lhBar.repeatEndCount;
+		const endingNumbers = rhBar.endingNumbers ?? lhBar.endingNumbers;
+		const sectionMarker = rhBar.sectionMarker ?? lhBar.sectionMarker;
+		const harmonies = rhBar.harmonies ?? lhBar.harmonies;
+		const tempoChanges = rhBar.tempoChanges ?? lhBar.tempoChanges;
+
+		return {
+			barNumber: rhBar.barNumber,
+			...(sectionMarker ? { sectionMarker } : {}),
+			...(timeSignature ? { timeSignature } : {}),
+			...(durationTicks !== undefined ? { durationTicks } : {}),
+			...(repeatStart ? { repeatStart: true } : {}),
+			...(repeatEndCount ? { repeatEndCount } : {}),
+			...(endingNumbers && endingNumbers.length > 0 ? { endingNumbers } : {}),
+			notes,
+			...(harmonies && harmonies.length > 0 ? { harmonies } : {}),
+			...(tempoChanges && tempoChanges.length > 0 ? { tempoChanges } : {}),
+		};
+	});
+
+	let keySignature = rh.keySignature ?? lh.keySignature;
+	if (!rhBuilt.hasExplicitKeyMode && !lhBuilt.hasExplicitKeyMode) {
+		const linearBars = linearizeRepeatedBars(bars);
+		const allNotes = linearBars.flatMap((bar) => bar.notes);
+		const allHarmonies = linearBars.flatMap((bar) => bar.harmonies ?? []);
+		const fifths = rhBuilt.keyFifths ?? lhBuilt.keyFifths;
+		if (fifths !== undefined) {
+			keySignature = detectKeyFromEvents(allNotes, fifths < 0, {
+				harmonies: allHarmonies,
+				candidates: [
+					{ rootPc: mod12(fifths * 7), mode: "major" as const },
+					{ rootPc: mod12(9 + fifths * 7), mode: "minor" as const },
+				],
+			});
+		} else if (allNotes.length > 0 || allHarmonies.length > 0) {
+			keySignature = detectKeyFromEvents(allNotes, false, {
+				harmonies: allHarmonies,
+			});
+		}
+	}
+
+	const rhHasTempo = rh.bars.some((b) => (b.tempoChanges?.length ?? 0) > 0);
+	return {
+		...rh,
+		tempoEvents: rhHasTempo ? rh.tempoEvents : lh.tempoEvents,
+		...(keySignature ? { keySignature } : {}),
+		bars,
+	};
+}
+
 function buildTrackIrFromPart(
 	score: NormalizedScore,
 	selectedPartInfo: AnalyzedPart,
 	options: MusicXmlImportOptions,
-): ScoreTrackIR {
+): BuiltTrackResult {
 	const {
 		summary: selectedSummary,
 		linkedTabStaffNum,
@@ -1499,21 +1652,25 @@ function buildTrackIrFromPart(
 		options.composerOrSource || scoreComposer || "MusicXML Score";
 
 	return {
-		id: slugifyId(options.id || `${title}-${instrument}`, "musicxml-song"),
-		title,
-		composerOrSource,
-		...(options.subtitle || scoreSubtitle
-			? { subtitle: options.subtitle || scoreSubtitle }
-			: {}),
-		instrument,
-		...(!isStandardTuning && tuningMidi && tuningMidi.length > 0
-			? { tuningMidi }
-			: {}),
-		...(capo > 0 ? { capo } : {}),
-		ticksPerQuarter: TARGET_TPQ,
-		tempoEvents: [{ atTick: 0, bpm: initialBpm }],
-		...(keySignature ? { keySignature } : {}),
-		bars: barsIR,
+		trackIr: {
+			id: slugifyId(options.id || `${title}-${instrument}`, "musicxml-song"),
+			title,
+			composerOrSource,
+			...(options.subtitle || scoreSubtitle
+				? { subtitle: options.subtitle || scoreSubtitle }
+				: {}),
+			instrument,
+			...(!isStandardTuning && tuningMidi && tuningMidi.length > 0
+				? { tuningMidi }
+				: {}),
+			...(capo > 0 ? { capo } : {}),
+			ticksPerQuarter: TARGET_TPQ,
+			tempoEvents: [{ atTick: 0, bpm: initialBpm }],
+			...(keySignature ? { keySignature } : {}),
+			bars: barsIR,
+		},
+		hasExplicitKeyMode: Boolean(explicitKeyOverride || initialKeyDecl?.mode),
+		keyFifths: initialKeyDecl?.fifths,
 	};
 }
 
@@ -1582,7 +1739,18 @@ export async function compileMusicXml(
 	const { inspection, analyzedParts } = inspectParsedMusicXmlInternal(score);
 	const selectedPart = selectBestPart(inspection.parts, options);
 	const selectedAnalyzed = analyzedParts[selectedPart.index];
-	const trackIr = buildTrackIrFromPart(score, selectedAnalyzed, options);
+	const bracedPair = findBracedPianoCompanion(
+		score,
+		analyzedParts,
+		selectedAnalyzed,
+		options,
+	);
+	const trackIr = bracedPair
+		? mergeBracedPianoTracks(
+				buildTrackIrFromPart(score, bracedPair.rh, options),
+				buildTrackIrFromPart(score, bracedPair.lh, options),
+			)
+		: buildTrackIrFromPart(score, selectedAnalyzed, options).trackIr;
 
 	const compileOpts: CompileScoreOptions = {
 		splitHalfBarHarmony: options.splitHalfBarHarmony,

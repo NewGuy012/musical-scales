@@ -626,6 +626,31 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			"rh",
 		]);
 
+		// Braced two-part piano merges RH and LH by default, while explicit part selection isolates one hand
+		const bracedPianoXml = `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><work><work-title>Braced Piano Study</work-title></work><part-list><part-group number="1" type="start"><group-symbol>brace</group-symbol></part-group><score-part id="P1"><part-name>Piano</part-name></score-part><score-part id="P2"><part-name>Piano</part-name></score-part><part-group number="1" type="stop"/></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>-4</fifths><mode>minor</mode></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction><sound tempo="80"/></direction><note><rest measure="yes"/><duration>8</duration></note></measure><measure number="2">${xmlNote("A", 4, 8)}</measure></part><part id="P2"><measure number="1"><attributes><divisions>4</divisions><key><fifths>-4</fifths><mode>minor</mode></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>${xmlNote("F", 3, 4)}${xmlNote("C", 4, 4)}</measure><measure number="2">${xmlNote("F", 3, 8)}</measure></part></score-partwise>`;
+		const bracedBytes = enc(bracedPianoXml);
+		const bracedMerged = await compileMusicXml(bracedBytes);
+		expect(bracedMerged.trackIr.bars[0].notes.map((n) => n.hand)).toEqual([
+			"lh",
+			"lh",
+		]);
+		expect(
+			bracedMerged.trackIr.bars[1].notes.map((n) => [n.midi, n.hand]),
+		).toEqual([
+			[53, "lh"],
+			[69, "rh"],
+		]);
+		const bracedIsoIdx = await compileMusicXml(bracedBytes, { partIndex: 0 });
+		expect(bracedIsoIdx.trackIr.bars[0].notes).toEqual([]);
+		expect(bracedIsoIdx.trackIr.bars[1].notes.map((n) => n.midi)).toEqual([69]);
+		const bracedIsoId = await compileMusicXml(bracedBytes, { partId: "P2" });
+		expect(bracedIsoId.trackIr.bars[0].notes.map((n) => n.midi)).toEqual([
+			53, 60,
+		]);
+		expect(
+			bracedIsoId.trackIr.bars[0].notes.every((n) => n.hand === undefined),
+		).toBe(true);
+
 		// score-timewise + chromatic transposition + pickup measure
 		const timewiseXml = `<?xml version="1.0" encoding="UTF-8"?><score-timewise version="3.1"><work><work-title>Timewise Pickup</work-title></work><part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list><measure number="0" implicit="yes"><part id="P1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><transpose><chromatic>-2</chromatic></transpose></attributes><direction><sound tempo="120"/></direction>${xmlNote("B", 4, 4)}</part></measure></score-timewise>`;
 		const tw = await compileMusicXml(enc(timewiseXml));
