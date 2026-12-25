@@ -15,16 +15,16 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 	timeSignature: "4/4",
 	tempoMap: [[0, 88]],
 	theorySummary:
-		"35-bar masterclass in harmonic voice leading over unbroken arpeggios: opens with a textbook C bass pedal (I–ii7–V7–I), modulates clockwise to G Major (V), descends chromatically through diminished & borrowed minor color, and rests over an 8-bar G dominant pedal before a plagal coda.",
+		"35-bar masterclass in harmonic voice leading over unbroken arpeggios: opens with a textbook C bass pedal (I–ii7–V7–I), modulates clockwise to G Major (V), descends chromatically through diminished 7th pivots (C♯°7/G, B°7/F, F♯°7), and rests over an 8-bar G dominant pedal before a C7 → F → G7/C → C coda.",
 	studyGuide: {
 		vibeAndSound:
 			"Shimmering, harp-like broken chords across 35 steady bars—every measure changes harmonic pressure by shifting just one or two notes smoothly by step.",
 		harmonyHook:
-			"A living textbook of Circle of Fifths gravity, 3rd-inversion 7th chords (7th in the bass forcing a half-step drop), chromatic inner voices, and pedal-point suspense.",
+			"A living textbook of Circle of Fifths gravity, 3rd-inversion 7th chords (7th in the bass forcing a half-step drop), diminished 7th pivots, and dominant/tonic pedal-point suspense.",
 		practiceTips: [
 			"Play just the two-note left-hand shapes in Bars 1–4 first to hear how C stays anchored in the bass while Dm7/C steps down to G7/B and back to C.",
-			"Trace the chromatic descent in Bars 12–15 (G → Gm → Dm/F → Fm → C/E): one inner voice falls half-step by half-step (B → B♭ → A → A♭ → G).",
-			"Notice Bars 24–31 all sit on a G bass pedal—tension builds right over the dominant bass before resolving in Bar 32.",
+			"Trace the chromatic descent in Bars 11–15 (G → C♯°7/G → Dm/F → B°7/F → C/E): diminished 7th pivots connect each stepwise bass note seamlessly.",
+			"Notice Bars 24–31 sit on a G bass pedal (including F♯°7/G in Bar 28), then Bars 32–35 anchor a C tonic pedal beneath C7 → F → G7/C → C.",
 		],
 		sections: [
 			{
@@ -53,9 +53,10 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 				barRange: "Bars 12–19",
 				startStepIndex: 11,
 				endStepIndex: 18,
-				progressionTag: "Gm – Dm/F – Fm – C/E – Fmaj7/E – Dm – G – C",
+				progressionTag:
+					"C♯dim7/G – Dm/F – Bdim7/F – C/E – Fmaj7/E – Dm – G – C",
 				insight:
-					"Melts G Major back to C Major by flattening B to B♭ (Gm) and A to A♭ (Fm), letting the bass walk smoothly down F → E → D → G → C.",
+					"Uses diminished 7th pivots (C♯°7/G with B♭/C♯ and B°7/F with A♭/B) to walk the bass smoothly down G → F → E → D → G → C.",
 			},
 			{
 				id: "bwv846-sec-4",
@@ -63,19 +64,19 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 				barRange: "Bars 20–24",
 				startStepIndex: 19,
 				endStepIndex: 23,
-				progressionTag: "C7 – F – F♯dim – Fm/A♭ – G7",
+				progressionTag: "C7 – F – F♯dim7 – Bdim7/A♭ – G7",
 				insight:
-					"Adds B♭ to turn C into V7/IV (pushing to F), then squeezes F → F♯ → A♭ toward the G7 dominant cadence.",
+					"Adds B♭ to turn C into V7/IV (pushing to F), then tightens through symmetric F♯dim7 and Bdim7/A♭ toward the G7 dominant cadence.",
 			},
 			{
 				id: "bwv846-sec-5",
-				title: "5. Dominant G Pedal & Coda",
+				title: "5. Dominant G Pedal & C Pedal Coda",
 				barRange: "Bars 25–35",
 				startStepIndex: 24,
 				endStepIndex: 34,
-				progressionTag: "C/G – G7 – Cm/G – C/G – G7 – C – F – Cmaj7 – C",
+				progressionTag: "C/G – G7 – F♯dim7/G – C/G – G7 – C7 – F – G7/C – C",
 				insight:
-					"Suspends C/G, G7, and even minor Cm/G over an unbroken G bass pedal before resolving to C and adding a gentle IV → I plagal sigh.",
+					"Suspends C/G, G7, and biting F♯dim7/G over a G dominant pedal before anchoring the final C pedal through C7 → F → G7/C → C.",
 			},
 		],
 	},
@@ -131,14 +132,14 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 				"C7's E–B♭ tritone pulls straight into F Major (E steps up to F while B♭ drops a half-step to A), resolving counter-clockwise by 5th.",
 		},
 		"28": {
-			roleLabel: "Parallel Minor Color",
-			cardSummary: "Darkens C/G with E♭ over the G pedal",
+			roleLabel: "Diminished 7th over G Pedal",
+			cardSummary: "Biting F♯dim7 rings over the sustained G pedal",
 			whatItDoes:
-				"Temporarily swaps major E for parallel-minor E♭ (Cm/G) while keeping the insistent G dominant bass ringing below.",
+				"Voices F♯dim7 (F♯ · A · C · E♭) directly over the insistent G dominant bass pedal—sharper and more urgent than a simple minor triad.",
 			biggerPicture:
-				"Adds a poignant shadow right in the middle of the 8-bar G dominant pedal (Bars 24–31) before brightening back to C/G.",
+				"Creates the dramatic tension peak inside the 8-bar G dominant pedal (Bars 24–31) before relaxing back to C/G in Bar 29.",
 			whyItWorks:
-				"Chromatic voice leading (E → E♭ → E) creates intense longing over the stationary G bass without changing the chord's dominant-pedal anchor.",
+				"F♯ and E♭ squeeze symmetrically inward around G and D while holding G anchored in the bass.",
 		},
 	},
 	chords: {
@@ -173,7 +174,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			slot: 0,
 		},
 		"D7/C": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["D", "F♯", "A", "C"],
 			degree: 2,
@@ -204,7 +205,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			guitarKind: "m7",
 		},
 		D7: {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["D", "F♯", "A", "C"],
 			degree: 2,
@@ -218,12 +219,13 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			degree: 5,
 			slot: 1,
 		},
-		Gm: {
-			roman: "v",
-			quality: "minor",
-			notes: ["G", "B♭", "D"],
-			degree: 5,
-			slot: 10,
+		"C♯dim7/G": {
+			roman: "♯i°7",
+			quality: "diminished",
+			notes: ["C♯", "E", "G", "B♭"],
+			degree: 2,
+			slot: 7,
+			guitarKind: "dim7",
 		},
 		"Dm/F": {
 			roman: "ii",
@@ -232,12 +234,13 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			degree: 2,
 			slot: 11,
 		},
-		Fm: {
-			roman: "iv",
-			quality: "minor",
-			notes: ["F", "A♭", "C"],
-			degree: 4,
-			slot: 8,
+		"Bdim7/F": {
+			roman: "vii°7",
+			quality: "diminished",
+			notes: ["B", "D", "F", "A♭"],
+			degree: 7,
+			slot: 5,
+			guitarKind: "dim7",
 		},
 		"C/E": {
 			roman: "I",
@@ -276,19 +279,21 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			degree: 4,
 			slot: 11,
 		},
-		"F♯dim": {
-			roman: "♯iv°",
+		"F♯dim7": {
+			roman: "♯iv°7",
 			quality: "diminished",
-			notes: ["F♯", "A", "C"],
+			notes: ["F♯", "A", "C", "E♭"],
 			degree: 4,
 			slot: 6,
+			guitarKind: "dim7",
 		},
-		"Fm/A♭": {
-			roman: "iv",
-			quality: "minor",
-			notes: ["F", "A♭", "C"],
-			degree: 4,
-			slot: 8,
+		"Bdim7/A♭": {
+			roman: "vii°7",
+			quality: "diminished",
+			notes: ["B", "D", "F", "A♭"],
+			degree: 7,
+			slot: 5,
+			guitarKind: "dim7",
 		},
 		G7: {
 			roman: "V7",
@@ -305,20 +310,21 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			degree: 1,
 			slot: 0,
 		},
-		"Cm/G": {
-			roman: "i",
-			quality: "minor",
-			notes: ["C", "E♭", "G"],
-			degree: 1,
-			slot: 9,
+		"F♯dim7/G": {
+			roman: "♯iv°7",
+			quality: "diminished",
+			notes: ["F♯", "A", "C", "E♭"],
+			degree: 4,
+			slot: 6,
+			guitarKind: "dim7",
 		},
-		Cmaj7: {
-			roman: "Imaj7",
+		"G7/C": {
+			roman: "V7",
 			quality: "major",
-			notes: ["C", "E", "G", "B"],
-			degree: 1,
-			slot: 0,
-			guitarKind: "maj7",
+			notes: ["G", "B", "D", "F"],
+			degree: 5,
+			slot: 1,
+			guitarKind: "7",
 		},
 	},
 	form: [
@@ -537,7 +543,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Gm"]],
+			harmony: [[0, "C♯dim7/G"]],
 			notes: [
 				[0, 1920, 55, 78, null, "lh"],
 				[240, 1680, 58, 78, null, "lh"],
@@ -579,7 +585,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Fm"]],
+			harmony: [[0, "Bdim7/F"]],
 			notes: [
 				[0, 1920, 53, 78, null, "lh"],
 				[240, 1680, 56, 78, null, "lh"],
@@ -747,7 +753,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "F♯dim"]],
+			harmony: [[0, "F♯dim7"]],
 			notes: [
 				[0, 1920, 42, 78, null, "lh"],
 				[240, 1680, 48, 78, null, "lh"],
@@ -768,7 +774,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Fm/A♭"]],
+			harmony: [[0, "Bdim7/A♭"]],
 			notes: [
 				[0, 1920, 44, 78, null, "lh"],
 				[240, 1680, 53, 78, null, "lh"],
@@ -873,7 +879,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Cm/G"]],
+			harmony: [[0, "F♯dim7/G"]],
 			notes: [
 				[0, 1920, 43, 78, null, "lh"],
 				[240, 1680, 51, 78, null, "lh"],
@@ -915,7 +921,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "C"]],
+			harmony: [[0, "C7"]],
 			notes: [
 				[0, 1920, 36, 78, null, "lh"],
 				[240, 1680, 48, 78, null, "lh"],
@@ -957,7 +963,7 @@ export const PRELUDE_IN_C_MAJOR_BWV_846_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Cmaj7"]],
+			harmony: [[0, "G7/C"]],
 			notes: [
 				[0, 3840, 36, 78, null, "lh"],
 				[240, 3600, 47, 78, null, "lh"],

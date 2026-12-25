@@ -22,7 +22,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 		harmonyHook:
 			"Textbook ragtime Circle-of-Fifths engine: leaps three steps clockwise to E (V/ii), then falls counter-clockwise step by step (E → A7 → D7 → G) right back home.",
 		practiceTips: [
-			"Follow the big Circle-of-Fifths wheel during Bars 2–8: watch E jump to the sharp side and march straight back clockwise-to-home (E → A7 → D7 → G).",
+			"Follow the big Circle-of-Fifths wheel during Bars 2–8: watch E jump to the sharp side and march straight back counter-clockwise (E → A7 → D7 → G).",
 			"Spot the classic ragtime turnaround in Bars 26–29 & 54–57: C → C♯dim → D7 → B♭dim → Am → G walks chromatically upward and downward.",
 			"In Section 3 (Bars 58–68), watch the bass climb stepwise A → B → C → D under Am – F♯dim/A – G/B – Am/C – D5.",
 		],
@@ -119,14 +119,14 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			guitarKind: "maj7",
 		},
 		E: {
-			roman: "V/ii",
+			roman: "VI",
 			quality: "major",
 			notes: ["E", "G♯", "B"],
 			degree: 6,
 			slot: 4,
 		},
 		A7: {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["A", "C♯", "E", "G"],
 			degree: 2,
@@ -156,7 +156,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			slot: 3,
 		},
 		"B7/A": {
-			roman: "V7/vi",
+			roman: "III7",
 			quality: "major",
 			notes: ["B", "D♯", "F♯", "A"],
 			degree: 3,
@@ -193,7 +193,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			slot: 7,
 		},
 		"E7/B": {
-			roman: "V7/ii",
+			roman: "VI7",
 			quality: "major",
 			notes: ["E", "G♯", "B", "D"],
 			degree: 6,
@@ -296,7 +296,7 @@ export const CANNONBALL_RAG_GUITAR_SPEC: SongDocument = {
 			guitarKind: "add9",
 		},
 		"F♯7": {
-			roman: "V7/iii",
+			roman: "VII7",
 			quality: "major",
 			notes: ["F♯", "A♯", "C♯", "E"],
 			degree: 7,

@@ -36,9 +36,9 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 1–8",
 				startStepIndex: 0,
 				endStepIndex: 7,
-				progressionTag: "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/B♭ – Em",
+				progressionTag: "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/A♯ – E",
 				insight:
-					"Pairs shimmering Eadd9 and 3-bar B7 tension with a deceptive vi7 twist (Bar 5) and secondary dominant F♯7/B♭ (V7/V) before dipping onto Em.",
+					"Pairs shimmering Eadd9 and 3-bar B7 tension with a deceptive vi7 twist (Bar 5) and secondary dominant F♯7/A♯ (V7/V) resolving cleanly onto E Major.",
 			},
 			{
 				id: "lagrima-sec-2",
@@ -46,9 +46,9 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 9–16",
 				startStepIndex: 8,
 				endStepIndex: 15,
-				progressionTag: "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/B♭ – Em",
+				progressionTag: "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/A♯ – E",
 				insight:
-					"Repeats the E Major theme cleanly, reinforcing the B7 → C♯m7 deceptive cadence and smooth bass voice leading.",
+					"Repeats the E Major theme cleanly, reinforcing the B7 → C♯m7 deceptive cadence and smooth bass voice leading into the E Major close.",
 			},
 			{
 				id: "lagrima-sec-3",
@@ -75,13 +75,13 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 	barNotes: {
 		"1": {
 			roleLabel: "Tonic · Add9 Sparkle",
-			cardSummary: "Eadd9 chimes open E–F♯ shimmer; turns to B7/E♭",
+			cardSummary: "Eadd9 chimes open E–F♯ shimmer; turns to B7/D♯",
 			whatItDoes:
-				"Opens E Major (I) with a bell-like F♯ (9th) above the triad before stepping to 1st-inversion B7/E♭ on beat 3.",
+				"Opens E Major (I) with a bell-like F♯ (9th) above the triad before stepping to 1st-inversion B7/D♯ on beat 3.",
 			biggerPicture:
 				"Establishes the singing waltz texture and launches the A section's opening 4-bar dominant tension arc.",
 			whyItWorks:
-				"F♯ sits right next to G♯ on the high E/B strings for guitar resonance, while the bass slips down a half-step (E → D♯/E♭).",
+				"F♯ sits right next to G♯ on the high E/B strings for guitar resonance, while the bass slips down a half-step (E → D♯).",
 		},
 		"5": {
 			roleLabel: "Deceptive Cadence",
@@ -113,7 +113,7 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "add9",
 		},
-		"B7/E♭": {
+		"B7/D♯": {
 			roman: "V7",
 			quality: "major",
 			notes: ["B", "D♯", "F♯", "A"],
@@ -151,8 +151,8 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			degree: 2,
 			slot: 3,
 		},
-		"F♯7/B♭": {
-			roman: "V7/V",
+		"F♯7/A♯": {
+			roman: "II7",
 			quality: "major",
 			notes: ["F♯", "A♯", "C♯", "E"],
 			degree: 2,
@@ -160,6 +160,13 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"E/B": {
+			roman: "I",
+			quality: "major",
+			notes: ["E", "G♯", "B"],
+			degree: 1,
+			slot: 4,
+		},
+		E: {
 			roman: "I",
 			quality: "major",
 			notes: ["E", "G♯", "B"],
@@ -219,7 +226,7 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "Eadd9"],
-				[1920, "B7/E♭"],
+				[1920, "B7/D♯"],
 			],
 			notes: [
 				[0, 480, 52, 78, null, [2, 2]],
@@ -246,7 +253,7 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "B7/E♭"]],
+			harmony: [[0, "B7/D♯"]],
 			notes: [
 				[0, 480, 52, 78, null, [2, 2]],
 				[0, 480, 68, 78, null, [5, 4]],
@@ -290,7 +297,7 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "F♯7/B♭"],
+				[0, "F♯7/A♯"],
 				[1920, "E/B"],
 			],
 			notes: [
@@ -306,7 +313,7 @@ export const LAGRIMA_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Em"]],
+			harmony: [[0, "E"]],
 			notes: [
 				[0, 960, 52, 78, null, [2, 2]],
 				[0, 960, 56, 78, null, [3, 1]],

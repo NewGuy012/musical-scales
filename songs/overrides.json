@@ -9,7 +9,16 @@
 		"instrument": "piano",
 		"category": "classical",
 		"title": "Prelude in C Major (BWV 846)",
-		"composerOrSource": "J.S. Bach · WTC Book I"
+		"composerOrSource": "J.S. Bach · WTC Book I",
+		"barHarmonies": {
+			"12": "C♯dim7/G",
+			"14": "Bdim7/F",
+			"22": "F♯dim7",
+			"23": "Bdim7/A♭",
+			"28": "F♯dim7/G",
+			"32": "C7",
+			"34": "G7/C"
+		}
 	},
 	"bee_gees_how_deep_is_your_love_guitar_both": {
 		"category": "modern"
@@ -18,7 +27,34 @@
 		"instrument": "piano",
 		"category": "classical",
 		"title": "Prelude in C Minor, Op. 28 No. 20",
-		"composerOrSource": "Frédéric Chopin"
+		"composerOrSource": "Frédéric Chopin",
+		"bpm": 44,
+		"barHarmonies": {
+			"5": [
+				[0, "Cm"],
+				[1, "A♭/C"],
+				[2, "Bdim7"],
+				[3, "Gm/B♭"]
+			],
+			"6": [
+				[0, "Am7"],
+				[1, "A♭7♭5"],
+				[2, "G"],
+				[3, "G7/F"]
+			],
+			"9": [
+				[0, "Cm"],
+				[1, "A♭/C"],
+				[2, "Bdim7"],
+				[3, "Gm/B♭"]
+			],
+			"10": [
+				[0, "Am7"],
+				[1, "A♭7♭5"],
+				[2, "G"],
+				[3, "G7/F"]
+			]
+		}
 	},
 	"corelli_op3_no1_grave_violin": {
 		"instrument": "violin",
@@ -48,7 +84,11 @@
 		"instrument": "guitar",
 		"category": "classical",
 		"title": "Lágrima",
-		"composerOrSource": "Francisco Tárrega"
+		"composerOrSource": "Francisco Tárrega",
+		"barHarmonies": {
+			"8": "E",
+			"16": "E"
+		}
 	},
 	"tommy_emmanuel_amazing_grace_guitar_both": {
 		"category": "modern"

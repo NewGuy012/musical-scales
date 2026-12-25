@@ -1,13 +1,13 @@
 {
 	"bach_wtc1_prelude_01_c_major_piano": {
-		"theorySummary": "35-bar masterclass in harmonic voice leading over unbroken arpeggios: opens with a textbook C bass pedal (I–ii7–V7–I), modulates clockwise to G Major (V), descends chromatically through diminished & borrowed minor color, and rests over an 8-bar G dominant pedal before a plagal coda.",
+		"theorySummary": "35-bar masterclass in harmonic voice leading over unbroken arpeggios: opens with a textbook C bass pedal (I–ii7–V7–I), modulates clockwise to G Major (V), descends chromatically through diminished 7th pivots (C♯°7/G, B°7/F, F♯°7), and rests over an 8-bar G dominant pedal before a C7 → F → G7/C → C coda.",
 		"studyGuide": {
 			"vibeAndSound": "Shimmering, harp-like broken chords across 35 steady bars—every measure changes harmonic pressure by shifting just one or two notes smoothly by step.",
-			"harmonyHook": "A living textbook of Circle of Fifths gravity, 3rd-inversion 7th chords (7th in the bass forcing a half-step drop), chromatic inner voices, and pedal-point suspense.",
+			"harmonyHook": "A living textbook of Circle of Fifths gravity, 3rd-inversion 7th chords (7th in the bass forcing a half-step drop), diminished 7th pivots, and dominant/tonic pedal-point suspense.",
 			"practiceTips": [
 				"Play just the two-note left-hand shapes in Bars 1–4 first to hear how C stays anchored in the bass while Dm7/C steps down to G7/B and back to C.",
-				"Trace the chromatic descent in Bars 12–15 (G → Gm → Dm/F → Fm → C/E): one inner voice falls half-step by half-step (B → B♭ → A → A♭ → G).",
-				"Notice Bars 24–31 all sit on a G bass pedal—tension builds right over the dominant bass before resolving in Bar 32."
+				"Trace the chromatic descent in Bars 11–15 (G → C♯°7/G → Dm/F → B°7/F → C/E): diminished 7th pivots connect each stepwise bass note seamlessly.",
+				"Notice Bars 24–31 sit on a G bass pedal (including F♯°7/G in Bar 28), then Bars 32–35 anchor a C tonic pedal beneath C7 → F → G7/C → C."
 			],
 			"sections": [
 				{
@@ -34,8 +34,8 @@
 					"barRange": "Bars 12–19",
 					"startStepIndex": 11,
 					"endStepIndex": 18,
-					"progressionTag": "Gm – Dm/F – Fm – C/E – Fmaj7/E – Dm – G – C",
-					"insight": "Melts G Major back to C Major by flattening B to B♭ (Gm) and A to A♭ (Fm), letting the bass walk smoothly down F → E → D → G → C."
+					"progressionTag": "C♯dim7/G – Dm/F – Bdim7/F – C/E – Fmaj7/E – Dm – G – C",
+					"insight": "Uses diminished 7th pivots (C♯°7/G with B♭/C♯ and B°7/F with A♭/B) to walk the bass smoothly down G → F → E → D → G → C."
 				},
 				{
 					"id": "bwv846-sec-4",
@@ -43,17 +43,17 @@
 					"barRange": "Bars 20–24",
 					"startStepIndex": 19,
 					"endStepIndex": 23,
-					"progressionTag": "C7 – F – F♯dim – Fm/A♭ – G7",
-					"insight": "Adds B♭ to turn C into V7/IV (pushing to F), then squeezes F → F♯ → A♭ toward the G7 dominant cadence."
+					"progressionTag": "C7 – F – F♯dim7 – Bdim7/A♭ – G7",
+					"insight": "Adds B♭ to turn C into V7/IV (pushing to F), then tightens through symmetric F♯dim7 and Bdim7/A♭ toward the G7 dominant cadence."
 				},
 				{
 					"id": "bwv846-sec-5",
-					"title": "5. Dominant G Pedal & Coda",
+					"title": "5. Dominant G Pedal & C Pedal Coda",
 					"barRange": "Bars 25–35",
 					"startStepIndex": 24,
 					"endStepIndex": 34,
-					"progressionTag": "C/G – G7 – Cm/G – C/G – G7 – C – F – Cmaj7 – C",
-					"insight": "Suspends C/G, G7, and even minor Cm/G over an unbroken G bass pedal before resolving to C and adding a gentle IV → I plagal sigh."
+					"progressionTag": "C/G – G7 – F♯dim7/G – C/G – G7 – C7 – F – G7/C – C",
+					"insight": "Suspends C/G, G7, and biting F♯dim7/G over a G dominant pedal before anchoring the final C pedal through C7 → F → G7/C → C."
 				}
 			]
 		},
@@ -94,21 +94,21 @@
 				"whyItWorks": "C7's E–B♭ tritone pulls straight into F Major (E steps up to F while B♭ drops a half-step to A), resolving counter-clockwise by 5th."
 			},
 			"28": {
-				"roleLabel": "Parallel Minor Color",
-				"cardSummary": "Darkens C/G with E♭ over the G pedal",
-				"whatItDoes": "Temporarily swaps major E for parallel-minor E♭ (Cm/G) while keeping the insistent G dominant bass ringing below.",
-				"biggerPicture": "Adds a poignant shadow right in the middle of the 8-bar G dominant pedal (Bars 24–31) before brightening back to C/G.",
-				"whyItWorks": "Chromatic voice leading (E → E♭ → E) creates intense longing over the stationary G bass without changing the chord's dominant-pedal anchor."
+				"roleLabel": "Diminished 7th over G Pedal",
+				"cardSummary": "Biting F♯dim7 rings over the sustained G pedal",
+				"whatItDoes": "Voices F♯dim7 (F♯ · A · C · E♭) directly over the insistent G dominant bass pedal—sharper and more urgent than a simple minor triad.",
+				"biggerPicture": "Creates the dramatic tension peak inside the 8-bar G dominant pedal (Bars 24–31) before relaxing back to C/G in Bar 29.",
+				"whyItWorks": "F♯ and E♭ squeeze symmetrically inward around G and D while holding G anchored in the bass."
 			}
 		}
 	},
 	"chopin_prelude_op28_no20_c_minor_piano": {
-		"theorySummary": "13-bar Romantic harmony jewel in C Minor: opens with a solemn funeral-march cadence (i–iv7–V–i), sequences it down a major 3rd to A♭ (VI), descends down a 6-note chromatic bass line (C–B–B♭–A–A♭–G) under diminished & tritone-sub tension, and whispers an unforgettable pp echo.",
+		"theorySummary": "13-bar Largo Romantic jewel in C Minor: opens with a solemn funeral-march cadence (i–iv7–V–i), sequences it down a major 3rd to A♭ (♭VI), descends down a 6-note chromatic bass line (C–B–B♭–A–A♭–G) featuring a French augmented 6th (A♭7♭5), and whispers an unforgettable pp echo.",
 		"studyGuide": {
-			"vibeAndSound": "Heavy, orchestral piano block chords marching in dotted rhythms—opening ff like a funeral procession before dropping to p and a ghostly pp echo.",
-			"harmonyHook": "Packs four chords per bar so every beat shifts voice leading: sequential transposition (Cm → A♭), a 6-step chromatic bass walk, and tritone-like A♭7 → G7 tension.",
+			"vibeAndSound": "Heavy, orchestral piano block chords marching Largo (44 BPM) in dotted rhythms—opening ff like a funeral procession before dropping to p and a ghostly pp echo.",
+			"harmonyHook": "Packs four chords per bar so every beat shifts voice leading: sequential transposition (Cm → A♭), a 6-step chromatic bass walk, and French augmented-6th (A♭–C–D–F♯) pull into G.",
 			"practiceTips": [
-				"Notice how Bar 2 copies Bar 1's exact chord shape (i → iv7 → V → i) starting on A♭ (VI) instead of Cm (i).",
+				"Notice how Bar 2 copies Bar 1's exact chord shape (i → iv7 → V → i) starting on A♭ (♭VI) instead of Cm (i).",
 				"Trace the slow chromatic bass descent across Bars 5–6: C → B → B♭ → A → A♭ → G.",
 				"Compare Bars 9–12 (pp) against Bars 5–8 (p)—same aching descent, transformed purely by soft dynamics and register."
 			],
@@ -120,7 +120,7 @@
 					"startStepIndex": 0,
 					"endStepIndex": 3,
 					"progressionTag": "Cm – A♭ – G7 – D7/G",
-					"insight": "States a full minor cadence inside Bar 1, sequences it down to A♭ (VI) in Bar 2, drives through V7/iv (C7 → Fm) in Bar 3, and pauses on a dramatic half cadence in Bar 4."
+					"insight": "States a full minor cadence inside Bar 1, sequences it down to A♭ (♭VI) in Bar 2, drives through V7/iv (C7 → Fm) in Bar 3, and pauses on a dramatic half cadence in Bar 4."
 				},
 				{
 					"id": "chopin20-sec-2",
@@ -128,8 +128,8 @@
 					"barRange": "Bars 5–8",
 					"startStepIndex": 4,
 					"endStepIndex": 7,
-					"progressionTag": "Cm – Bm – Gm/B♭ – Am7 – A♭7 – G7 – Cm",
-					"insight": "Glides down a chromatic bass staircase (C → B → B♭ → A → A♭ → G) in Bars 5–6, resolving via a tight Bar 7 cadence and Bar 8 Neapolitan D♭ → G7 → Cm turn."
+					"progressionTag": "Cm – A♭/C – Bdim7 – Gm/B♭ – Am7 – A♭7♭5 – G – Cm",
+					"insight": "Glides down a chromatic bass staircase (C → B → B♭ → A → A♭ → G) in Bars 5–6 through French augmented-6th A♭7♭5, resolving via a Bar 7 cadence and Bar 8 Neapolitan D♭ → G7 → Cm turn."
 				},
 				{
 					"id": "chopin20-sec-3",
@@ -137,7 +137,7 @@
 					"barRange": "Bars 9–13",
 					"startStepIndex": 8,
 					"endStepIndex": 12,
-					"progressionTag": "Bm – Gm/B♭ – Am7 – A♭7 – G7 – Cm",
+					"progressionTag": "Cm – A♭/C – Bdim7 – Gm/B♭ – Am7 – A♭7♭5 – G – Cm",
 					"insight": "Replays the chromatic descent at a hushed pp before settling onto one bare, solemn C Minor final chord in Bar 13."
 				}
 			]
@@ -151,25 +151,25 @@
 				"whyItWorks": "Keeping C on top and in the outer voice frame lets the inner chord tones cycle smoothly from subdominant warmth (Fm7) through harmonic-minor leading tone B (G) back to Cm."
 			},
 			"2": {
-				"roleLabel": "Sequential Echo (VI)",
+				"roleLabel": "Sequential Echo (♭VI)",
 				"cardSummary": "Transposes Bar 1's cadence down into A♭",
-				"whatItDoes": "Opens on warm submediant A♭ (VI) and cycles A♭ → D♭ → E♭7 → A♭, momentarily visiting A♭ Major as a mini key.",
+				"whatItDoes": "Opens on warm submediant A♭ (♭VI) and cycles A♭ → D♭ → E♭7 → A♭, momentarily visiting A♭ Major as a mini key.",
 				"biggerPicture": "Answers Bar 1's C Minor phrase with a major-key sequential echo a major 3rd lower.",
 				"whyItWorks": "Shares C and E♭ with Cm so the sudden leap to A♭ feels cohesive, while E♭7's G–D♭ tritone cleanly cadences onto A♭."
 			},
 			"5": {
 				"roleLabel": "Chromatic Bass Launch",
 				"cardSummary": "Starts chromatic bass walk C → B → B♭",
-				"whatItDoes": "Lands on C Minor (i) from Bar 4's dominant, then immediately slips down via Bm and Gm/B♭ to start a long lament bass.",
+				"whatItDoes": "Moves Cm → A♭/C → Bdim7 → Gm/B♭, slipping past leading-tone diminished tension on the way down the lament bass.",
 				"biggerPicture": "Opens Section 2's tender piano (p) chromatic descent spanning Bars 5–6 before Bar 7's cadence.",
-				"whyItWorks": "Each beat drops the bass exactly one half-step (C → B → B♭) while holding G on top as a common melodic anchor."
+				"whyItWorks": "Each beat drops the bass smoothly (C → B → B♭) while holding inner voices tightly connected."
 			},
 			"6": {
-				"roleLabel": "Chromatic Slide → V7",
-				"cardSummary": "Chromatic A → A♭ → G bass lands on G7",
-				"whatItDoes": "Continues the falling bass from Bar 5 (Am7 → A♭7 → G7 → G7/F), adding raised 6th A and borrowed A♭7 color before V7.",
+				"roleLabel": "French +6 → V7",
+				"cardSummary": "Chromatic A → A♭ → G bass with French +6",
+				"whatItDoes": "Continues the falling bass from Bar 5 (Am7 → A♭7♭5 → G → G7/F), spotlighting the French augmented-6th chord (A♭–C–D–F♯) before dominant G.",
 				"biggerPicture": "Climaxes the 2-bar chromatic bass lament (C–B–B♭–A–A♭–G) and sets up Bar 7's resolution onto Cm/E♭.",
-				"whyItWorks": "A♭7 sits one half-step above G7 (a tritone-sub style push) before stepping down onto G7/F, whose 7th (F) pulls downward to E♭ in Bar 7."
+				"whyItWorks": "A♭ and F♯ expand outward by half-step symmetrically onto G octaves, making the arrival on V intensely inevitable."
 			}
 		}
 	},
@@ -177,10 +177,10 @@
 		"theorySummary": "78-bar Viennese miniature in F Minor: alternates plaintive minor dance themes with Dorian IV7 (B♭7) lifts, sunlit A♭ / D♭ major episodes, and a magical Bar 68 Picardy third modulation to F Major that glows peacefully to the end.",
 		"studyGuide": {
 			"vibeAndSound": "Light, folk-like 2/4 staccato accompaniment under a wistful, singing melody—playful yet bittersweet, ending with an unexpected ray of F Major sunshine.",
-			"harmonyHook": "Showcases modal color in F Minor: raised Dorian 6th (B♭7 = IV7), smooth relative-major detours to A♭ (III) and D♭ (VI), and a Picardy-third ending in F Major.",
+			"harmonyHook": "Showcases modal color in F Minor: raised Dorian 6th (B♭7 = IV7), smooth relative-major detours to A♭ (♭III) and D♭ (♭VI), and a Picardy-third ending in F Major.",
 			"practiceTips": [
 				"Notice how Bar 3 uses B♭7 (major IV7 with D♮) instead of B♭m (iv)—that single raised note gives Schubert's melody its signature sweet-sour ache.",
-				"Hear how Bars 19–34 step sideways into bright A♭ Major (III) and D♭ Major (VI) before C7 pulls everything back to F Minor.",
+				"Hear how Bars 19–34 step sideways into bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 pulls everything back to F Minor.",
 				"Listen closely at Bars 65–68: Am (♯iii) nudges the ear up toward F Major so the final 11 bars bloom in pure major."
 			],
 			"sections": [
@@ -200,7 +200,7 @@
 					"startStepIndex": 18,
 					"endStepIndex": 34,
 					"progressionTag": "A♭ – D♭maj7 – A♭add9 – B♭add9 – E♭7 – C7",
-					"insight": "Moves cleanly into bright A♭ Major (III) and D♭maj7 (VImaj7) before C7 (V7) reasserts F Minor's dominant pull."
+					"insight": "Moves cleanly into bright A♭ Major (♭III) and D♭maj7 (♭VImaj7) before C7 (V7) reasserts F Minor's dominant pull."
 				},
 				{
 					"id": "schub780-sec-3",
@@ -227,7 +227,7 @@
 				"roleLabel": "Dorian IV7 Color",
 				"cardSummary": "Raised D♮ turns iv into sweet-sour B♭7",
 				"whatItDoes": "Substitutes bright major-quality Dorian IV7 (B♭7) for natural minor iv (B♭m), introducing D♮ outside F Minor.",
-				"biggerPicture": "Gives Section 1's opening dance theme its signature Schubertian lift before stepping smoothly into A♭ (III) in Bar 4.",
+				"biggerPicture": "Gives Section 1's opening dance theme its signature Schubertian lift before stepping smoothly into A♭ (♭III) in Bar 4.",
 				"whyItWorks": "D♮ creates a buoyant half-step neighbor motion back toward D♭/C while sharing F and A♭ with the surrounding F Minor / A♭ chords."
 			},
 			"68": {
@@ -256,8 +256,8 @@
 					"barRange": "Bars 1–8",
 					"startStepIndex": 0,
 					"endStepIndex": 7,
-					"progressionTag": "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/B♭ – Em",
-					"insight": "Pairs shimmering Eadd9 and 3-bar B7 tension with a deceptive vi7 twist (Bar 5) and secondary dominant F♯7/B♭ (V7/V) before dipping onto Em."
+					"progressionTag": "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/A♯ – E",
+					"insight": "Pairs shimmering Eadd9 and 3-bar B7 tension with a deceptive vi7 twist (Bar 5) and secondary dominant F♯7/A♯ (V7/V) resolving cleanly onto E Major."
 				},
 				{
 					"id": "lagrima-sec-2",
@@ -265,8 +265,8 @@
 					"barRange": "Bars 9–16",
 					"startStepIndex": 8,
 					"endStepIndex": 15,
-					"progressionTag": "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/B♭ – Em",
-					"insight": "Repeats the E Major theme cleanly, reinforcing the B7 → C♯m7 deceptive cadence and smooth bass voice leading."
+					"progressionTag": "Eadd9 – B7 – C♯m7/B – F♯m – F♯7/A♯ – E",
+					"insight": "Repeats the E Major theme cleanly, reinforcing the B7 → C♯m7 deceptive cadence and smooth bass voice leading into the E Major close."
 				},
 				{
 					"id": "lagrima-sec-3",
@@ -291,10 +291,10 @@
 		"barNotes": {
 			"1": {
 				"roleLabel": "Tonic · Add9 Sparkle",
-				"cardSummary": "Eadd9 chimes open E–F♯ shimmer; turns to B7/E♭",
-				"whatItDoes": "Opens E Major (I) with a bell-like F♯ (9th) above the triad before stepping to 1st-inversion B7/E♭ on beat 3.",
+				"cardSummary": "Eadd9 chimes open E–F♯ shimmer; turns to B7/D♯",
+				"whatItDoes": "Opens E Major (I) with a bell-like F♯ (9th) above the triad before stepping to 1st-inversion B7/D♯ on beat 3.",
 				"biggerPicture": "Establishes the singing waltz texture and launches the A section's opening 4-bar dominant tension arc.",
-				"whyItWorks": "F♯ sits right next to G♯ on the high E/B strings for guitar resonance, while the bass slips down a half-step (E → D♯/E♭)."
+				"whyItWorks": "F♯ sits right next to G♯ on the high E/B strings for guitar resonance, while the bass slips down a half-step (E → D♯)."
 			},
 			"5": {
 				"roleLabel": "Deceptive Cadence",
@@ -319,7 +319,7 @@
 			"harmonyHook": "Exploits open guitar strings (E and B) as resonant pedals underneath shifting chromatic chords, applied dominants (E7 → Am, F♯7 → B7), and sliding diminished bridges.",
 			"practiceTips": [
 				"Keep your right-hand arpeggio pattern relaxed and mechanical so you can listen purely to the left hand walking up and down the bass strings.",
-				"Notice Bars 11–12 (E/A♭ → E/B) and 23–24 (E7): Villa-Lobos turns the tonic E into major/dominant V/iv to pull into A Minor (iv).",
+				"Notice Bars 11–12 (E/G♯ → E/B) and 23–24 (E7): Villa-Lobos turns the tonic E into major/dominant V/iv to pull into A Minor (iv).",
 				"Spot the sliding diminished chords (Edim in Bars 31–32 & 37–38) gliding effortlessly against open E and B strings."
 			],
 			"sections": [
@@ -329,7 +329,7 @@
 					"barRange": "Bars 1–15",
 					"startStepIndex": 0,
 					"endStepIndex": 14,
-					"progressionTag": "Em – Am/E – B7/F♯ – E/A♭ – Am – Em7",
+					"progressionTag": "Em – Am/E – B7/F♯ – E/G♯ – Am – Em7",
 					"insight": "Locks the right-hand arpeggio pattern over Em and Am/E pedals, passes through B7, and brightens E to major (V/iv) to pull warmly into Am."
 				},
 				{
@@ -347,7 +347,7 @@
 					"barRange": "Bars 33–46",
 					"startStepIndex": 32,
 					"endStepIndex": 45,
-					"progressionTag": "Am/E – E7 – Edim – Am/E – Em – Bmaj7/B♭",
+					"progressionTag": "Am/E – E7 – Edim – Am/E – Em – Bmaj7/A♯",
 					"insight": "Repeats the E7–Edim–Am cycle higher up, then drops onto tonic Em and surprises the ear with lush Bmaj7 in Bar 46."
 				},
 				{
@@ -365,7 +365,7 @@
 			"11": {
 				"roleLabel": "Secondary Dom. → iv",
 				"cardSummary": "Brightens Em to E (V/iv) aiming at Am",
-				"whatItDoes": "Turns dark Em into bright E Major (with 3rd G♯/A♭ in the bass), transforming tonic into an active secondary dominant V/iv.",
+				"whatItDoes": "Turns dark Em into bright E Major (with 3rd G♯ in the bass), transforming tonic into an active secondary dominant V/iv.",
 				"biggerPicture": "Pulls the opening E Minor phrase up toward A Minor (iv) in Bar 13, breaking out of the tonic pedal.",
 				"whyItWorks": "Raising G to G♯ creates a half-step leading tone straight into A, while keeping open high strings ringing over the fretted bass."
 			},
@@ -402,7 +402,7 @@
 					"barRange": "Bars 1–8",
 					"startStepIndex": 0,
 					"endStepIndex": 7,
-					"progressionTag": "B – Bmaj7 – Emaj7/B – A♭m7/F♯ – B – F♯5",
+					"progressionTag": "B – Bmaj7 – Emaj7/B – G♯m7/F♯ – B – F♯5",
 					"insight": "Drifts gently over a B bass pedal (B → Bmaj7 → Emaj7/B) and steps down through vi7/7th-in-bass (G♯m7/F♯) before F♯5 opens the pre-chorus."
 				},
 				{
@@ -411,8 +411,8 @@
 					"barRange": "Bars 9–18",
 					"startStepIndex": 8,
 					"endStepIndex": 17,
-					"progressionTag": "B/F♯ – E♭7 – C♯m – Eadd9/F♯ – B – A♭m7 – C♯m7 – E – C♯7/B",
-					"insight": "Uses D♯7/E♭7 (V7/vi) to lean into ii (C♯m), suspends IV/5 (Eadd9/F♯), and sparks a bright C♯7 (V7/V) lift toward the chorus."
+					"progressionTag": "B/F♯ – D♯7 – C♯m – Eadd9/F♯ – B – G♯m7 – C♯m7 – E – C♯7/B",
+					"insight": "Uses D♯7 (V7/vi) to lean into ii (C♯m), suspends IV/5 (Eadd9/F♯), and sparks a bright C♯7 (V7/V) lift toward the chorus."
 				},
 				{
 					"id": "hdiyl-sec-3",
@@ -420,8 +420,8 @@
 					"barRange": "Bars 19–33",
 					"startStepIndex": 18,
 					"endStepIndex": 32,
-					"progressionTag": "C♯m7 – A – E♭m7/F♯ – B – Em – A♭7 – Eadd9 – Em – B",
-					"insight": "Swells with borrowed ♭VII (A), secondary dominant G♯7/A♭7 (V7/ii), and the iconic bittersweet minor plagal cadence Em (iv) → B (I)."
+					"progressionTag": "C♯m7 – A – D♯m7/F♯ – B – Em – G♯7 – Eadd9 – Em – B",
+					"insight": "Swells with borrowed ♭VII (A), secondary dominant G♯7 (V7/ii), and the iconic bittersweet minor plagal cadence Em (iv) → B (I)."
 				},
 				{
 					"id": "hdiyl-sec-4",
@@ -429,7 +429,7 @@
 					"barRange": "Bars 34–59",
 					"startStepIndex": 33,
 					"endStepIndex": 58,
-					"progressionTag": "C♯m – E♭7 – Eadd9/F♯ – B – A – Em – B – F♯sus4",
+					"progressionTag": "C♯m – D♯7 – Eadd9/F♯ – B – A – Em – B – F♯sus4",
 					"insight": "Returns through the shimmering pre-chorus and chorus hooks before suspending cleanly on F♯sus4 → F♯sus2 for the outro build."
 				},
 				{
@@ -438,8 +438,8 @@
 					"barRange": "Bars 60–74",
 					"startStepIndex": 59,
 					"endStepIndex": 73,
-					"progressionTag": "B – A♭m7/F♯ – Em – C♯m – A♭7 – Eadd9 – Em – B",
-					"insight": "Revisits the emotional Em (iv) and A♭7 (V7/ii) chorus climb one last time, settling through F♯sus4 → B5 onto pure B Major."
+					"progressionTag": "B – G♯m7/F♯ – Em – C♯m – G♯7 – Eadd9 – Em – B",
+					"insight": "Revisits the emotional Em (iv) and G♯7 (V7/ii) chorus climb one last time, settling through F♯sus4 → B5 onto pure B Major."
 				}
 			]
 		},
@@ -455,7 +455,7 @@
 				"roleLabel": "IV/5 Dominant Susp.",
 				"cardSummary": "Lush Eadd9 over F♯ bass acts as suspended V",
 				"whatItDoes": "Voices the IV chord (Eadd9) over the dominant 5th degree (F♯) in the bass—a classic pop/gospel 'slash-dominant' sound.",
-				"biggerPicture": "Bridges C♯m/E♭7 smoothly back into B Major in Bar 13 without needing a harsh F♯7.",
+				"biggerPicture": "Bridges C♯m/D♯7 smoothly back into B Major in Bar 13 without needing a harsh F♯7.",
 				"whyItWorks": "E, G♯, and B over F♯ act like F♯11 (9th, 11th, 13th), giving the tension of a dominant bass with the warmth of a IV chord."
 			},
 			"20": {
@@ -463,14 +463,14 @@
 				"cardSummary": "Modal A Major drops a whole step below B",
 				"whatItDoes": "Borrows A Major (♭VII) from Mixolydian/parallel minor, introducing out-of-key A♮ and E–C♯ color.",
 				"biggerPicture": "Gives the chorus hook ('And you come to me...') its unexpected open lift between C♯m7 and D♯m7/F♯.",
-				"whyItWorks": "Moving a whole step below tonic (A → B via E♭m7/F♯) sounds wider and gentler than a leading-tone dominant pull."
+				"whyItWorks": "Moving a whole step below tonic (A → B via D♯m7/F♯) sounds wider and gentler than a leading-tone dominant pull."
 			},
 			"29": {
 				"roleLabel": "Secondary Dom. → ii",
-				"cardSummary": "A♭7 (V7/ii) adds C♮ pull toward C♯m",
-				"whatItDoes": "Turns diatonic G♯m7 (vi7) into bright dominant A♭7/G♯7 (V7/ii), introducing chromatic C♮ (B♯) outside B Major.",
+				"cardSummary": "G♯7 (V7/ii) adds B♯ pull toward C♯m",
+				"whatItDoes": "Turns diatonic G♯m7 (vi7) into bright dominant G♯7 (V7/ii), introducing chromatic B♯ (enharmonic C♮) outside B Major.",
 				"biggerPicture": "Pushes the second half of the chorus through Eadd9 into C♯m (ii), elevating the emotional intensity before Em → B.",
-				"whyItWorks": "Raising B to C♮ creates a classic tritone (C♮ and G♭/F♯) longing to resolve counter-clockwise by 5th toward C♯m."
+				"whyItWorks": "Raising B to B♯ creates a classic tritone (B♯ and F♯) longing to resolve counter-clockwise by 5th toward C♯m."
 			},
 			"32": {
 				"roleLabel": "Minor Plagal Cadence",
@@ -642,7 +642,7 @@
 			"vibeAndSound": "Lightning-fast, train-chugging acoustic ragtime—rock-steady boom-chick alternating bass drives snappy, syncopated banjo-roll licks.",
 			"harmonyHook": "Textbook ragtime Circle-of-Fifths engine: leaps three steps clockwise to E (V/ii), then falls counter-clockwise step by step (E → A7 → D7 → G) right back home.",
 			"practiceTips": [
-				"Follow the big Circle-of-Fifths wheel during Bars 2–8: watch E jump to the sharp side and march straight back clockwise-to-home (E → A7 → D7 → G).",
+				"Follow the big Circle-of-Fifths wheel during Bars 2–8: watch E jump to the sharp side and march straight back counter-clockwise (E → A7 → D7 → G).",
 				"Spot the classic ragtime turnaround in Bars 26–29 & 54–57: C → C♯dim → D7 → B♭dim → Am → G walks chromatically upward and downward.",
 				"In Section 3 (Bars 58–68), watch the bass climb stepwise A → B → C → D under Am – F♯dim/A – G/B – Am/C – D5."
 			],
@@ -877,7 +877,7 @@
 			"practiceTips": [
 				"Follow Bars 1–4 closely: the bass holds G across G → Gmaj7 → Am7/G (an unbroken G pedal) before gently releasing to Em.",
 				"Notice the harmonic magic in Bar 7: dropping B to B♭ turns G Major into Gm for two beats, smoothly pivoting via F♯7 into B Minor (Bar 9).",
-				"Trace the romantic flat-side sequence in Bars 12–14: Am → Fm/G♯ → C7/G → Fmaj7 steps down chromatically before D7 brings you back home."
+				"Trace the romantic flat-side sequence in Bars 12–14: Am → Fm/A♭ → C7/G → Fmaj7 steps down chromatically before D7 brings you back home."
 			],
 			"sections": [
 				{
@@ -895,8 +895,8 @@
 					"barRange": "Bars 8–17",
 					"startStepIndex": 7,
 					"endStepIndex": 16,
-					"progressionTag": "Bm/F♯ – F♯7 – Bm – D7 – Fm/G♯ – C7 – Fmaj7 – D",
-					"insight": "Visits B Minor (iii), cascades through tender flat-side harmony (Fm/G♯ → C7 → Fmaj7), and pivots through Dm/A into D7 (V7)."
+					"progressionTag": "Bm/F♯ – F♯7 – Bm – D7 – Fm/A♭ – C7 – Fmaj7 – D",
+					"insight": "Visits B Minor (iii), cascades through tender flat-side harmony (Fm/A♭ → C7 → Fmaj7), and pivots through Dm/A into D7 (V7)."
 				},
 				{
 					"id": "swan-sec-3",
@@ -927,9 +927,9 @@
 			"13": {
 				"roleLabel": "Chromatic Sequence (IV7)",
 				"cardSummary": "C7/G chains from Fm toward Fmaj7",
-				"whatItDoes": "Follows borrowed Fm/G♯ (Bar 12) with bluesy/dominant C7 (IV7), pulling flatward via chromatic B♭.",
+				"whatItDoes": "Follows borrowed Fm/A♭ (Bar 12) with bluesy/dominant C7 (IV7), pulling flatward via chromatic B♭.",
 				"biggerPicture": "Steers the middle development cleanly onto remote Fmaj7 (♭VIImaj7) in Bar 14 before D Major re-centers G.",
-				"whyItWorks": "Fm/G♯ (A♭) steps down half-step in the bass to C7/G (G) → Fmaj7 (F), keeping every voice close together."
+				"whyItWorks": "Fm/A♭ (A♭) steps down half-step in the bass to C7/G (G) → Fmaj7 (F), keeping every voice close together."
 			}
 		}
 	},
@@ -989,7 +989,7 @@
 			"practiceTips": [
 				"In Bars 6–10, hear the classic D Major song progression (G → Em → A7 → D) turn bittersweet in Bar 14–16 via C (♭VII) → B (V/ii) → Em.",
 				"Trace the dramatic middle storm in Bars 27–38: C → C7 → F/C → Am → A♯m → A7 → A♯dim leaps boldly to the flat side before A7 pulls home to D.",
-				"In the coda (Bars 58–71), savor the magical side-steps around tonic D: C♯7 (Bar 59) and D♯7 → Gdim/A♯ (Bar 61) kiss D from a half-step below and above."
+				"In the coda (Bars 58–71), savor the magical side-steps around tonic D: C♯7 (Bar 59) and D♯7 → Gdim/B♭ (Bar 61) kiss D from a half-step below and above."
 			],
 			"sections": [
 				{
@@ -1025,7 +1025,7 @@
 					"barRange": "Bars 59–71",
 					"startStepIndex": 58,
 					"endStepIndex": 70,
-					"progressionTag": "C♯7 – D – D♯7 – Gdim/A♯ – D – G/B – F♯/A♯ – A7 – D",
+					"progressionTag": "C♯7 – D – D♯7 – Gdim/B♭ – D – G/B – F♯/A♯ – A7 – D",
 					"insight": "Floats gently around tonic D using half-step dominant neighbors (C♯7 below, D♯7 above), a warm F♯/A♯ → A7 cadence, and quiet final D chords."
 				}
 			]
@@ -1048,21 +1048,21 @@
 			"59": {
 				"roleLabel": "Chromatic Neighbor Dom.",
 				"cardSummary": "C♯7 kisses D from a half-step below",
-				"whatItDoes": "Places dominant C♯7 (V7/iii) directly between two D Major chords before stepping its 7th (B) down to A.",
+				"whatItDoes": "Places dominant C♯7 (a chromatic neighbor chord, not a resolving V7/iii) directly between two D Major chords before stepping its 7th (B) down to A.",
 				"biggerPicture": "Opens the dreamy coda's half-step harmonic halos (C♯7 below D in Bar 59, D♯7 above D in Bar 61).",
 				"whyItWorks": "C♯ and E♯ sit a single half-step below D and F♯, so resolving C♯7 straight up onto D Major feels weightless and shimmering."
 			}
 		}
 	},
 	"mozart_k156_mvt2_adagio_violin": {
-		"theorySummary": "88-bar Classical slow-movement quartet gem in E Minor (Adagio): contrasts poignant E Minor sighs (Em/G → B7/D♯) against luminous G Major (III) cantabile periods, then ventures through Neapolitan Fdim/G♯, A♯m, and F♯7/C♯ harmonic drama before a hushed recapitulation.",
+		"theorySummary": "88-bar Classical slow-movement quartet gem in E Minor (Adagio): contrasts poignant E Minor sighs (Em/G → B7/D♯) against luminous G Major (♭III) cantabile periods, then ventures through Neapolitan Fdim/A♭, A♯m, and F♯7/C♯ harmonic drama before a hushed recapitulation.",
 		"studyGuide": {
 			"vibeAndSound": "Intimate, tearful Classical chamber Adagio—sighing two-note motifs and delicate 1st-inversion suspensions carry Mozart's hallmark singing elegance.",
-			"harmonyHook": "Textbook sonata-form minor-key architecture: establishes E Minor via Em/G → B7/D♯, lifts smoothly to relative G Major (III) via A7 → D7, and explores chromatic diminished/V7/V drama in the development.",
+			"harmonyHook": "Textbook sonata-form minor-key architecture: establishes E Minor via Em/G → B7/D♯, lifts smoothly to relative G Major (♭III) via A7 → D7, and explores chromatic diminished/V7/V drama in the development.",
 			"practiceTips": [
 				"Notice the opening 2-bar sigh (Em/G → B7/D♯): putting G in the bass and D♯ in the bass makes the progression glide rather than thud on root chords.",
-				"Follow the sunny lift into G Major (III) starting at Bar 5: D7 → G (Bars 10–14) temporarily makes G feel like home.",
-				"In the development (Bars 29–50), watch how Fdim/G♯, A♯m, and F♯7 (V7/V) pull tension sharply before B7 resolves back to Em."
+				"Follow the sunny lift into G Major (♭III) starting at Bar 5: D7 → G (Bars 10–14) temporarily makes G feel like home.",
+				"In the development (Bars 29–50), watch how Fdim/A♭, A♯m, and F♯7 (V7/V) pull tension sharply before B7 resolves back to Em."
 			],
 			"sections": [
 				{
@@ -1072,7 +1072,7 @@
 					"startStepIndex": 0,
 					"endStepIndex": 13,
 					"progressionTag": "Em/G – B7/D♯ – B7 – G – Cmaj7 – A7 – D7 – G",
-					"insight": "Opens in tragic E Minor (Em/G → B7/D♯), then blooms into relative G Major (III) via Cmaj7 and an A7 → D7 → G cadence."
+					"insight": "Opens in tragic E Minor (Em/G → B7/D♯), then blooms into relative G Major (♭III) via Cmaj7 and an A7 → D7 → G cadence."
 				},
 				{
 					"id": "k156-sec-2",
@@ -1089,8 +1089,8 @@
 					"barRange": "Bars 29–51",
 					"startStepIndex": 28,
 					"endStepIndex": 50,
-					"progressionTag": "Fdim/G♯ – G7/B – A♯m – Bm – F♯7/C♯ – B/D♯ – Edim/A♯ – C7/E",
-					"insight": "Weaves Neapolitan Fdim/G♯, rising chromatic A♯m → Bm, and urgent F♯7 (V7/V) → B7 turns to drive back to E Minor in Bars 45–51."
+					"progressionTag": "Fdim/A♭ – G7/B – A♯m – Bm – F♯7/C♯ – B/D♯ – Edim/A♯ – C7/E",
+					"insight": "Weaves Neapolitan Fdim/A♭, rising chromatic A♯m → Bm, and urgent F♯7 (V7/V) → B7 turns to drive back to E Minor in Bars 45–51."
 				},
 				{
 					"id": "k156-sec-4",
@@ -1098,7 +1098,7 @@
 					"barRange": "Bars 52–88",
 					"startStepIndex": 51,
 					"endStepIndex": 87,
-					"progressionTag": "Em/G – B7/D♯ – G – Fdim/G♯ – F♯7/C♯ – B/D♯ – Em/B – Em",
+					"progressionTag": "Em/G – B7/D♯ – G – Fdim/A♭ – F♯7/C♯ – B/D♯ – Em/B – Em",
 					"insight": "Reprises the full thematic journey with heightened chromatic urgency (Bars 66–86) before settling calmly onto pure E Minor in Bar 88."
 				}
 			]
@@ -1112,18 +1112,18 @@
 				"whyItWorks": "F♯ and B stay closely connected while D♯ (a half-step below E) pulls urgently upward toward tonic E."
 			},
 			"10": {
-				"roleLabel": "Secondary Dom. → III",
-				"cardSummary": "D7 (V7/III) locks in bright G Major arrival",
-				"whatItDoes": "Fires dominant D7 (V7/III) right after A7 (Bar 9), resolving straight onto relative major G (III).",
+				"roleLabel": "Secondary Dom. → ♭III",
+				"cardSummary": "D7 (V7/♭III) locks in bright G Major arrival",
+				"whatItDoes": "Fires dominant D7 (V7/♭III) right after A7 (Bar 9), resolving straight onto relative major G (♭III).",
 				"biggerPicture": "Completes the Exposition's classic minor-to-relative-major modulation (Em → G Major) spanning Bars 5–14.",
 				"whyItWorks": "D7's tritone (F♯ and C) pulls inward into G and B, dropping cleanly counter-clockwise by 5th on the Circle of Fifths."
 			},
 			"29": {
 				"roleLabel": "Chromatic Dim. Pivot",
-				"cardSummary": "Fdim/G♯ jolts out of G Major into development",
-				"whatItDoes": "Introduces Neapolitan/chromatic diminished Fdim/G♯ (♭ii°) with borrowed F♮ before stepping onto Am (iv).",
+				"cardSummary": "Fdim/A♭ jolts out of G Major into development",
+				"whatItDoes": "Introduces chromatic diminished Fdim/A♭ (♭ii° / enharmonic G♯°7) with borrowed F♮ before stepping onto Am (iv).",
 				"biggerPicture": "Shatters Bar 28's serene G Major close to launch Mozart's turbulent harmonic development.",
-				"whyItWorks": "Fdim's G♯ bass walks by half-step directly into A Minor (G♯ → A), turning shock into smooth voice leading."
+				"whyItWorks": "The A♭ (enharmonic G♯) bass walks by half-step directly into A Minor (A♭/G♯ → A), turning shock into smooth voice leading."
 			}
 		}
 	}

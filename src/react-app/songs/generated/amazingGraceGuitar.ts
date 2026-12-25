@@ -223,7 +223,7 @@ export const AMAZING_GRACE_GUITAR_SPEC: SongDocument = {
 		Cdim7: {
 			roman: "♭vi°7",
 			quality: "diminished",
-			notes: ["C", "E♭", "G♭", "A"],
+			notes: ["C", "E♭", "G♭", "B𝄫"],
 			degree: 6,
 			slot: 0,
 			guitarKind: "dim7",
@@ -237,7 +237,7 @@ export const AMAZING_GRACE_GUITAR_SPEC: SongDocument = {
 			guitarKind: "m7",
 		},
 		"F♯9": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["F♯", "A♯", "C♯", "E"],
 			degree: 2,
@@ -290,7 +290,7 @@ export const AMAZING_GRACE_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"G♯7": {
-			roman: "V7/vi",
+			roman: "III7",
 			quality: "major",
 			notes: ["G♯", "B♯", "D♯", "F♯"],
 			degree: 3,
@@ -359,7 +359,7 @@ export const AMAZING_GRACE_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"F♯7": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["F♯", "A♯", "C♯", "E"],
 			degree: 2,

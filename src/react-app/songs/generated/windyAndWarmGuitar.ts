@@ -132,7 +132,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			slot: 0,
 		},
 		"C/E": {
-			roman: "III",
+			roman: "♭III",
 			quality: "major",
 			notes: ["C", "E", "G"],
 			degree: 3,
@@ -170,7 +170,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			guitarKind: "m7",
 		},
 		"Gadd9/A": {
-			roman: "VII",
+			roman: "♭VII",
 			quality: "major",
 			notes: ["G", "B", "D", "A"],
 			degree: 7,
@@ -192,7 +192,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "7",
 		},
-		"Amaj7/A♭": {
+		"Amaj7/G♯": {
 			roman: "Imaj7",
 			quality: "major",
 			notes: ["A", "C♯", "E", "G♯"],
@@ -201,7 +201,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			guitarKind: "maj7",
 		},
 		G7: {
-			roman: "VII7",
+			roman: "♭VII7",
 			quality: "major",
 			notes: ["G", "B", "D", "F"],
 			degree: 7,
@@ -209,7 +209,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"F♯m7": {
-			roman: "♯vi7",
+			roman: "vi7",
 			quality: "minor",
 			notes: ["F♯", "A", "C♯", "E"],
 			degree: 6,
@@ -224,14 +224,14 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			slot: 1,
 		},
 		C: {
-			roman: "III",
+			roman: "♭III",
 			quality: "major",
 			notes: ["C", "E", "G"],
 			degree: 3,
 			slot: 0,
 		},
 		F: {
-			roman: "VI",
+			roman: "♭VI",
 			quality: "major",
 			notes: ["F", "A", "C"],
 			degree: 6,
@@ -314,9 +314,9 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"G♯maj7/G": {
-			roman: "♯VIImaj7",
+			roman: "VIImaj7",
 			quality: "major",
-			notes: ["G♯", "B♯", "D♯", "G"],
+			notes: ["G♯", "B♯", "D♯", "F𝄪"],
 			degree: 7,
 			slot: 8,
 			guitarKind: "maj7",
@@ -713,7 +713,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "A5"],
-				[1920, "Amaj7/A♭"],
+				[1920, "Amaj7/G♯"],
 			],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],

@@ -144,7 +144,7 @@ export const CELLO_SUITE_NO_1_PRELUDE_BWV_1007_CELLO_SPEC: SongDocument = {
 			slot: 1,
 		},
 		"A7/C♯": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["A", "C♯", "E", "G"],
 			degree: 2,
@@ -181,7 +181,7 @@ export const CELLO_SUITE_NO_1_PRELUDE_BWV_1007_CELLO_SPEC: SongDocument = {
 			guitarKind: "m7",
 		},
 		"E7/D": {
-			roman: "V7/ii",
+			roman: "VI7",
 			quality: "major",
 			notes: ["E", "G♯", "B", "D"],
 			degree: 6,
@@ -297,7 +297,7 @@ export const CELLO_SUITE_NO_1_PRELUDE_BWV_1007_CELLO_SPEC: SongDocument = {
 			guitarKind: "m7",
 		},
 		A7: {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["A", "C♯", "E", "G"],
 			degree: 2,
@@ -305,7 +305,7 @@ export const CELLO_SUITE_NO_1_PRELUDE_BWV_1007_CELLO_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"A7/E": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["A", "C♯", "E", "G"],
 			degree: 2,

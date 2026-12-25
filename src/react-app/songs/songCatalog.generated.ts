@@ -14,10 +14,10 @@ export const GENERATED_SONG_CATALOG: SongCatalogEntry[] = [
 		keyMode: "minor",
 		keyLabel: "C Minor",
 		timeSignature: "4/4",
-		bpm: 120,
+		bpm: 44,
 		barCount: 13,
 		theorySummary:
-			"13-bar Romantic harmony jewel in C Minor: opens with a solemn funeral-march cadence (i–iv7–V–i), sequences it down a major 3rd to A♭ (VI), descends down a 6-note chromatic bass line (C–B–B♭–A–A♭–G) under diminished & tritone-sub tension, and whispers an unforgettable pp echo.",
+			"13-bar Largo Romantic jewel in C Minor: opens with a solemn funeral-march cadence (i–iv7–V–i), sequences it down a major 3rd to A♭ (♭VI), descends down a 6-note chromatic bass line (C–B–B♭–A–A♭–G) featuring a French augmented 6th (A♭7♭5), and whispers an unforgettable pp echo.",
 	},
 	{
 		id: "sonata-da-chiesa-op-3-no-1-grave-violin",
@@ -81,7 +81,7 @@ export const GENERATED_SONG_CATALOG: SongCatalogEntry[] = [
 		bpm: 88,
 		barCount: 35,
 		theorySummary:
-			"35-bar masterclass in harmonic voice leading over unbroken arpeggios: opens with a textbook C bass pedal (I–ii7–V7–I), modulates clockwise to G Major (V), descends chromatically through diminished & borrowed minor color, and rests over an 8-bar G dominant pedal before a plagal coda.",
+			"35-bar masterclass in harmonic voice leading over unbroken arpeggios: opens with a textbook C bass pedal (I–ii7–V7–I), modulates clockwise to G Major (V), descends chromatically through diminished 7th pivots (C♯°7/G, B°7/F, F♯°7), and rests over an 8-bar G dominant pedal before a C7 → F → G7/C → C coda.",
 	},
 	{
 		id: "cello-suite-no-1-prelude-bwv-1007-cello",
@@ -161,7 +161,7 @@ export const GENERATED_SONG_CATALOG: SongCatalogEntry[] = [
 		bpm: 40,
 		barCount: 88,
 		theorySummary:
-			"88-bar Classical slow-movement quartet gem in E Minor (Adagio): contrasts poignant E Minor sighs (Em/G → B7/D♯) against luminous G Major (III) cantabile periods, then ventures through Neapolitan Fdim/G♯, A♯m, and F♯7/C♯ harmonic drama before a hushed recapitulation.",
+			"88-bar Classical slow-movement quartet gem in E Minor (Adagio): contrasts poignant E Minor sighs (Em/G → B7/D♯) against luminous G Major (♭III) cantabile periods, then ventures through Neapolitan Fdim/A♭, A♯m, and F♯7/C♯ harmonic drama before a hushed recapitulation.",
 	},
 	{
 		id: "how-deep-is-your-love-guitar",

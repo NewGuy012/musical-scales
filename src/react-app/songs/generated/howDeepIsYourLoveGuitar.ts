@@ -34,7 +34,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 1–8",
 				startStepIndex: 0,
 				endStepIndex: 7,
-				progressionTag: "B – Bmaj7 – Emaj7/B – A♭m7/F♯ – B – F♯5",
+				progressionTag: "B – Bmaj7 – Emaj7/B – G♯m7/F♯ – B – F♯5",
 				insight:
 					"Drifts gently over a B bass pedal (B → Bmaj7 → Emaj7/B) and steps down through vi7/7th-in-bass (G♯m7/F♯) before F♯5 opens the pre-chorus.",
 			},
@@ -45,9 +45,9 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 				startStepIndex: 8,
 				endStepIndex: 17,
 				progressionTag:
-					"B/F♯ – E♭7 – C♯m – Eadd9/F♯ – B – A♭m7 – C♯m7 – E – C♯7/B",
+					"B/F♯ – D♯7 – C♯m – Eadd9/F♯ – B – G♯m7 – C♯m7 – E – C♯7/B",
 				insight:
-					"Uses D♯7/E♭7 (V7/vi) to lean into ii (C♯m), suspends IV/5 (Eadd9/F♯), and sparks a bright C♯7 (V7/V) lift toward the chorus.",
+					"Uses D♯7 (V7/vi) to lean into ii (C♯m), suspends IV/5 (Eadd9/F♯), and sparks a bright C♯7 (V7/V) lift toward the chorus.",
 			},
 			{
 				id: "hdiyl-sec-3",
@@ -55,9 +55,9 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 19–33",
 				startStepIndex: 18,
 				endStepIndex: 32,
-				progressionTag: "C♯m7 – A – E♭m7/F♯ – B – Em – A♭7 – Eadd9 – Em – B",
+				progressionTag: "C♯m7 – A – D♯m7/F♯ – B – Em – G♯7 – Eadd9 – Em – B",
 				insight:
-					"Swells with borrowed ♭VII (A), secondary dominant G♯7/A♭7 (V7/ii), and the iconic bittersweet minor plagal cadence Em (iv) → B (I).",
+					"Swells with borrowed ♭VII (A), secondary dominant G♯7 (V7/ii), and the iconic bittersweet minor plagal cadence Em (iv) → B (I).",
 			},
 			{
 				id: "hdiyl-sec-4",
@@ -65,7 +65,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 34–59",
 				startStepIndex: 33,
 				endStepIndex: 58,
-				progressionTag: "C♯m – E♭7 – Eadd9/F♯ – B – A – Em – B – F♯sus4",
+				progressionTag: "C♯m – D♯7 – Eadd9/F♯ – B – A – Em – B – F♯sus4",
 				insight:
 					"Returns through the shimmering pre-chorus and chorus hooks before suspending cleanly on F♯sus4 → F♯sus2 for the outro build.",
 			},
@@ -75,9 +75,9 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 60–74",
 				startStepIndex: 59,
 				endStepIndex: 73,
-				progressionTag: "B – A♭m7/F♯ – Em – C♯m – A♭7 – Eadd9 – Em – B",
+				progressionTag: "B – G♯m7/F♯ – Em – C♯m – G♯7 – Eadd9 – Em – B",
 				insight:
-					"Revisits the emotional Em (iv) and A♭7 (V7/ii) chorus climb one last time, settling through F♯sus4 → B5 onto pure B Major.",
+					"Revisits the emotional Em (iv) and G♯7 (V7/ii) chorus climb one last time, settling through F♯sus4 → B5 onto pure B Major.",
 			},
 		],
 	},
@@ -98,7 +98,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			whatItDoes:
 				"Voices the IV chord (Eadd9) over the dominant 5th degree (F♯) in the bass—a classic pop/gospel 'slash-dominant' sound.",
 			biggerPicture:
-				"Bridges C♯m/E♭7 smoothly back into B Major in Bar 13 without needing a harsh F♯7.",
+				"Bridges C♯m/D♯7 smoothly back into B Major in Bar 13 without needing a harsh F♯7.",
 			whyItWorks:
 				"E, G♯, and B over F♯ act like F♯11 (9th, 11th, 13th), giving the tension of a dominant bass with the warmth of a IV chord.",
 		},
@@ -110,17 +110,17 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			biggerPicture:
 				"Gives the chorus hook ('And you come to me...') its unexpected open lift between C♯m7 and D♯m7/F♯.",
 			whyItWorks:
-				"Moving a whole step below tonic (A → B via E♭m7/F♯) sounds wider and gentler than a leading-tone dominant pull.",
+				"Moving a whole step below tonic (A → B via D♯m7/F♯) sounds wider and gentler than a leading-tone dominant pull.",
 		},
 		"29": {
 			roleLabel: "Secondary Dom. → ii",
-			cardSummary: "A♭7 (V7/ii) adds C♮ pull toward C♯m",
+			cardSummary: "G♯7 (V7/ii) adds B♯ pull toward C♯m",
 			whatItDoes:
-				"Turns diatonic G♯m7 (vi7) into bright dominant A♭7/G♯7 (V7/ii), introducing chromatic C♮ (B♯) outside B Major.",
+				"Turns diatonic G♯m7 (vi7) into bright dominant G♯7 (V7/ii), introducing chromatic B♯ (enharmonic C♮) outside B Major.",
 			biggerPicture:
 				"Pushes the second half of the chorus through Eadd9 into C♯m (ii), elevating the emotional intensity before Em → B.",
 			whyItWorks:
-				"Raising B to C♮ creates a classic tritone (C♮ and G♭/F♯) longing to resolve counter-clockwise by 5th toward C♯m.",
+				"Raising B to B♯ creates a classic tritone (B♯ and F♯) longing to resolve counter-clockwise by 5th toward C♯m.",
 		},
 		"32": {
 			roleLabel: "Minor Plagal Cadence",
@@ -165,10 +165,10 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "maj7",
 		},
-		"A♭m7/F♯": {
+		"G♯m7/F♯": {
 			roman: "vi7",
 			quality: "minor",
-			notes: ["A♭", "C♭", "E♭", "G♭"],
+			notes: ["G♯", "B", "D♯", "F♯"],
 			degree: 6,
 			slot: 5,
 			guitarKind: "m7",
@@ -187,10 +187,10 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			degree: 1,
 			slot: 5,
 		},
-		"E♭7": {
-			roman: "V7/vi",
+		"D♯7": {
+			roman: "III7",
 			quality: "major",
-			notes: ["E♭", "G", "B♭", "D♭"],
+			notes: ["D♯", "F𝄪", "A♯", "C♯"],
 			degree: 3,
 			slot: 9,
 			guitarKind: "7",
@@ -202,7 +202,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			degree: 2,
 			slot: 4,
 		},
-		"C♯m/A♭": {
+		"C♯m/G♯": {
 			roman: "ii",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯"],
@@ -217,7 +217,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "add9",
 		},
-		"Emaj7/E♭": {
+		"Emaj7/D♯": {
 			roman: "IVmaj7",
 			quality: "major",
 			notes: ["E", "G♯", "B", "D♯"],
@@ -225,18 +225,18 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "maj7",
 		},
-		"E♭m7": {
+		"D♯m7": {
 			roman: "iii7",
 			quality: "minor",
-			notes: ["E♭", "G♭", "B♭", "D♭"],
+			notes: ["D♯", "F♯", "A♯", "C♯"],
 			degree: 3,
 			slot: 6,
 			guitarKind: "m7",
 		},
-		"A♭m7": {
+		"G♯m7": {
 			roman: "vi7",
 			quality: "minor",
-			notes: ["A♭", "C♭", "E♭", "G♭"],
+			notes: ["G♯", "B", "D♯", "F♯"],
 			degree: 6,
 			slot: 5,
 			guitarKind: "m7",
@@ -272,14 +272,14 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 		},
 		"C♯7/B": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["C♯", "E♯", "G♯", "B"],
 			degree: 2,
 			slot: 7,
 			guitarKind: "7",
 		},
-		"F♯add9/B♭": {
+		"F♯add9/A♯": {
 			roman: "V",
 			quality: "major",
 			notes: ["F♯", "A♯", "C♯", "G♯"],
@@ -302,18 +302,18 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			degree: 7,
 			slot: 3,
 		},
-		"E♭m7/F♯": {
+		"D♯m7/F♯": {
 			roman: "iii7",
 			quality: "minor",
-			notes: ["E♭", "G♭", "B♭", "D♭"],
+			notes: ["D♯", "F♯", "A♯", "C♯"],
 			degree: 3,
 			slot: 6,
 			guitarKind: "m7",
 		},
-		"E♭m/F♯": {
+		"D♯m/F♯": {
 			roman: "iii",
 			quality: "minor",
-			notes: ["E♭", "G♭", "B♭"],
+			notes: ["D♯", "F♯", "A♯"],
 			degree: 3,
 			slot: 6,
 		},
@@ -324,10 +324,10 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			degree: 4,
 			slot: 1,
 		},
-		"E♭m": {
+		"D♯m": {
 			roman: "iii",
 			quality: "minor",
-			notes: ["E♭", "G♭", "B♭"],
+			notes: ["D♯", "F♯", "A♯"],
 			degree: 3,
 			slot: 6,
 		},
@@ -345,10 +345,10 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			degree: 5,
 			slot: 3,
 		},
-		"A♭7": {
-			roman: "V7/ii",
+		"G♯7": {
+			roman: "VI7",
 			quality: "major",
-			notes: ["A♭", "C", "E♭", "G♭"],
+			notes: ["G♯", "B♯", "D♯", "F♯"],
 			degree: 6,
 			slot: 8,
 			guitarKind: "7",
@@ -438,7 +438,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "A♭m7/F♯"]],
+			harmony: [[0, "G♯m7/F♯"]],
 			notes: [
 				[0, 480, 42, 78, null, [0, 0]],
 				[480, 240, 64, 78, null, [3, 7]],
@@ -480,7 +480,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "B/F♯"],
-				[1920, "E♭7"],
+				[1920, "D♯7"],
 			],
 			notes: [
 				[0, 480, 63, 78, "hammer", [4, 2]],
@@ -497,7 +497,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "C♯m"],
-				[1920, "C♯m/A♭"],
+				[1920, "C♯m/G♯"],
 			],
 			notes: [
 				[0, 480, 49, 78, null, [1, 2]],
@@ -515,7 +515,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "C♯m"],
-				[1920, "E♭7"],
+				[1920, "D♯7"],
 			],
 			notes: [
 				[0, 480, 49, 78, null, [1, 2]],
@@ -533,7 +533,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "Eadd9/F♯"],
-				[1920, "Emaj7/E♭"],
+				[1920, "Emaj7/D♯"],
 			],
 			notes: [
 				[0, 480, 42, 78, null, [0, 0]],
@@ -552,7 +552,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "B"],
-				[1920, "E♭m7"],
+				[1920, "D♯m7"],
 			],
 			notes: [
 				[0, 480, 47, 78, null, [1, 0]],
@@ -569,7 +569,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "A♭m7"]],
+			harmony: [[0, "G♯m7"]],
 			notes: [
 				[0, 480, 44, 78, null, [0, 2]],
 				[480, 480, 63, 78, "hammer", [4, 2]],
@@ -646,8 +646,8 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "E♭m7"],
-				[1920, "F♯add9/B♭"],
+				[0, "D♯m7"],
+				[1920, "F♯add9/A♯"],
 			],
 			notes: [
 				[0, 480, 51, 78, null, [1, 4]],
@@ -699,7 +699,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "E♭m7/F♯"],
+				[0, "D♯m7/F♯"],
 				[1920, "B/F♯"],
 			],
 			notes: [
@@ -717,7 +717,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "E♭m/F♯"]],
+			harmony: [[0, "D♯m/F♯"]],
 			notes: [
 				[0, 480, 68, 78, null, [4, 7]],
 				[480, 480, 64, 78, null, [3, 7]],
@@ -752,7 +752,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "A♭m7/F♯"]],
+			harmony: [[0, "G♯m7/F♯"]],
 			notes: [
 				[0, 480, 47, 78, null, [1, 0]],
 				[480, 480, 59, 78, null, [3, 2]],
@@ -801,7 +801,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "B"],
-				[1920, "E♭m"],
+				[1920, "D♯m"],
 			],
 			notes: [
 				[0, 480, 47, 78, "slide", [1, 0], 61],
@@ -842,7 +842,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "A♭7"]],
+			harmony: [[0, "G♯7"]],
 			notes: [
 				[0, 480, 44, 78, null, [0, 2]],
 				[0, 480, 66, 78, null, [5, 0]],
@@ -901,7 +901,7 @@ export const HOW_DEEP_IS_YOUR_LOVE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "E♭7"]],
+			harmony: [[0, "D♯7"]],
 			notes: [
 				[0, 480, 47, 78, null, [1, 0]],
 				[480, 480, 54, 78, null, [2, 2]],

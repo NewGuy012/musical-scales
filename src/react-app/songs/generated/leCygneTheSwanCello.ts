@@ -67,7 +67,7 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 		practiceTips: [
 			"Follow Bars 1–4 closely: the bass holds G across G → Gmaj7 → Am7/G (an unbroken G pedal) before gently releasing to Em.",
 			"Notice the harmonic magic in Bar 7: dropping B to B♭ turns G Major into Gm for two beats, smoothly pivoting via F♯7 into B Minor (Bar 9).",
-			"Trace the romantic flat-side sequence in Bars 12–14: Am → Fm/G♯ → C7/G → Fmaj7 steps down chromatically before D7 brings you back home.",
+			"Trace the romantic flat-side sequence in Bars 12–14: Am → Fm/A♭ → C7/G → Fmaj7 steps down chromatically before D7 brings you back home.",
 		],
 		sections: [
 			{
@@ -86,9 +86,9 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 				barRange: "Bars 8–17",
 				startStepIndex: 7,
 				endStepIndex: 16,
-				progressionTag: "Bm/F♯ – F♯7 – Bm – D7 – Fm/G♯ – C7 – Fmaj7 – D",
+				progressionTag: "Bm/F♯ – F♯7 – Bm – D7 – Fm/A♭ – C7 – Fmaj7 – D",
 				insight:
-					"Visits B Minor (iii), cascades through tender flat-side harmony (Fm/G♯ → C7 → Fmaj7), and pivots through Dm/A into D7 (V7).",
+					"Visits B Minor (iii), cascades through tender flat-side harmony (Fm/A♭ → C7 → Fmaj7), and pivots through Dm/A into D7 (V7).",
 			},
 			{
 				id: "swan-sec-3",
@@ -127,11 +127,11 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 			roleLabel: "Chromatic Sequence (IV7)",
 			cardSummary: "C7/G chains from Fm toward Fmaj7",
 			whatItDoes:
-				"Follows borrowed Fm/G♯ (Bar 12) with bluesy/dominant C7 (IV7), pulling flatward via chromatic B♭.",
+				"Follows borrowed Fm/A♭ (Bar 12) with bluesy/dominant C7 (IV7), pulling flatward via chromatic B♭.",
 			biggerPicture:
 				"Steers the middle development cleanly onto remote Fmaj7 (♭VIImaj7) in Bar 14 before D Major re-centers G.",
 			whyItWorks:
-				"Fm/G♯ (A♭) steps down half-step in the bass to C7/G (G) → Fmaj7 (F), keeping every voice close together.",
+				"Fm/A♭ (A♭) steps down half-step in the bass to C7/G (G) → Fmaj7 (F), keeping every voice close together.",
 		},
 	},
 	chords: {
@@ -173,7 +173,7 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 			slot: 10,
 		},
 		"F♯7": {
-			roman: "V7/iii",
+			roman: "VII7",
 			quality: "major",
 			notes: ["F♯", "A♯", "C♯", "E"],
 			degree: 7,
@@ -194,7 +194,7 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 			degree: 3,
 			slot: 2,
 		},
-		"Gm/A♯": {
+		"Gm/B♭": {
 			roman: "i",
 			quality: "minor",
 			notes: ["G", "B♭", "D"],
@@ -224,7 +224,7 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 			degree: 2,
 			slot: 0,
 		},
-		"Fm/G♯": {
+		"Fm/A♭": {
 			roman: "♭vii",
 			quality: "minor",
 			notes: ["F", "A♭", "C"],
@@ -277,7 +277,7 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 			slot: 11,
 		},
 		"A/E": {
-			roman: "V/V",
+			roman: "II",
 			quality: "major",
 			notes: ["A", "C♯", "E"],
 			degree: 2,
@@ -299,7 +299,7 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		E7: {
-			roman: "V7/ii",
+			roman: "VI7",
 			quality: "major",
 			notes: ["E", "G♯", "B", "D"],
 			degree: 6,
@@ -411,7 +411,7 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 		},
 		{
 			harmony: [[0, "G"]],
-			notes: [[0, 3120, 71, 78, null, [3, 14, 3]]],
+			notes: [[0, 3120, 71, 78, null, [3, 14, 2]]],
 		},
 		{
 			harmony: [[0, "Gmaj7"]],
@@ -450,18 +450,18 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 				[3840, 480, 64, 78, null, [3, 7, 4]],
 				[4320, 480, 66, 78, null, [3, 9, 4]],
 				[4800, 480, 68, 78, null, [3, 11, 4]],
-				[5280, 480, 70, 78, null, [3, 13, 3]],
+				[5280, 480, 70, 78, null, [3, 13, 2]],
 			],
 		},
 		{
 			harmony: [[0, "Bm"]],
-			notes: [[0, 3360, 74, 78, null, [3, 17, 3]]],
+			notes: [[0, 3360, 74, 78, null, [3, 17, 2]]],
 		},
 		{
-			harmony: [[0, "Gm/A♯"]],
+			harmony: [[0, "Gm/B♭"]],
 			notes: [
-				[0, 960, 74, 78, null, [3, 17, 3]],
-				[960, 960, 71, 78, null, [3, 14, 3]],
+				[0, 960, 74, 78, null, [3, 17, 2]],
+				[960, 960, 71, 78, null, [3, 14, 2]],
 				[1920, 960, 67, 78, null, [3, 10, 4]],
 				[2880, 960, 64, 78, null, [3, 7, 1]],
 				[3840, 960, 66, 78, null, [3, 9, 3]],
@@ -482,11 +482,11 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "Am"],
-				[1920, "Fm/G♯"],
+				[1920, "Fm/A♭"],
 			],
 			notes: [
-				[0, 960, 72, 78, null, [3, 15, 3]],
-				[960, 960, 69, 78, null, [3, 12, 3]],
+				[0, 960, 72, 78, null, [3, 15, 2]],
+				[960, 960, 69, 78, null, [3, 12, 2]],
 				[1920, 960, 65, 78, null, [3, 8, 4]],
 				[2880, 960, 62, 78, null, [3, 5, 1]],
 				[3840, 960, 64, 78, null, [3, 7, 3]],
@@ -569,7 +569,7 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 				[0, "G"],
 				[1920, "E7"],
 			],
-			notes: [[0, 5760, 71, 78, null, [3, 14, 3]]],
+			notes: [[0, 5760, 71, 78, null, [3, 14, 2]]],
 		},
 		{
 			harmony: [
@@ -577,8 +577,8 @@ export const LE_CYGNE_THE_SWAN_CELLO_SPEC: SongDocument = {
 				[3840, "F♯dim/A"],
 			],
 			notes: [
-				[0, 960, 71, 78, null, [3, 14, 3]],
-				[960, 960, 69, 78, null, [3, 12, 3]],
+				[0, 960, 71, 78, null, [3, 14, 2]],
+				[960, 960, 69, 78, null, [3, 12, 2]],
 				[1920, 960, 64, 78, null, [3, 7, 1]],
 				[2880, 960, 67, 78, null, [3, 10, 4]],
 				[3840, 960, 66, 78, null, [3, 9, 3]],

@@ -122,7 +122,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 0,
 		},
 		"Gmaj7/F♯": {
-			roman: "VIImaj7",
+			roman: "♭VIImaj7",
 			quality: "major",
 			notes: ["G", "B", "D", "F♯"],
 			degree: 7,
@@ -152,7 +152,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 0,
 		},
 		Cadd9: {
-			roman: "III",
+			roman: "♭III",
 			quality: "major",
 			notes: ["C", "E", "G", "D"],
 			degree: 3,
@@ -160,7 +160,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "add9",
 		},
 		F: {
-			roman: "VI",
+			roman: "♭VI",
 			quality: "major",
 			notes: ["F", "A", "C"],
 			degree: 6,
@@ -198,14 +198,14 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		G: {
-			roman: "VII",
+			roman: "♭VII",
 			quality: "major",
 			notes: ["G", "B", "D"],
 			degree: 7,
 			slot: 1,
 		},
 		"Fmaj7/C": {
-			roman: "VImaj7",
+			roman: "♭VImaj7",
 			quality: "major",
 			notes: ["F", "A", "C", "E"],
 			degree: 6,
@@ -229,7 +229,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "m7",
 		},
 		C7: {
-			roman: "III7",
+			roman: "♭III7",
 			quality: "major",
 			notes: ["C", "E", "G", "B♭"],
 			degree: 3,
@@ -253,7 +253,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "major",
 		},
 		"B7/A": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["B", "D♯", "F♯", "A"],
 			degree: 2,
@@ -276,7 +276,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "major",
 		},
 		"Fmaj7/A": {
-			roman: "VImaj7",
+			roman: "♭VImaj7",
 			quality: "major",
 			notes: ["F", "A", "C", "E"],
 			degree: 6,
@@ -292,21 +292,21 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "m7",
 		},
 		"C/G": {
-			roman: "III",
+			roman: "♭III",
 			quality: "major",
 			notes: ["C", "E", "G"],
 			degree: 3,
 			slot: 0,
 		},
 		C: {
-			roman: "III",
+			roman: "♭III",
 			quality: "major",
 			notes: ["C", "E", "G"],
 			degree: 3,
 			slot: 0,
 		},
 		G7: {
-			roman: "VII7",
+			roman: "♭VII7",
 			quality: "major",
 			notes: ["G", "B", "D", "F"],
 			degree: 7,
@@ -314,35 +314,35 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"E♭": {
-			roman: "♭V",
+			roman: "♯IV",
 			quality: "major",
 			notes: ["E♭", "G", "B♭"],
 			degree: 4,
 			slot: 9,
 		},
 		Gm: {
-			roman: "vii",
+			roman: "♭vii",
 			quality: "minor",
 			notes: ["G", "B♭", "D"],
 			degree: 7,
 			slot: 10,
 		},
 		"A♭": {
-			roman: "♯VII",
+			roman: "VII",
 			quality: "major",
 			notes: ["A♭", "C", "E♭"],
 			degree: 7,
 			slot: 8,
 		},
 		"E♭/G": {
-			roman: "♭V",
+			roman: "♯IV",
 			quality: "major",
 			notes: ["E♭", "G", "B♭"],
 			degree: 4,
 			slot: 9,
 		},
 		"G/B": {
-			roman: "VII",
+			roman: "♭VII",
 			quality: "major",
 			notes: ["G", "B", "D"],
 			degree: 7,
@@ -380,14 +380,14 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "dim7",
 		},
 		"C♯m/E": {
-			roman: "♯iii",
+			roman: "iii",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯"],
 			degree: 3,
 			slot: 4,
 		},
 		Fmaj7: {
-			roman: "VImaj7",
+			roman: "♭VImaj7",
 			quality: "major",
 			notes: ["F", "A", "C", "E"],
 			degree: 6,
@@ -434,7 +434,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 		},
 		"C♯m7/B": {
-			roman: "♯iii7",
+			roman: "iii7",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯", "B"],
 			degree: 3,
@@ -442,7 +442,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "m7",
 		},
 		B: {
-			roman: "V/V",
+			roman: "II",
 			quality: "major",
 			notes: ["B", "D♯", "F♯"],
 			degree: 2,
@@ -465,7 +465,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "add9",
 		},
 		"Gadd9/A": {
-			roman: "VII",
+			roman: "♭VII",
 			quality: "major",
 			notes: ["G", "B", "D", "A"],
 			degree: 7,
@@ -473,7 +473,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "add9",
 		},
 		Gadd9: {
-			roman: "VII",
+			roman: "♭VII",
 			quality: "major",
 			notes: ["G", "B", "D", "A"],
 			degree: 7,
@@ -496,7 +496,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 11,
 		},
 		Gsus2: {
-			roman: "VIIsus2",
+			roman: "♭VIIsus2",
 			quality: "major",
 			notes: ["G", "A", "D"],
 			degree: 7,
@@ -504,13 +504,13 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "sus2",
 		},
 		"Fm/C": {
-			roman: "vi",
+			roman: "♭vi",
 			quality: "minor",
 			notes: ["F", "A♭", "C"],
 			degree: 6,
 			slot: 8,
 		},
-		"E7/A♭": {
+		"E7/G♯": {
 			roman: "V7",
 			quality: "major",
 			notes: ["E", "G♯", "B", "D"],
@@ -527,7 +527,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "major",
 		},
 		"Cadd9/D": {
-			roman: "III",
+			roman: "♭III",
 			quality: "major",
 			notes: ["C", "E", "G", "D"],
 			degree: 3,
@@ -535,14 +535,14 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			guitarKind: "add9",
 		},
 		"Fmaj7/E": {
-			roman: "VImaj7",
+			roman: "♭VImaj7",
 			quality: "major",
 			notes: ["F", "A", "C", "E"],
 			degree: 6,
 			slot: 11,
 			guitarKind: "maj7",
 		},
-		"E/A♭": {
+		"E/G♯": {
 			roman: "V",
 			quality: "major",
 			notes: ["E", "G♯", "B"],
@@ -586,7 +586,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 		},
 		"C♯m7": {
-			roman: "♯iii7",
+			roman: "iii7",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯", "B"],
 			degree: 3,
@@ -601,14 +601,14 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 5,
 		},
 		"B/F♯": {
-			roman: "V/V",
+			roman: "II",
 			quality: "major",
 			notes: ["B", "D♯", "F♯"],
 			degree: 2,
 			slot: 5,
 		},
 		"G7/F": {
-			roman: "VII7",
+			roman: "♭VII7",
 			quality: "major",
 			notes: ["G", "B", "D", "F"],
 			degree: 7,
@@ -3103,7 +3103,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "E7/A♭"],
+				[0, "E7/G♯"],
 				[1920, "Am/E"],
 			],
 			notes: [
@@ -3531,7 +3531,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 		},
 		{
 			ts: "6/4",
-			harmony: [[0, "E/A♭"]],
+			harmony: [[0, "E/G♯"]],
 			notes: [
 				[0, 480, 64, 78, null, [5, 0]],
 				[480, 480, 62, 78, null, [4, 3]],

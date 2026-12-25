@@ -26,7 +26,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			"Exploits open guitar strings (E and B) as resonant pedals underneath shifting chromatic chords, applied dominants (E7 → Am, F♯7 → B7), and sliding diminished bridges.",
 		practiceTips: [
 			"Keep your right-hand arpeggio pattern relaxed and mechanical so you can listen purely to the left hand walking up and down the bass strings.",
-			"Notice Bars 11–12 (E/A♭ → E/B) and 23–24 (E7): Villa-Lobos turns the tonic E into major/dominant V/iv to pull into A Minor (iv).",
+			"Notice Bars 11–12 (E/G♯ → E/B) and 23–24 (E7): Villa-Lobos turns the tonic E into major/dominant V/iv to pull into A Minor (iv).",
 			"Spot the sliding diminished chords (Edim in Bars 31–32 & 37–38) gliding effortlessly against open E and B strings.",
 		],
 		sections: [
@@ -36,7 +36,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 1–15",
 				startStepIndex: 0,
 				endStepIndex: 14,
-				progressionTag: "Em – Am/E – B7/F♯ – E/A♭ – Am – Em7",
+				progressionTag: "Em – Am/E – B7/F♯ – E/G♯ – Am – Em7",
 				insight:
 					"Locks the right-hand arpeggio pattern over Em and Am/E pedals, passes through B7, and brightens E to major (V/iv) to pull warmly into Am.",
 			},
@@ -56,7 +56,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 33–46",
 				startStepIndex: 32,
 				endStepIndex: 45,
-				progressionTag: "Am/E – E7 – Edim – Am/E – Em – Bmaj7/B♭",
+				progressionTag: "Am/E – E7 – Edim – Am/E – Em – Bmaj7/A♯",
 				insight:
 					"Repeats the E7–Edim–Am cycle higher up, then drops onto tonic Em and surprises the ear with lush Bmaj7 in Bar 46.",
 			},
@@ -77,7 +77,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			roleLabel: "Secondary Dom. → iv",
 			cardSummary: "Brightens Em to E (V/iv) aiming at Am",
 			whatItDoes:
-				"Turns dark Em into bright E Major (with 3rd G♯/A♭ in the bass), transforming tonic into an active secondary dominant V/iv.",
+				"Turns dark Em into bright E Major (with 3rd G♯ in the bass), transforming tonic into an active secondary dominant V/iv.",
 			biggerPicture:
 				"Pulls the opening E Minor phrase up toward A Minor (iv) in Bar 13, breaking out of the tonic pedal.",
 			whyItWorks:
@@ -156,7 +156,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			degree: 1,
 			slot: 1,
 		},
-		"E/A♭": {
+		"E/G♯": {
 			roman: "I",
 			quality: "major",
 			notes: ["E", "G♯", "B"],
@@ -217,7 +217,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "7",
 		},
-		"E7/A♭": {
+		"E7/G♯": {
 			roman: "I7",
 			quality: "major",
 			notes: ["E", "G♯", "B", "D"],
@@ -226,14 +226,14 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"C♯m/E": {
-			roman: "♯vi",
+			roman: "vi",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯"],
 			degree: 6,
 			slot: 4,
 		},
 		"C♯m": {
-			roman: "♯vi",
+			roman: "vi",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯"],
 			degree: 6,
@@ -262,7 +262,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "7",
 		},
-		"Bmaj7/B♭": {
+		"Bmaj7/A♯": {
 			roman: "Vmaj7",
 			quality: "major",
 			notes: ["B", "D♯", "F♯", "A♯"],
@@ -279,7 +279,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			guitarKind: "maj7",
 		},
 		"F♯7": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["F♯", "A♯", "C♯", "E"],
 			degree: 2,
@@ -287,7 +287,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"F♯7/C♯": {
-			roman: "V7/V",
+			roman: "II7",
 			quality: "major",
 			notes: ["F♯", "A♯", "C♯", "E"],
 			degree: 2,
@@ -295,7 +295,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			guitarKind: "7",
 		},
 		"C♯m7": {
-			roman: "♯vi7",
+			roman: "vi7",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯", "B"],
 			degree: 6,
@@ -310,7 +310,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 			slot: 3,
 		},
 		"C♯m7/E": {
-			roman: "♯vi7",
+			roman: "vi7",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯", "B"],
 			degree: 6,
@@ -422,7 +422,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "E/A♭"],
+				[0, "E/G♯"],
 				[1920, "E/B"],
 			],
 			notes: [
@@ -564,7 +564,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 		{
 			harmony: [
 				[0, "E7"],
-				[1920, "E7/A♭"],
+				[1920, "E7/G♯"],
 			],
 			notes: [
 				[0, 240, 40, 78, null, [0, 0]],
@@ -836,7 +836,7 @@ export const ETUDE_NO_1_IN_E_MINOR_GUITAR_SPEC: SongDocument = {
 		},
 		{
 			harmony: [
-				[0, "Bmaj7/B♭"],
+				[0, "Bmaj7/A♯"],
 				[1920, "Bmaj7/F♯"],
 			],
 			notes: [
