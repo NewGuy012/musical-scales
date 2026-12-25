@@ -161,14 +161,6 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			slot: 0,
 			guitarKind: "major",
 		},
-		Am7: {
-			roman: "i7",
-			quality: "minor",
-			notes: ["A", "C", "E", "G"],
-			degree: 1,
-			slot: 0,
-			guitarKind: "m7",
-		},
 		"Gadd9/A": {
 			roman: "♭VII",
 			quality: "major",
@@ -536,7 +528,7 @@ export const WINDY_AND_WARM_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Am7"]],
+			harmony: [[0, "Am"]],
 			notes: [
 				[0, 960, 45, 78, null, [1, 0]],
 				[0, 480, 52, 78, null, [2, 2]],

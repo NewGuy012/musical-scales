@@ -15,14 +15,14 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 	timeSignature: "4/4",
 	tempoMap: [[0, 192]],
 	theorySummary:
-		"165-bar acoustic showstopper in A Minor (Tommy Emmanuel's arrangement): marries classical Baroque-folk motifs (Am – Gmaj7/F♯ – Em – Esus4) and bright Dorian IV (D/A, D7) lifts with dramatic brass-style modulations through C, E♭, A♭, and an uplifting parallel A Major coda.",
+		"165-bar acoustic showstopper in A Minor (Tommy Emmanuel's arrangement): marries classical Baroque-folk motifs (Am – Gmaj7/F♯ – Em) and bright Dorian IV (D/A, D7) lifts with dramatic brass-style modulations through C, E♭, A♭, and an uplifting parallel A Major coda.",
 	studyGuide: {
 		vibeAndSound:
 			"Virtuosic, cinematic acoustic guitar anthem—shifting effortlessly from intimate Baroque fingerpicking to percussive flamenco-pop fanfares.",
 		harmonyHook:
 			"Turns a nimble descending bass line (A → F♯ → E) and Dorian D/D7 lifts into an orchestral journey via C Major, flat-side E♭/A♭ bursts, and parallel A Major.",
 		practiceTips: [
-			"Watch the descending bass hook in Bars 1–4: Am → Gmaj7/F♯ → Em → Esus4 → Am walks A → F♯ → E → A smoothly down the strings.",
+			"Watch the descending bass hook in Bars 1–4: Am → Gmaj7/F♯ → Em → Am walks A → F♯ → E → A smoothly down the strings.",
 			"Spot the bright Dorian IV color in Bars 13, 15, 33, 70, and 132: D/A and D7 raise F to F♯ for sunny acoustic pop energy.",
 			"Notice how Section 2 (Bar 45) & Section 3 (Bar 107) suddenly blast outward into flat-side chords (E♭ → Gm → A♭) before E7 snaps you back to A Minor.",
 		],
@@ -33,8 +33,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 1–42",
 				startStepIndex: 0,
 				endStepIndex: 41,
-				progressionTag:
-					"Am – Gmaj7/F♯ – Em – Esus4 – D/A – D7 – G – B♭maj7 – E7",
+				progressionTag: "Am – Gmaj7/F♯ – Em – D/A – D7 – G – B♭maj7 – E7",
 				insight:
 					"States the famous descending A Minor theme, brightens with Dorian D/D7 lifts, passes through B♭maj7 (♭II) → Bm7 → E7, and settles onto relative C Major.",
 			},
@@ -44,10 +43,9 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 				barRange: "Bars 43–84",
 				startStepIndex: 42,
 				endStepIndex: 83,
-				progressionTag:
-					"C – E♭ – Gm – A♭ – Dmaj7 – E – Am – Edim7 – Fmaj7 – E7",
+				progressionTag: "C – E♭ – Gm – A♭ – Dmaj7 – E – Am – Fmaj7 – E7",
 				insight:
-					"Launches bold flat-side modulations (E♭ → Gm → A♭) and Edim7 drama before climbing back through D7 → B♭maj7 → Bm7 onto a ringing E dominant plateau.",
+					"Launches bold flat-side modulations (E♭ → Gm → A♭) and Spanish-style E-pedal climbs before returning through D7 → B♭maj7 → Bm7 onto a ringing E dominant plateau.",
 			},
 			{
 				id: "cg-sec-3",
@@ -78,7 +76,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			whatItDoes:
 				"Voices natural-minor VII (Gmaj7) with its major 7th (F♯) in the bass, stepping smoothly down into Em on beat 3.",
 			biggerPicture:
-				"Creates the signature falling bass hook (A → F♯ → E) linking Bar 1's Am into Bar 3's Esus4.",
+				"Creates the signature falling bass hook (A → F♯ → E) linking Bar 1's Am into Bar 3's Em.",
 			whyItWorks:
 				"F♯ acts as an active Dorian passing tone in the bass between A and E, while G and B carry right into Em.",
 		},
@@ -135,14 +133,6 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			notes: ["E", "G", "B"],
 			degree: 5,
 			slot: 1,
-		},
-		Esus4: {
-			roman: "Vsus4",
-			quality: "major",
-			notes: ["E", "A", "B"],
-			degree: 5,
-			slot: 4,
-			guitarKind: "sus4",
 		},
 		"Am/E": {
 			roman: "i",
@@ -371,14 +361,6 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			degree: 5,
 			slot: 4,
 		},
-		Edim7: {
-			roman: "v°7",
-			quality: "diminished",
-			notes: ["E", "G", "B♭", "D♭"],
-			degree: 5,
-			slot: 4,
-			guitarKind: "dim7",
-		},
 		"C♯m/E": {
 			roman: "iii",
 			quality: "minor",
@@ -434,6 +416,14 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 		},
 		"C♯m7/B": {
+			roman: "iii7",
+			quality: "minor",
+			notes: ["C♯", "E", "G♯", "B"],
+			degree: 3,
+			slot: 4,
+			guitarKind: "m7",
+		},
+		"C♯m7": {
 			roman: "iii7",
 			quality: "minor",
 			notes: ["C♯", "E", "G♯", "B"],
@@ -585,14 +575,6 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			degree: 5,
 			slot: 4,
 		},
-		"C♯m7": {
-			roman: "iii7",
-			quality: "minor",
-			notes: ["C♯", "E", "G♯", "B"],
-			degree: 3,
-			slot: 4,
-			guitarKind: "m7",
-		},
 		"B°": {
 			roman: "ii°",
 			quality: "diminished",
@@ -663,7 +645,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Esus4"]],
+			harmony: [[0, "Em"]],
 			notes: [
 				[0, 1440, 40, 78, null, [0, 0]],
 				[0, 480, 59, 78, null, [4, 0]],
@@ -1076,7 +1058,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Esus4"]],
+			harmony: [[0, "Em"]],
 			notes: [
 				[0, 1920, 40, 78, null, [0, 0]],
 				[0, 480, 59, 78, null, [4, 0]],
@@ -1701,7 +1683,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Am"]],
+			harmony: [[0, "E"]],
 			notes: [
 				[0, 480, 40, 78, null, [0, 0]],
 				[480, 480, 40, 78, null, [0, 0]],
@@ -1739,7 +1721,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Edim7"]],
+			harmony: [[0, "Am"]],
 			notes: [
 				[0, 480, 40, 78, null, [0, 0]],
 				[480, 480, 40, 78, null, [0, 0]],
@@ -1881,7 +1863,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Esus4"]],
+			harmony: [[0, "Em"]],
 			notes: [
 				[0, 480, 59, 78, null, [4, 0]],
 				[480, 480, 57, 78, null, [3, 2]],
@@ -2419,7 +2401,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "E"]],
+			harmony: [[0, "C♯m7"]],
 			notes: [
 				[0, 480, 47, 78, null, [0, 7]],
 				[480, 480, 47, 78, null, [0, 7]],
@@ -2503,7 +2485,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "E"]],
+			harmony: [[0, "C♯m7"]],
 			notes: [
 				[0, 480, 47, 78, null, [0, 7]],
 				[480, 480, 47, 78, null, [0, 7]],
@@ -3123,7 +3105,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Esus4"]],
+			harmony: [[0, "Asus2"]],
 			notes: [
 				[480, 480, 57, 78, null, [3, 2]],
 				[960, 480, 59, 78, null, [4, 0]],
@@ -3683,7 +3665,7 @@ export const CLASSICAL_GAS_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "E"]],
+			harmony: [[0, "C♯m7"]],
 			notes: [
 				[0, 7680, 40, 78, null, [0, 0]],
 				[320, 320, 61, 78, null, [4, 2]],

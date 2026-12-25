@@ -107,7 +107,7 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 				barRange: "Bars 1–21",
 				startStepIndex: 0,
 				endStepIndex: 20,
-				progressionTag: "D – G – Em – A7 – C – B – Em – Bsus4 – A7 – D",
+				progressionTag: "D – G – Em – A7 – C – B – Em – Esus2 – A7 – D",
 				insight:
 					"States the famous soaring D Major theme over gentle D/A bass oscillations, adding poignant color via Mixolydian C (♭VII) and B (V/ii) → Em → A7.",
 			},
@@ -127,7 +127,7 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 				barRange: "Bars 41–58",
 				startStepIndex: 40,
 				endStepIndex: 57,
-				progressionTag: "D – G – Em – A7 – C/G – B – Em – Bsus4 – A7 – D",
+				progressionTag: "D – G – Em – A7 – C/G – B – Em – Esus2 – A7 – D",
 				insight:
 					"Reclaims the soaring D Major prayer at full romantic intensity, sweeping cleanly back through the C → B → Em → A7 arc.",
 			},
@@ -277,13 +277,13 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 			slot: 2,
 			guitarKind: "m7",
 		},
-		Bsus4: {
-			roman: "VIsus4",
+		Esus2: {
+			roman: "IIsus2",
 			quality: "major",
-			notes: ["B", "E", "F♯"],
-			degree: 6,
-			slot: 5,
-			guitarKind: "sus4",
+			notes: ["E", "F♯", "B"],
+			degree: 2,
+			slot: 4,
+			guitarKind: "sus2",
 		},
 		"F♯7": {
 			roman: "III7",
@@ -639,7 +639,7 @@ export const MEDITATION_FROM_THAIS_VIOLIN_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "Bsus4"]],
+			harmony: [[0, "Esus2"]],
 			notes: [
 				[0, 960, 64, 78, null, [1, 2, 2]],
 				[960, 960, 66, 78, null, [1, 4, 3]],

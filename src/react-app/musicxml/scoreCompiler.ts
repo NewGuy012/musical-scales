@@ -16,6 +16,7 @@ import { type SolverOnsetGroup, solveInstrumentStops } from "./ergonomicSolver";
 import {
 	type InferredHarmony,
 	detectKeyFromEvents,
+	inferHalfBarHarmonies,
 	inferHarmonyForWindow,
 	resolveExplicitChordSymbol,
 } from "./harmonicAnalyzer";
@@ -546,6 +547,7 @@ export function compileScoreTrackToSongDocument(
 		sectionMarker?: string;
 		harmony: InferredHarmony;
 	}> = [];
+	let prevBarLastHarmony: InferredHarmony | null = null;
 	const preparedBars: PreparedBarPlan[] = linearBars.map((bar, idx) => {
 		const meta = barMetaList[idx];
 		const stopsPerBatch = meta.onsetBatches.map(
@@ -581,6 +583,10 @@ export function compileScoreTrackToSongDocument(
 				0,
 				tpq,
 				keyAnalysis,
+				{
+					windowDurationTicks: meta.barDurationTicks,
+					prevHarmony: prevBarLastHarmony,
+				},
 			);
 
 		let harmonyMarks: Array<{
@@ -600,39 +606,34 @@ export function compileScoreTrackToSongDocument(
 					) ?? primaryHarmony,
 			}));
 		} else if (
+			explicitMarks.length === 0 &&
 			options.splitHalfBarHarmony &&
 			meta.barDurationTicks >= tpq * 2 &&
 			bar.notes.length >= 4
 		) {
-			const halfOffset = Math.round(meta.barDurationTicks / 2);
-			const firstHalf = bar.notes.filter((n) => n.offsetTicks < halfOffset);
-			const secondHalf = bar.notes.filter((n) => n.offsetTicks >= halfOffset);
-			if (firstHalf.length > 0 && secondHalf.length > 0) {
-				const h1 = inferHarmonyForWindow(
-					firstHalf,
-					keyInfo.keySlot,
-					keyInfo.keyMode,
-					0,
-					tpq,
-					keyAnalysis,
-				);
-				const h2 = inferHarmonyForWindow(
-					secondHalf,
-					keyInfo.keySlot,
-					keyInfo.keyMode,
-					halfOffset,
-					tpq,
-					keyAnalysis,
-				);
-				if (h1.chordSymbol !== h2.chordSymbol) {
-					primaryHarmony = h1;
-					harmonyMarks = [
-						{ offsetTicks: 0, harmony: h1 },
-						{ offsetTicks: halfOffset, harmony: h2 },
-					];
-				}
+			const split = inferHalfBarHarmonies(
+				bar.notes,
+				keyInfo.keySlot,
+				keyInfo.keyMode,
+				meta.barDurationTicks,
+				tpq,
+				keyAnalysis,
+				{ prevHarmony: prevBarLastHarmony },
+			);
+			if (split) {
+				primaryHarmony = split.h1;
+				harmonyMarks = [
+					{ offsetTicks: 0, harmony: split.h1 },
+					{
+						offsetTicks: Math.round(meta.barDurationTicks / 2),
+						harmony: split.h2,
+					},
+				];
 			}
 		}
+
+		prevBarLastHarmony =
+			harmonyMarks[harmonyMarks.length - 1]?.harmony ?? primaryHarmony;
 
 		guideInput.push({
 			barNumber: idx + 1,

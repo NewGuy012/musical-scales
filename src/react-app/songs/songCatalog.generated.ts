@@ -145,7 +145,7 @@ export const GENERATED_SONG_CATALOG: SongCatalogEntry[] = [
 		bpm: 80,
 		barCount: 78,
 		theorySummary:
-			"78-bar Viennese miniature in F Minor: alternates plaintive minor dance themes with Dorian IV7 (B♭7) lifts, sunlit A♭ / D♭ major episodes, and a magical Bar 68 Picardy third modulation to F Major that glows peacefully to the end.",
+			"78-bar Viennese miniature in F Minor: alternates plaintive minor dance themes with relative A♭ (♭III) and D♭ (♭VI) lifts, chromatic G7/B pivots, and a magical Bar 68 Picardy third modulation to F Major that glows peacefully to the end.",
 	},
 	{
 		id: "string-quartet-no-3-k-156-ii-adagio-violin",
@@ -242,7 +242,7 @@ export const GENERATED_SONG_CATALOG: SongCatalogEntry[] = [
 		bpm: 192,
 		barCount: 165,
 		theorySummary:
-			"165-bar acoustic showstopper in A Minor (Tommy Emmanuel's arrangement): marries classical Baroque-folk motifs (Am – Gmaj7/F♯ – Em – Esus4) and bright Dorian IV (D/A, D7) lifts with dramatic brass-style modulations through C, E♭, A♭, and an uplifting parallel A Major coda.",
+			"165-bar acoustic showstopper in A Minor (Tommy Emmanuel's arrangement): marries classical Baroque-folk motifs (Am – Gmaj7/F♯ – Em) and bright Dorian IV (D/A, D7) lifts with dramatic brass-style modulations through C, E♭, A♭, and an uplifting parallel A Major coda.",
 	},
 ];
 

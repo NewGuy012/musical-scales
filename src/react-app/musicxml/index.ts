@@ -1,6 +1,7 @@
 export { solveInstrumentStops } from "./ergonomicSolver";
 export {
 	detectKeyFromEvents,
+	inferHalfBarHarmonies,
 	inferHarmonyForWindow,
 	resolveExplicitChordSymbol,
 } from "./harmonicAnalyzer";

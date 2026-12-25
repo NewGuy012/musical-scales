@@ -174,24 +174,24 @@
 		}
 	},
 	"schubert_moments_musicaux_op94_no3_d780_piano": {
-		"theorySummary": "78-bar Viennese miniature in F Minor: alternates plaintive minor dance themes with Dorian IV7 (B♭7) lifts, sunlit A♭ / D♭ major episodes, and a magical Bar 68 Picardy third modulation to F Major that glows peacefully to the end.",
+		"theorySummary": "78-bar Viennese miniature in F Minor: alternates plaintive minor dance themes with relative A♭ (♭III) and D♭ (♭VI) lifts, chromatic G7/B pivots, and a magical Bar 68 Picardy third modulation to F Major that glows peacefully to the end.",
 		"studyGuide": {
 			"vibeAndSound": "Light, folk-like 2/4 staccato accompaniment under a wistful, singing melody—playful yet bittersweet, ending with an unexpected ray of F Major sunshine.",
-			"harmonyHook": "Showcases modal color in F Minor: raised Dorian 6th (B♭7 = IV7), smooth relative-major detours to A♭ (♭III) and D♭ (♭VI), and a Picardy-third ending in F Major.",
+			"harmonyHook": "Showcases Romantic minor-to-major contrast in F Minor: buoyant relative-major detours to A♭ (♭III) and D♭ (♭VI), secondary dominant G7/B (V7/V), and a Picardy-third ending in F Major.",
 			"practiceTips": [
-				"Notice how Bar 3 uses B♭7 (major IV7 with D♮) instead of B♭m (iv)—that single raised note gives Schubert's melody its signature sweet-sour ache.",
-				"Hear how Bars 19–34 step sideways into bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 pulls everything back to F Minor.",
+				"Notice how Bars 3–6 lift immediately from F Minor (i) into warm relative A♭ (♭III) and A♭add9 before stepping right back to Fm.",
+				"Hear how Bars 19–34 linger in bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 pulls everything back to F Minor.",
 				"Listen closely at Bars 65–68: Am (♯iii) nudges the ear up toward F Major so the final 11 bars bloom in pure major."
 			],
 			"sections": [
 				{
 					"id": "schub780-sec-1",
-					"title": "1. F Minor Dance & Dorian B♭7",
+					"title": "1. F Minor Dance & Relative A♭ Lift",
 					"barRange": "Bars 1–18",
 					"startStepIndex": 0,
 					"endStepIndex": 17,
-					"progressionTag": "Fm – B♭7 – A♭ – A♭maj7 – Fm",
-					"insight": "Establishes the bouncing F Minor accompaniment and spotlights raised-6th Dorian color (B♭7) sliding through relative major A♭ back to Fm."
+					"progressionTag": "Fm – A♭ – A♭add9 – Fm – Fm/C",
+					"insight": "Establishes the bouncing F Minor dance theme, lifting smoothly through relative major A♭ (♭III) and A♭add9 before returning to Fm."
 				},
 				{
 					"id": "schub780-sec-2",
@@ -199,8 +199,8 @@
 					"barRange": "Bars 19–35",
 					"startStepIndex": 18,
 					"endStepIndex": 34,
-					"progressionTag": "A♭ – D♭maj7 – A♭add9 – B♭add9 – E♭7 – C7",
-					"insight": "Moves cleanly into bright A♭ Major (♭III) and D♭maj7 (♭VImaj7) before C7 (V7) reasserts F Minor's dominant pull."
+					"progressionTag": "A♭ – Cm – A♭add9 – B♭m – E♭7 – C7",
+					"insight": "Moves cleanly into bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 (V7) reasserts F Minor's dominant pull."
 				},
 				{
 					"id": "schub780-sec-3",
@@ -217,18 +217,18 @@
 					"barRange": "Bars 65–78",
 					"startStepIndex": 64,
 					"endStepIndex": 77,
-					"progressionTag": "Am/C – F – C7/F – E♭dim7 – F",
+					"progressionTag": "Am/C – F – C7/F – A° – F",
 					"insight": "Flips from F Minor into radiant F Major (Picardy turn) at Bar 68, lingering gently over C7/F pedal tensions until the final major triad."
 				}
 			]
 		},
 		"barNotes": {
 			"3": {
-				"roleLabel": "Dorian IV7 Color",
-				"cardSummary": "Raised D♮ turns iv into sweet-sour B♭7",
-				"whatItDoes": "Substitutes bright major-quality Dorian IV7 (B♭7) for natural minor iv (B♭m), introducing D♮ outside F Minor.",
-				"biggerPicture": "Gives Section 1's opening dance theme its signature Schubertian lift before stepping smoothly into A♭ (♭III) in Bar 4.",
-				"whyItWorks": "D♮ creates a buoyant half-step neighbor motion back toward D♭/C while sharing F and A♭ with the surrounding F Minor / A♭ chords."
+				"roleLabel": "Relative Major Lift (♭III)",
+				"cardSummary": "A♭ brightens opening F Minor dance phrase",
+				"whatItDoes": "Lifts gently from tonic F Minor (i) onto relative major A♭ (♭III), brightening the dance motif with grace-note ornamentation.",
+				"biggerPicture": "Gives Section 1's opening dance theme its signature Viennese sway before resolving back to Fm in Bar 6.",
+				"whyItWorks": "A♭ shares C and A♭ with F Minor, so leaning up into relative major feels effortless and singing."
 			},
 			"68": {
 				"roleLabel": "Picardy Major Turn",
@@ -710,12 +710,12 @@
 		}
 	},
 	"tommy-emmanuel-classical_gas_both": {
-		"theorySummary": "165-bar acoustic showstopper in A Minor (Tommy Emmanuel's arrangement): marries classical Baroque-folk motifs (Am – Gmaj7/F♯ – Em – Esus4) and bright Dorian IV (D/A, D7) lifts with dramatic brass-style modulations through C, E♭, A♭, and an uplifting parallel A Major coda.",
+		"theorySummary": "165-bar acoustic showstopper in A Minor (Tommy Emmanuel's arrangement): marries classical Baroque-folk motifs (Am – Gmaj7/F♯ – Em) and bright Dorian IV (D/A, D7) lifts with dramatic brass-style modulations through C, E♭, A♭, and an uplifting parallel A Major coda.",
 		"studyGuide": {
 			"vibeAndSound": "Virtuosic, cinematic acoustic guitar anthem—shifting effortlessly from intimate Baroque fingerpicking to percussive flamenco-pop fanfares.",
 			"harmonyHook": "Turns a nimble descending bass line (A → F♯ → E) and Dorian D/D7 lifts into an orchestral journey via C Major, flat-side E♭/A♭ bursts, and parallel A Major.",
 			"practiceTips": [
-				"Watch the descending bass hook in Bars 1–4: Am → Gmaj7/F♯ → Em → Esus4 → Am walks A → F♯ → E → A smoothly down the strings.",
+				"Watch the descending bass hook in Bars 1–4: Am → Gmaj7/F♯ → Em → Am walks A → F♯ → E → A smoothly down the strings.",
 				"Spot the bright Dorian IV color in Bars 13, 15, 33, 70, and 132: D/A and D7 raise F to F♯ for sunny acoustic pop energy.",
 				"Notice how Section 2 (Bar 45) & Section 3 (Bar 107) suddenly blast outward into flat-side chords (E♭ → Gm → A♭) before E7 snaps you back to A Minor."
 			],
@@ -726,7 +726,7 @@
 					"barRange": "Bars 1–42",
 					"startStepIndex": 0,
 					"endStepIndex": 41,
-					"progressionTag": "Am – Gmaj7/F♯ – Em – Esus4 – D/A – D7 – G – B♭maj7 – E7",
+					"progressionTag": "Am – Gmaj7/F♯ – Em – D/A – D7 – G – B♭maj7 – E7",
 					"insight": "States the famous descending A Minor theme, brightens with Dorian D/D7 lifts, passes through B♭maj7 (♭II) → Bm7 → E7, and settles onto relative C Major."
 				},
 				{
@@ -735,8 +735,8 @@
 					"barRange": "Bars 43–84",
 					"startStepIndex": 42,
 					"endStepIndex": 83,
-					"progressionTag": "C – E♭ – Gm – A♭ – Dmaj7 – E – Am – Edim7 – Fmaj7 – E7",
-					"insight": "Launches bold flat-side modulations (E♭ → Gm → A♭) and Edim7 drama before climbing back through D7 → B♭maj7 → Bm7 onto a ringing E dominant plateau."
+					"progressionTag": "C – E♭ – Gm – A♭ – Dmaj7 – E – Am – Fmaj7 – E7",
+					"insight": "Launches bold flat-side modulations (E♭ → Gm → A♭) and Spanish-style E-pedal climbs before returning through D7 → B♭maj7 → Bm7 onto a ringing E dominant plateau."
 				},
 				{
 					"id": "cg-sec-3",
@@ -763,7 +763,7 @@
 				"roleLabel": "Stepwise Bass Descent",
 				"cardSummary": "Gmaj7/F♯ → Em walks bass F♯ down to E",
 				"whatItDoes": "Voices natural-minor VII (Gmaj7) with its major 7th (F♯) in the bass, stepping smoothly down into Em on beat 3.",
-				"biggerPicture": "Creates the signature falling bass hook (A → F♯ → E) linking Bar 1's Am into Bar 3's Esus4.",
+				"biggerPicture": "Creates the signature falling bass hook (A → F♯ → E) linking Bar 1's Am into Bar 3's Em.",
 				"whyItWorks": "F♯ acts as an active Dorian passing tone in the bass between A and E, while G and B carry right into Em."
 			},
 			"13": {
@@ -998,7 +998,7 @@
 					"barRange": "Bars 1–21",
 					"startStepIndex": 0,
 					"endStepIndex": 20,
-					"progressionTag": "D – G – Em – A7 – C – B – Em – Bsus4 – A7 – D",
+					"progressionTag": "D – G – Em – A7 – C – B – Em – Esus2 – A7 – D",
 					"insight": "States the famous soaring D Major theme over gentle D/A bass oscillations, adding poignant color via Mixolydian C (♭VII) and B (V/ii) → Em → A7."
 				},
 				{
@@ -1016,7 +1016,7 @@
 					"barRange": "Bars 41–58",
 					"startStepIndex": 40,
 					"endStepIndex": 57,
-					"progressionTag": "D – G – Em – A7 – C/G – B – Em – Bsus4 – A7 – D",
+					"progressionTag": "D – G – Em – A7 – C/G – B – Em – Esus2 – A7 – D",
 					"insight": "Reclaims the soaring D Major prayer at full romantic intensity, sweeping cleanly back through the C → B → Em → A7 arc."
 				},
 				{

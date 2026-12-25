@@ -14,6 +14,7 @@ import {
 	compileScoreTrackToSongDocument,
 	detectKeyFromEvents,
 	formatSongDocumentModule,
+	inferHalfBarHarmonies,
 	inferHarmonyForWindow,
 	inspectMusicXml,
 	isMxlBuffer,
@@ -427,6 +428,82 @@ describe("MusicXML parser, .mxl unpacker, and compiler", () => {
 			guitarKind: "7",
 			roman: "V7",
 		});
+
+		// Alternating-bass dominant 9th (A2 beat 1, E2 beat 3 + C♯/E/G/B) infers A7 and resists false split
+		const a9AltBass = [
+			{ midi: 45, offsetTicks: 0, durationTicks: 240 },
+			{ midi: 71, offsetTicks: 0, durationTicks: 240 },
+			{ midi: 61, offsetTicks: 240, durationTicks: 240 },
+			{ midi: 64, offsetTicks: 240, durationTicks: 240 },
+			{ midi: 55, offsetTicks: 480, durationTicks: 240 },
+			{ midi: 71, offsetTicks: 720, durationTicks: 240 },
+			{ midi: 40, offsetTicks: 960, durationTicks: 480 },
+			{ midi: 55, offsetTicks: 1440, durationTicks: 480 },
+		];
+		expect(
+			inferHarmonyForWindow(a9AltBass, 1, "major", 0, 480, undefined, {
+				windowDurationTicks: 1920,
+			}).chordSymbol,
+		).toBe("A7");
+		expect(inferHalfBarHarmonies(a9AltBass, 1, "major", 1920, 480)).toBeNull();
+
+		// Genuine half-bar harmonic change (C -> G7) splits cleanly
+		const cToG7 = [
+			{ midi: 48, offsetTicks: 0, durationTicks: 960 },
+			{ midi: 64, offsetTicks: 0, durationTicks: 480 },
+			{ midi: 67, offsetTicks: 480, durationTicks: 480 },
+			{ midi: 43, offsetTicks: 960, durationTicks: 960 },
+			{ midi: 59, offsetTicks: 960, durationTicks: 480 },
+			{ midi: 62, offsetTicks: 1440, durationTicks: 480 },
+			{ midi: 65, offsetTicks: 1440, durationTicks: 480 },
+		];
+		const splitCtoG7 = inferHalfBarHarmonies(cToG7, 0, "major", 1920, 480);
+		expect(splitCtoG7?.h1.chordSymbol).toBe("C");
+		expect(splitCtoG7?.h2.chordSymbol).toBe("G7");
+
+		// Clamping cross-bar tied anticipation keeps E Major over a beat-4.5 Am tie
+		const tiedAnticipation = [
+			{ midi: 40, offsetTicks: 0, durationTicks: 480 },
+			{ midi: 59, offsetTicks: 480, durationTicks: 480 },
+			{ midi: 64, offsetTicks: 480, durationTicks: 480 },
+			{ midi: 68, offsetTicks: 480, durationTicks: 480 },
+			{ midi: 40, offsetTicks: 960, durationTicks: 480 },
+			{ midi: 60, offsetTicks: 1680, durationTicks: 2160 },
+			{ midi: 69, offsetTicks: 1680, durationTicks: 2160 },
+			{ midi: 64, offsetTicks: 1680, durationTicks: 2160 },
+		];
+		expect(
+			inferHarmonyForWindow(tiedAnticipation, 0, "minor", 0, 480, undefined, {
+				windowDurationTicks: 1920,
+			}).chordSymbol,
+		).toBe("E");
+
+		// Never hallucinate extended chords missing required tones, and preserve single-note continuity
+		const sparseNoThird = inferHarmonyForWindow(
+			[
+				{ midi: 70, offsetTicks: 0, durationTicks: 240 },
+				{ midi: 68, offsetTicks: 240, durationTicks: 480 },
+				{ midi: 67, offsetTicks: 720, durationTicks: 240 },
+			],
+			8,
+			"minor",
+			0,
+			480,
+		);
+		expect(sparseNoThird.chordSymbol).not.toBe("B♭7");
+		expect(sparseNoThird.chordSymbol).not.toBe("A♭add9");
+		const prevAb = resolveExplicitChordSymbol("A♭", 8, "minor");
+		expect(
+			inferHarmonyForWindow(
+				[{ midi: 72, offsetTicks: 0, durationTicks: 960 }],
+				8,
+				"minor",
+				0,
+				480,
+				undefined,
+				{ prevHarmony: prevAb },
+			).chordSymbol,
+		).toBe("A♭");
 	});
 
 	test("compiles Drop-D guitar, non-TAB cello, and grand-staff/timewise piano MusicXML", async () => {

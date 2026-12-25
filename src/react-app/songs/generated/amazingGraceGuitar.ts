@@ -183,13 +183,6 @@ export const AMAZING_GRACE_GUITAR_SPEC: SongDocument = {
 			slot: 5,
 			guitarKind: "7",
 		},
-		"G♯m": {
-			roman: "iii",
-			quality: "minor",
-			notes: ["G♯", "B", "D♯"],
-			degree: 3,
-			slot: 5,
-		},
 		Eaug: {
 			roman: "I+",
 			quality: "major",
@@ -437,6 +430,13 @@ export const AMAZING_GRACE_GUITAR_SPEC: SongDocument = {
 			slot: 4,
 			guitarKind: "maj7",
 		},
+		"G♯m": {
+			roman: "iii",
+			quality: "minor",
+			notes: ["G♯", "B", "D♯"],
+			degree: 3,
+			slot: 5,
+		},
 		Emaj7: {
 			roman: "Imaj7",
 			quality: "major",
@@ -587,7 +587,7 @@ export const AMAZING_GRACE_GUITAR_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "G♯m"]],
+			harmony: [[0, "B7"]],
 			notes: [
 				[0, 1440, 47, 78, null, [0, 7]],
 				[0, 1440, 57, 78, null, [2, 7]],

@@ -463,6 +463,255 @@ function inferRomanNumeral(
 	};
 }
 
+export interface InferHarmonyOptions {
+	/** Window length in ticks — clamps cross-bar ties/anticipations to what sounds inside this window. */
+	windowDurationTicks?: number;
+	/** Previous chord for harmonic continuity on sparse or ambiguous windows. */
+	prevHarmony?: InferredHarmony | null;
+}
+
+interface WindowPitchFeatures {
+	normalized: number[];
+	soundingPcCount: number;
+	lowestPc: number;
+	openingBassPc: number;
+}
+
+interface ScoredCandidate {
+	rootPc: number;
+	kind: GuitarChordKind;
+	score: number;
+}
+
+const PRESENCE_THRESHOLD = 0.035;
+
+function extractWindowFeatures(
+	events: readonly WeightedPitchEvent[],
+	windowStartTicks: number,
+	ticksPerQuarter: number,
+	windowDurationTicks?: number,
+): WindowPitchFeatures | null {
+	const pcWeights = new Array<number>(12).fill(0);
+	let lowestMidi = Infinity;
+	let lowestPc = 0;
+	let openingLowestMidi = Infinity;
+	let openingBassPc = 0;
+	const openingSpanTicks =
+		windowDurationTicks !== undefined
+			? Math.min(ticksPerQuarter * 1.5, windowDurationTicks / 2)
+			: ticksPerQuarter * 1.5;
+
+	let hasSound = false;
+	for (const ev of events) {
+		const relTicks = Math.max(0, ev.offsetTicks - windowStartTicks);
+		const effectiveDur =
+			windowDurationTicks !== undefined
+				? Math.min(
+						ev.durationTicks,
+						Math.max(0, windowDurationTicks - relTicks),
+					)
+				: ev.durationTicks;
+		if (effectiveDur <= 0) continue;
+
+		hasSound = true;
+		const beatWeight = relTicks % ticksPerQuarter === 0 ? 1.35 : 1.0;
+		const downbeatWeight = relTicks === 0 ? 1.45 : 1.0;
+		// Cap pedal duration weight at 2 quarters so one held bass note doesn't drown out upper arpeggios.
+		const durWeight = Math.min(
+			2.0,
+			Math.max(0.25, effectiveDur / ticksPerQuarter),
+		);
+		const pc = mod12(ev.midi);
+		pcWeights[pc] += durWeight * beatWeight * downbeatWeight;
+
+		if (ev.midi < lowestMidi) {
+			lowestMidi = ev.midi;
+			lowestPc = pc;
+		}
+		if (relTicks < openingSpanTicks && ev.midi < openingLowestMidi) {
+			openingLowestMidi = ev.midi;
+			openingBassPc = pc;
+		}
+	}
+
+	if (!hasSound) return null;
+	if (openingLowestMidi === Infinity) openingBassPc = lowestPc;
+
+	const totalWeight = pcWeights.reduce((a, b) => a + b, 0) || 1;
+	const normalized = pcWeights.map((w) => w / totalWeight);
+	let soundingPcCount = 0;
+	for (let pc = 0; pc < 12; pc++) {
+		if (normalized[pc] > PRESENCE_THRESHOLD) soundingPcCount++;
+	}
+	return { normalized, soundingPcCount, lowestPc, openingBassPc };
+}
+
+function scoreChordCandidate(
+	rootPc: number,
+	tmpl: (typeof CHORD_TEMPLATES)[number],
+	features: WindowPitchFeatures,
+	scalePcSet: ReadonlySet<number>,
+	prevInfo: { rootPc: number; kind: GuitarChordKind } | null,
+	allowIncompleteExtended = false,
+): number {
+	const { normalized, soundingPcCount, lowestPc, openingBassPc } = features;
+	const toneSet = new Set(tmpl.intervals.map((i) => mod12(rootPc + i)));
+
+	let presentReq = 0;
+	for (const req of tmpl.requiredPcs) {
+		if (normalized[mod12(rootPc + req)] > PRESENCE_THRESHOLD) presentReq++;
+	}
+	const missingReq = tmpl.requiredPcs.length - presentReq;
+	// Never hallucinate 7th/dim/aug/add9/sus chords when a defining required tone is absent.
+	if (
+		!allowIncompleteExtended &&
+		tmpl.requiredPcs.length >= 3 &&
+		missingReq > 0
+	) {
+		return -Infinity;
+	}
+	const rootPresent = normalized[rootPc] > PRESENCE_THRESHOLD;
+
+	// Complete dominant 7th chords treat their natural 9th (+2) as a consonant extension (e.g. A9 / D9).
+	const ninthPc =
+		tmpl.kind === "7" && missingReq === 0 ? mod12(rootPc + 2) : -1;
+
+	let inChordWeight = 0;
+	let outDiatonicWeight = 0;
+	let outChromaticWeight = 0;
+	for (let pc = 0; pc < 12; pc++) {
+		if (toneSet.has(pc)) inChordWeight += normalized[pc];
+		else if (pc === ninthPc) inChordWeight += normalized[pc] * 0.85;
+		else if (scalePcSet.has(pc)) outDiatonicWeight += normalized[pc];
+		else outChromaticWeight += normalized[pc];
+	}
+
+	const coverageBonus = (presentReq / tmpl.requiredPcs.length) * 0.45;
+	const missingRootPenalty = rootPresent ? 0 : 0.45;
+	const nonRootMissing = rootPresent ? missingReq : Math.max(0, missingReq - 1);
+	const missingReqPenalty = nonRootMissing * 0.26;
+
+	// Weight opening-half bass above overall lowest note so beat-3 alternating bass (5th) won't hijack root.
+	const openingBassBonus =
+		rootPc === openingBassPc ? 0.26 : toneSet.has(openingBassPc) ? 0.11 : -0.05;
+	const lowestBassBonus =
+		rootPc === lowestPc ? 0.11 : toneSet.has(lowestPc) ? 0.05 : -0.02;
+
+	let unplayedChromaticCount = 0;
+	for (const interval of tmpl.intervals) {
+		const pc = mod12(rootPc + interval);
+		if (!scalePcSet.has(pc) && normalized[pc] <= PRESENCE_THRESHOLD) {
+			unplayedChromaticCount++;
+		}
+	}
+	const diatonicBonus = scalePcSet.has(rootPc) ? 0.1 : 0;
+	const unplayedChromaticPenalty = unplayedChromaticCount * 0.2;
+
+	let continuityBonus = 0;
+	if (prevInfo && rootPc === prevInfo.rootPc) {
+		if (tmpl.kind === prevInfo.kind) {
+			continuityBonus =
+				soundingPcCount <= 2 && inChordWeight >= 0.8 ? 0.12 : 0.04;
+		} else {
+			continuityBonus = 0.02;
+		}
+	}
+
+	return (
+		inChordWeight * 1.25 -
+		outDiatonicWeight * 0.65 -
+		outChromaticWeight * 1.15 +
+		coverageBonus -
+		missingRootPenalty -
+		missingReqPenalty +
+		openingBassBonus +
+		lowestBassBonus +
+		diatonicBonus -
+		unplayedChromaticPenalty +
+		continuityBonus -
+		tmpl.complexityPenalty
+	);
+}
+
+function parsePrevHarmonyInfo(
+	prevHarmony?: InferredHarmony | null,
+): { rootPc: number; kind: GuitarChordKind } | null {
+	if (!prevHarmony) return null;
+	const { rootName } = splitChordSymbol(prevHarmony.chordSymbol);
+	if (!rootName) return null;
+	return {
+		rootPc: noteToPitchClass(rootName),
+		kind: prevHarmony.guitarKind,
+	};
+}
+
+function findBestCandidate(
+	features: WindowPitchFeatures,
+	scalePcSet: ReadonlySet<number>,
+	prevInfo: { rootPc: number; kind: GuitarChordKind } | null,
+): ScoredCandidate {
+	let bestScore = -Infinity;
+	let bestRootPc = features.openingBassPc;
+	let bestKind: GuitarChordKind = "major";
+
+	for (let rootPc = 0; rootPc < 12; rootPc++) {
+		for (const tmpl of CHORD_TEMPLATES) {
+			const score = scoreChordCandidate(
+				rootPc,
+				tmpl,
+				features,
+				scalePcSet,
+				prevInfo,
+			);
+			if (score > bestScore) {
+				bestScore = score;
+				bestRootPc = rootPc;
+				bestKind = tmpl.kind;
+			}
+		}
+	}
+
+	return { rootPc: bestRootPc, kind: bestKind, score: bestScore };
+}
+
+function buildInferredHarmony(
+	rootPc: number,
+	kind: GuitarChordKind,
+	keyAnalysis: KeyAnalysis,
+	keyMode: KeyMode,
+): InferredHarmony {
+	const tonicPc = noteToPitchClass(keyAnalysis.root);
+	const preferFlats = keyAnalysis.accidentalsCount < 0;
+	const scaleSpellMap = new Map<number, string>();
+	keyAnalysis.scaleNotes.forEach((n) =>
+		scaleSpellMap.set(noteToPitchClass(n), n),
+	);
+	const fallbackPalette = preferFlats ? FLAT_CHROMATIC : SHARP_CHROMATIC;
+	const rootName = scaleSpellMap.get(rootPc) ?? fallbackPalette[rootPc];
+	const variation = buildChordVariation(rootName, kind, preferFlats);
+	const { roman, circleDegree, effectiveQuality } = inferRomanNumeral(
+		tonicPc,
+		keyMode,
+		rootPc,
+		variation.quality,
+		kind,
+		{
+			rootName,
+			keyAnalysis,
+			isSus: kind === "sus4" || kind === "sus2",
+		},
+	);
+	return {
+		chordSymbol: variation.symbol,
+		roman,
+		quality: effectiveQuality,
+		guitarKind: kind,
+		chordNotes: variation.notes,
+		circleDegree,
+		circleSlotIndex: pcToCircleIndex(rootPc, effectiveQuality),
+	};
+}
+
 export function inferHarmonyForWindow(
 	events: readonly WeightedPitchEvent[],
 	keySlot: number,
@@ -470,12 +719,16 @@ export function inferHarmonyForWindow(
 	windowStartTicks: number,
 	ticksPerQuarter: number,
 	precomputedKey?: KeyAnalysis,
+	options?: InferHarmonyOptions,
 ): InferredHarmony {
 	const keyAnalysis = precomputedKey ?? analyzeKey(keySlot, keyMode);
-	const tonicPc = noteToPitchClass(keyAnalysis.root);
-	const preferFlats = keyAnalysis.accidentalsCount < 0;
-
-	if (events.length === 0) {
+	const features = extractWindowFeatures(
+		events,
+		windowStartTicks,
+		ticksPerQuarter,
+		options?.windowDurationTicks,
+	);
+	if (!features) {
 		const tonic = keyAnalysis.chords[0];
 		return {
 			chordSymbol: tonic.symbol,
@@ -488,93 +741,155 @@ export function inferHarmonyForWindow(
 		};
 	}
 
-	const pcWeights = new Array<number>(12).fill(0);
-	let lowestMidi = Infinity;
-	let lowestPc = 0;
-
-	for (const ev of events) {
-		const relTicks = Math.max(0, ev.offsetTicks - windowStartTicks);
-		const beatWeight = relTicks % ticksPerQuarter === 0 ? 1.35 : 1.0;
-		const downbeatWeight = relTicks === 0 ? 1.5 : 1.0;
-		const durWeight = Math.max(0.25, ev.durationTicks / ticksPerQuarter);
-		pcWeights[mod12(ev.midi)] += durWeight * beatWeight * downbeatWeight;
-		if (ev.midi < lowestMidi) {
-			lowestMidi = ev.midi;
-			lowestPc = mod12(ev.midi);
-		}
+	// A single-pitch-class bar (e.g. a held melody note) keeps previous harmony if the pitch belongs to it.
+	if (
+		features.soundingPcCount === 1 &&
+		options?.prevHarmony &&
+		options.prevHarmony.chordNotes.some(
+			(n) => noteToPitchClass(n) === features.openingBassPc,
+		)
+	) {
+		return options.prevHarmony;
 	}
-
-	const totalWeight = pcWeights.reduce((a, b) => a + b, 0) || 1;
-	const normalized = pcWeights.map((w) => w / totalWeight);
 
 	const scalePcSet = new Set(keyAnalysis.scaleNotes.map(noteToPitchClass));
-	const scaleSpellMap = new Map<number, string>();
-	keyAnalysis.scaleNotes.forEach((n) =>
-		scaleSpellMap.set(noteToPitchClass(n), n),
+	const prevInfo = parsePrevHarmonyInfo(options?.prevHarmony);
+	const best = findBestCandidate(features, scalePcSet, prevInfo);
+	return buildInferredHarmony(best.rootPc, best.kind, keyAnalysis, keyMode);
+}
+
+function candidatePitchCoverage(
+	rootPc: number,
+	tmpl: (typeof CHORD_TEMPLATES)[number],
+	normalized: readonly number[],
+): number {
+	const tones = new Set(tmpl.intervals.map((i) => mod12(rootPc + i)));
+	const ninthPc = tmpl.kind === "7" ? mod12(rootPc + 2) : -1;
+	let covered = 0;
+	for (let pc = 0; pc < 12; pc++) {
+		if (tones.has(pc) || pc === ninthPc) covered += normalized[pc];
+	}
+	return covered;
+}
+
+/**
+ * Splits a bar into two half-bar harmonies only when the split significantly
+ * improves harmonic fit over a single whole-bar chord (preventing alternating-bass false splits).
+ */
+export function inferHalfBarHarmonies(
+	events: readonly WeightedPitchEvent[],
+	keySlot: number,
+	keyMode: KeyMode,
+	barDurationTicks: number,
+	ticksPerQuarter: number,
+	precomputedKey?: KeyAnalysis,
+	options?: { prevHarmony?: InferredHarmony | null },
+): { h1: InferredHarmony; h2: InferredHarmony } | null {
+	const halfOffset = Math.round(barDurationTicks / 2);
+	const firstHalf = events.filter((n) => n.offsetTicks < halfOffset);
+	const secondHalf = events.filter(
+		(n) =>
+			n.offsetTicks >= halfOffset ||
+			n.offsetTicks + n.durationTicks > halfOffset,
 	);
-	const fallbackPalette = preferFlats ? FLAT_CHROMATIC : SHARP_CHROMATIC;
+	const secondOnsets = events.filter((n) => n.offsetTicks >= halfOffset);
+	if (firstHalf.length === 0 || secondOnsets.length === 0) return null;
 
-	let bestScore = -Infinity;
-	let bestRootPc = lowestPc;
-	let bestKind: GuitarChordKind = "major";
+	const keyAnalysis = precomputedKey ?? analyzeKey(keySlot, keyMode);
+	const scalePcSet = new Set(keyAnalysis.scaleNotes.map(noteToPitchClass));
+	const prevInfo = parsePrevHarmonyInfo(options?.prevHarmony);
 
-	for (let rootPc = 0; rootPc < 12; rootPc++) {
-		for (const tmpl of CHORD_TEMPLATES) {
-			const toneSet = new Set(tmpl.intervals.map((i) => mod12(rootPc + i)));
-			let inChordWeight = 0;
-			let outChordWeight = 0;
-			for (let pc = 0; pc < 12; pc++) {
-				if (toneSet.has(pc)) inChordWeight += normalized[pc];
-				else outChordWeight += normalized[pc];
-			}
+	const wholeFeatures = extractWindowFeatures(
+		events,
+		0,
+		ticksPerQuarter,
+		barDurationTicks,
+	);
+	const firstFeatures = extractWindowFeatures(
+		firstHalf,
+		0,
+		ticksPerQuarter,
+		halfOffset,
+	);
+	const secondFeatures = extractWindowFeatures(
+		secondHalf,
+		halfOffset,
+		ticksPerQuarter,
+		barDurationTicks - halfOffset,
+	);
+	if (!wholeFeatures || !firstFeatures || !secondFeatures) return null;
 
-			let presentReq = 0;
-			for (const req of tmpl.requiredPcs) {
-				if (normalized[mod12(rootPc + req)] > 0.04) presentReq++;
-			}
-			const coverageBonus = (presentReq / tmpl.requiredPcs.length) * 0.45;
-			const bassBonus =
-				rootPc === lowestPc ? 0.35 : toneSet.has(lowestPc) ? 0.14 : -0.05;
-			const diatonicBonus = scalePcSet.has(rootPc) ? 0.1 : 0;
+	const wholeBest = findBestCandidate(wholeFeatures, scalePcSet, prevInfo);
+	const h1Best = findBestCandidate(firstFeatures, scalePcSet, prevInfo);
+	const h2Best = findBestCandidate(secondFeatures, scalePcSet, {
+		rootPc: h1Best.rootPc,
+		kind: h1Best.kind,
+	});
 
-			const score =
-				inChordWeight * 1.25 -
-				outChordWeight * 0.65 +
-				coverageBonus +
-				bassBonus +
-				diatonicBonus -
-				tmpl.complexityPenalty;
-
-			if (score > bestScore) {
-				bestScore = score;
-				bestRootPc = rootPc;
-				bestKind = tmpl.kind;
-			}
-		}
+	if (h1Best.rootPc === h2Best.rootPc && h1Best.kind === h2Best.kind) {
+		return null;
 	}
 
-	const rootName = scaleSpellMap.get(bestRootPc) ?? fallbackPalette[bestRootPc];
-	const variation = buildChordVariation(rootName, bestKind, preferFlats);
-	const { roman, circleDegree, effectiveQuality } = inferRomanNumeral(
-		tonicPc,
-		keyMode,
-		bestRootPc,
-		variation.quality,
-		bestKind,
-		{
-			rootName,
-			keyAnalysis,
-			isSus: bestKind === "sus4" || bestKind === "sus2",
-		},
+	const h1Tmpl = CHORD_TEMPLATES.find((t) => t.kind === h1Best.kind);
+	const h2Tmpl = CHORD_TEMPLATES.find((t) => t.kind === h2Best.kind);
+	const wholeTmpl = CHORD_TEMPLATES.find((t) => t.kind === wholeBest.kind);
+	if (!h1Tmpl || !h2Tmpl || !wholeTmpl) return null;
+
+	// Guard against alternating-bass prolongation (e.g., Travis picking moving to the 5th on beat 3).
+	const h1Tones = new Set(
+		h1Tmpl.intervals.map((i) => mod12(h1Best.rootPc + i)),
 	);
+	const secondCoveredByH1 = candidatePitchCoverage(
+		h1Best.rootPc,
+		h1Tmpl,
+		secondFeatures.normalized,
+	);
+	if (secondCoveredByH1 >= 0.85 && h1Tones.has(secondFeatures.openingBassPc)) {
+		return null;
+	}
+
+	// Require at least one half to gain genuinely better chord-tone coverage over the whole-bar chord.
+	const firstCovGain =
+		candidatePitchCoverage(h1Best.rootPc, h1Tmpl, firstFeatures.normalized) -
+		candidatePitchCoverage(
+			wholeBest.rootPc,
+			wholeTmpl,
+			firstFeatures.normalized,
+		);
+	const secondCovGain =
+		candidatePitchCoverage(h2Best.rootPc, h2Tmpl, secondFeatures.normalized) -
+		candidatePitchCoverage(
+			wholeBest.rootPc,
+			wholeTmpl,
+			secondFeatures.normalized,
+		);
+	if (Math.max(firstCovGain, secondCovGain) < 0.18) {
+		return null;
+	}
+
+	const wholeOnFirst = scoreChordCandidate(
+		wholeBest.rootPc,
+		wholeTmpl,
+		firstFeatures,
+		scalePcSet,
+		prevInfo,
+		true,
+	);
+	const wholeOnSecond = scoreChordCandidate(
+		wholeBest.rootPc,
+		wholeTmpl,
+		secondFeatures,
+		scalePcSet,
+		{ rootPc: wholeBest.rootPc, kind: wholeBest.kind },
+		true,
+	);
+	const splitGain =
+		(h1Best.score + h2Best.score) / 2 - (wholeOnFirst + wholeOnSecond) / 2;
+	if (splitGain < 0.32) return null;
+
 	return {
-		chordSymbol: variation.symbol,
-		roman,
-		quality: effectiveQuality,
-		guitarKind: bestKind,
-		chordNotes: variation.notes,
-		circleDegree,
-		circleSlotIndex: pcToCircleIndex(bestRootPc, effectiveQuality),
+		h1: buildInferredHarmony(h1Best.rootPc, h1Best.kind, keyAnalysis, keyMode),
+		h2: buildInferredHarmony(h2Best.rootPc, h2Best.kind, keyAnalysis, keyMode),
 	};
 }
 

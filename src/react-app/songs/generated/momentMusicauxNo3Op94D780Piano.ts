@@ -15,27 +15,27 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 	timeSignature: "2/4",
 	tempoMap: [[0, 80]],
 	theorySummary:
-		"78-bar Viennese miniature in F Minor: alternates plaintive minor dance themes with Dorian IV7 (B♭7) lifts, sunlit A♭ / D♭ major episodes, and a magical Bar 68 Picardy third modulation to F Major that glows peacefully to the end.",
+		"78-bar Viennese miniature in F Minor: alternates plaintive minor dance themes with relative A♭ (♭III) and D♭ (♭VI) lifts, chromatic G7/B pivots, and a magical Bar 68 Picardy third modulation to F Major that glows peacefully to the end.",
 	studyGuide: {
 		vibeAndSound:
 			"Light, folk-like 2/4 staccato accompaniment under a wistful, singing melody—playful yet bittersweet, ending with an unexpected ray of F Major sunshine.",
 		harmonyHook:
-			"Showcases modal color in F Minor: raised Dorian 6th (B♭7 = IV7), smooth relative-major detours to A♭ (♭III) and D♭ (♭VI), and a Picardy-third ending in F Major.",
+			"Showcases Romantic minor-to-major contrast in F Minor: buoyant relative-major detours to A♭ (♭III) and D♭ (♭VI), secondary dominant G7/B (V7/V), and a Picardy-third ending in F Major.",
 		practiceTips: [
-			"Notice how Bar 3 uses B♭7 (major IV7 with D♮) instead of B♭m (iv)—that single raised note gives Schubert's melody its signature sweet-sour ache.",
-			"Hear how Bars 19–34 step sideways into bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 pulls everything back to F Minor.",
+			"Notice how Bars 3–6 lift immediately from F Minor (i) into warm relative A♭ (♭III) and A♭add9 before stepping right back to Fm.",
+			"Hear how Bars 19–34 linger in bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 pulls everything back to F Minor.",
 			"Listen closely at Bars 65–68: Am (♯iii) nudges the ear up toward F Major so the final 11 bars bloom in pure major.",
 		],
 		sections: [
 			{
 				id: "schub780-sec-1",
-				title: "1. F Minor Dance & Dorian B♭7",
+				title: "1. F Minor Dance & Relative A♭ Lift",
 				barRange: "Bars 1–18",
 				startStepIndex: 0,
 				endStepIndex: 17,
-				progressionTag: "Fm – B♭7 – A♭ – A♭maj7 – Fm",
+				progressionTag: "Fm – A♭ – A♭add9 – Fm – Fm/C",
 				insight:
-					"Establishes the bouncing F Minor accompaniment and spotlights raised-6th Dorian color (B♭7) sliding through relative major A♭ back to Fm.",
+					"Establishes the bouncing F Minor dance theme, lifting smoothly through relative major A♭ (♭III) and A♭add9 before returning to Fm.",
 			},
 			{
 				id: "schub780-sec-2",
@@ -43,9 +43,9 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 				barRange: "Bars 19–35",
 				startStepIndex: 18,
 				endStepIndex: 34,
-				progressionTag: "A♭ – D♭maj7 – A♭add9 – B♭add9 – E♭7 – C7",
+				progressionTag: "A♭ – Cm – A♭add9 – B♭m – E♭7 – C7",
 				insight:
-					"Moves cleanly into bright A♭ Major (♭III) and D♭maj7 (♭VImaj7) before C7 (V7) reasserts F Minor's dominant pull.",
+					"Moves cleanly into bright A♭ Major (♭III) and D♭ Major (♭VI) before C7 (V7) reasserts F Minor's dominant pull.",
 			},
 			{
 				id: "schub780-sec-3",
@@ -63,7 +63,7 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 				barRange: "Bars 65–78",
 				startStepIndex: 64,
 				endStepIndex: 77,
-				progressionTag: "Am/C – F – C7/F – E♭dim7 – F",
+				progressionTag: "Am/C – F – C7/F – A° – F",
 				insight:
 					"Flips from F Minor into radiant F Major (Picardy turn) at Bar 68, lingering gently over C7/F pedal tensions until the final major triad.",
 			},
@@ -71,14 +71,14 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 	},
 	barNotes: {
 		"3": {
-			roleLabel: "Dorian IV7 Color",
-			cardSummary: "Raised D♮ turns iv into sweet-sour B♭7",
+			roleLabel: "Relative Major Lift (♭III)",
+			cardSummary: "A♭ brightens opening F Minor dance phrase",
 			whatItDoes:
-				"Substitutes bright major-quality Dorian IV7 (B♭7) for natural minor iv (B♭m), introducing D♮ outside F Minor.",
+				"Lifts gently from tonic F Minor (i) onto relative major A♭ (♭III), brightening the dance motif with grace-note ornamentation.",
 			biggerPicture:
-				"Gives Section 1's opening dance theme its signature Schubertian lift before stepping smoothly into A♭ (♭III) in Bar 4.",
+				"Gives Section 1's opening dance theme its signature Viennese sway before resolving back to Fm in Bar 6.",
 			whyItWorks:
-				"D♮ creates a buoyant half-step neighbor motion back toward D♭/C while sharing F and A♭ with the surrounding F Minor / A♭ chords.",
+				"A♭ shares C and A♭ with F Minor, so leaning up into relative major feels effortless and singing.",
 		},
 		"68": {
 			roleLabel: "Picardy Major Turn",
@@ -99,43 +99,12 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			degree: 1,
 			slot: 8,
 		},
-		"B♭7": {
-			roman: "IV7",
-			quality: "major",
-			notes: ["B♭", "D", "F", "A♭"],
-			degree: 4,
-			slot: 10,
-			guitarKind: "7",
-		},
 		"A♭": {
 			roman: "♭III",
 			quality: "major",
 			notes: ["A♭", "C", "E♭"],
 			degree: 3,
 			slot: 8,
-		},
-		"A♭maj7": {
-			roman: "♭IIImaj7",
-			quality: "major",
-			notes: ["A♭", "C", "E♭", "G"],
-			degree: 3,
-			slot: 8,
-			guitarKind: "maj7",
-		},
-		"Fm/C": {
-			roman: "i",
-			quality: "minor",
-			notes: ["F", "A♭", "C"],
-			degree: 1,
-			slot: 8,
-		},
-		"D♭maj7": {
-			roman: "♭VImaj7",
-			quality: "major",
-			notes: ["D♭", "F", "A♭", "C"],
-			degree: 6,
-			slot: 7,
-			guitarKind: "maj7",
 		},
 		"A♭add9": {
 			roman: "♭III",
@@ -145,13 +114,26 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			slot: 8,
 			guitarKind: "add9",
 		},
-		"B♭add9": {
-			roman: "IV",
-			quality: "major",
-			notes: ["B♭", "D", "F", "C"],
+		"Fm/C": {
+			roman: "i",
+			quality: "minor",
+			notes: ["F", "A♭", "C"],
+			degree: 1,
+			slot: 8,
+		},
+		Cm: {
+			roman: "v",
+			quality: "minor",
+			notes: ["C", "E♭", "G"],
+			degree: 5,
+			slot: 9,
+		},
+		"B♭m": {
+			roman: "iv",
+			quality: "minor",
+			notes: ["B♭", "D♭", "F"],
 			degree: 4,
-			slot: 10,
-			guitarKind: "add9",
+			slot: 7,
 		},
 		"D♭": {
 			roman: "♭VI",
@@ -167,13 +149,6 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			degree: 7,
 			slot: 9,
 			guitarKind: "7",
-		},
-		C: {
-			roman: "V",
-			quality: "major",
-			notes: ["C", "E", "G"],
-			degree: 5,
-			slot: 0,
 		},
 		C7: {
 			roman: "V7",
@@ -249,20 +224,19 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			slot: 0,
 			guitarKind: "7",
 		},
-		"E♭dim7": {
-			roman: "♭vii°7",
+		"A°": {
+			roman: "♯iii°",
 			quality: "diminished",
-			notes: ["E♭", "G♭", "B𝄫", "D𝄫"],
-			degree: 7,
-			slot: 9,
-			guitarKind: "dim7",
+			notes: ["A", "C", "E♭"],
+			degree: 3,
+			slot: 3,
 		},
 	},
 	form: [
 		0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 9, 8, 10, 11, 12, 13, 14,
-		15, 16, 17, 18, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 20, 22, 23, 24, 25,
-		19, 20, 21, 20, 22, 23, 24, 25, 26, 2, 3, 4, 5, 27, 9, 8, 28, 29, 30, 8, 28,
-		31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 37, 38, 39, 39, 41,
+		15, 16, 17, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 19, 21, 22, 23, 24,
+		18, 19, 20, 19, 21, 22, 23, 24, 25, 2, 3, 4, 5, 26, 9, 8, 27, 28, 29, 8, 27,
+		30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 36, 37, 38, 38, 40,
 	],
 	bars: [
 		{
@@ -270,7 +244,7 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			notes: [],
 		},
 		{
-			harmony: [[0, "B♭7"]],
+			harmony: [[0, "A♭"]],
 			notes: [
 				[0, 480, 68, 78],
 				[0, 240, 70, 78],
@@ -294,7 +268,7 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "A♭maj7"]],
+			harmony: [[0, "A♭add9"]],
 			notes: [
 				[0, 480, 68, 78],
 				[0, 240, 70, 78],
@@ -400,7 +374,7 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "D♭maj7"]],
+			harmony: [[0, "Cm"]],
 			notes: [
 				[0, 240, 72, 78],
 				[240, 240, 73, 78],
@@ -423,7 +397,7 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "B♭add9"]],
+			harmony: [[0, "B♭m"]],
 			notes: [
 				[0, 960, 70, 78],
 				[960, 960, 72, 78],
@@ -482,13 +456,6 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 				[960, 960, 68, 78],
 				[960, 960, 72, 78],
 				[960, 960, 75, 78],
-			],
-		},
-		{
-			harmony: [[0, "C"]],
-			notes: [
-				[0, 960, 72, 78],
-				[960, 960, 72, 78],
 			],
 		},
 		{
@@ -752,7 +719,7 @@ export const MOMENT_MUSICAUX_NO_3_OP_94_D_780_PIANO_SPEC: SongDocument = {
 			],
 		},
 		{
-			harmony: [[0, "E♭dim7"]],
+			harmony: [[0, "A°"]],
 			notes: [
 				[0, 480, 69, 78],
 				[0, 480, 72, 78],
